@@ -112,10 +112,10 @@ export function drawLoosejaw(ctx, radius, pose = {}) {
   const alert = pose.alert ?? 0;
   const r = radius;
 
-  const BODY = '#0b0b0e';
-  const BODY_DARK = '#040406';
-  const HEAD = '#101015';
-  const OUTLINE = '#12171d';
+  const BODY = pose.body ?? '#000000';
+  const BODY_DARK = pose.bodyDark ?? '#000000';
+  const HEAD = pose.head ?? '#000000';
+  const OUTLINE = pose.outline ?? '#12171d';
   const TEETH = '#ded8c6';
 
   const quad = (p0, c, p1, u) => ({
@@ -142,45 +142,31 @@ export function drawLoosejaw(ctx, radius, pose = {}) {
   const dorsalB = 16;
   const finH = r * 0.45;
   const dorsalSpan = dorsalB - dorsalA;
-  const dorsalBase = (i) => pts[i].y - pts[i].w * 0.7;
   const dorsalHeight = (i) => {
     const u = (i - dorsalA) / dorsalSpan;
     const edge = Math.min(u, 1 - u);
     const t = Math.max(0, Math.min(1, edge / 0.16));
     return finH * Math.sin(t * Math.PI * 0.5);
   };
-  ctx.beginPath();
-  ctx.moveTo(pts[dorsalA].x, dorsalBase(dorsalA));
-  for (let i = dorsalA + 1; i <= dorsalB; i += 1) {
-    ctx.lineTo(pts[i].x, dorsalBase(i));
-  }
-  for (let i = dorsalB; i >= dorsalA; i -= 1) {
-    ctx.lineTo(pts[i].x, dorsalBase(i) - dorsalHeight(i));
-  }
-  ctx.closePath();
-  ctx.fillStyle = BODY_DARK;
-  ctx.fill();
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(1.2, r * 0.04);
-  ctx.lineJoin = 'round';
-  ctx.stroke();
 
-  const ventralBase = (i) => pts[i].y + pts[i].w * 0.7;
-  ctx.beginPath();
-  ctx.moveTo(pts[dorsalA].x, ventralBase(dorsalA));
-  for (let i = dorsalA + 1; i <= dorsalB; i += 1) {
-    ctx.lineTo(pts[i].x, ventralBase(i));
+  if (pose.ventral === true) {
+    const ventralBase = (i) => pts[i].y + pts[i].w * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(pts[dorsalA].x, ventralBase(dorsalA));
+    for (let i = dorsalA + 1; i <= dorsalB; i += 1) {
+      ctx.lineTo(pts[i].x, ventralBase(i));
+    }
+    for (let i = dorsalB; i >= dorsalA; i -= 1) {
+      ctx.lineTo(pts[i].x, ventralBase(i) + dorsalHeight(i));
+    }
+    ctx.closePath();
+    ctx.fillStyle = BODY_DARK;
+    ctx.fill();
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.lineJoin = 'round';
+    ctx.stroke();
   }
-  for (let i = dorsalB; i >= dorsalA; i -= 1) {
-    ctx.lineTo(pts[i].x, ventralBase(i) + dorsalHeight(i));
-  }
-  ctx.closePath();
-  ctx.fillStyle = BODY_DARK;
-  ctx.fill();
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(1.2, r * 0.04);
-  ctx.lineJoin = 'round';
-  ctx.stroke();
 
   const grad = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5);
   grad.addColorStop(0, BODY);
@@ -224,36 +210,73 @@ export function drawLoosejaw(ctx, radius, pose = {}) {
   ctx.restore();
 
   const finPt = pts[Math.max(1, segs - 3)];
+  const finBack = pts[Math.min(segs, Math.max(1, segs - 3) + 1)];
+  const finTang = Math.atan2(finBack.y - finPt.y, finBack.x - finPt.x);
   for (const side of [-1, 1]) {
-    const baseY = finPt.y + side * finPt.w * 0.85;
-    ctx.beginPath();
-    ctx.moveTo(finPt.x + r * 0.2, baseY);
-    ctx.quadraticCurveTo(finPt.x + r * 0.08, baseY + side * r * 0.34, finPt.x - r * 0.22, baseY + side * r * 0.35);
-    ctx.quadraticCurveTo(finPt.x - r * 0.45, baseY + side * r * 0.26, finPt.x - r * 0.35, baseY + side * r * 0.06);
-    ctx.quadraticCurveTo(finPt.x - r * 0.15, baseY + side * r * 0.01, finPt.x + r * 0.2, baseY);
-    ctx.closePath();
+    const baseY = finPt.y + side * finPt.w;
+    ctx.save();
+    ctx.translate(finPt.x, baseY);
+    ctx.rotate(finTang - side * 0.49);
     ctx.fillStyle = BODY_DARK;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(r * 0.68, -r * 0.36);
+    ctx.quadraticCurveTo(r * 0.86, 0, r * 0.68, r * 0.36);
+    ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = OUTLINE;
     ctx.lineWidth = Math.max(1.2, r * 0.045);
     ctx.stroke();
+    ctx.restore();
   }
 
+  const leafFin = (idx, len) => {
+    const p = pts[Math.max(1, Math.min(segs - 1, idx))];
+    ctx.save();
+    ctx.translate(p.x, p.y + p.w * 0.85);
+    ctx.rotate(Math.PI / 2 + 0.5);
+    ctx.fillStyle = BODY_DARK;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -len * 0.28, len, 0);
+    ctx.quadraticCurveTo(len * 0.5, len * 0.28, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.stroke();
+    ctx.restore();
+  };
+  leafFin(3, r * 0.95);
+  leafFin(segs - 5, r * 0.95);
+
   const spotRows = pose.spotRows ?? 3;
-  for (let row = 0; row < spotRows; row += 1) {
-    const spread = spotRows > 1 ? (row - (spotRows - 1) / 2) * 0.8 : 0;
-    for (let i = 1; i < pts.length - 1; i += 1) {
-      const p = pts[i];
-      const pulse = 0.55 + 0.45 * Math.sin(age * 4 - i * 0.6 + row * 1.3);
-      const sr = r * 0.045;
-      ctx.fillStyle = `rgba(150, 230, 255, ${0.6 + 0.4 * pulse})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y + spread * p.w, sr, 0, TAU);
-      ctx.fill();
+  if (pose.noPhotophores !== true) {
+    for (let row = 0; row < spotRows; row += 1) {
+      const spread = 0.55 + (spotRows > 1 ? (row / (spotRows - 1)) * 0.35 : 0);
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        const p = pts[i];
+        const pulse = 0.55 + 0.45 * Math.sin(age * 4 - i * 0.6 + row * 1.3);
+        const sr = r * 0.045;
+        ctx.fillStyle = `rgba(150, 230, 255, ${0.6 + 0.4 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + spread * p.w, sr, 0, TAU);
+        ctx.fill();
+      }
     }
   }
 
-  drawLoosejawHead(ctx, r, { age, jawOpen, swing });
+  if (pose.noHead !== true) {
+    drawLoosejawHead(ctx, r, {
+      age,
+      jawOpen,
+      swing,
+      noPhotophores: pose.noPhotophores,
+      whiteEye: pose.whiteEye,
+      headColor: HEAD,
+      outlineColor: OUTLINE,
+    });
+  }
   ctx.restore();
 }
 
@@ -382,16 +405,31 @@ export function drawLoosejawHead(ctx, radius, pose = {}) {
 
   const ex = r * 0.28;
   const ey = -r * 0.05;
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(ex, ey, r * 0.17, r * 0.17, 0, 0, TAU);
-  ctx.fillStyle = '#e23a2e';
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(ex, ey, r * 0.108, r * 0.108, 0, 0, TAU);
-  ctx.fillStyle = '#04060a';
-  ctx.fill();
-  ctx.restore();
+  if (pose.whiteEye === true) {
+    const wg = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.5);
+    wg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    wg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 0.5, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 0.19, 0, TAU);
+    ctx.fill();
+  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, r * 0.28, r * 0.28, 0, 0, TAU);
+    ctx.fillStyle = '#c02a20';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, r * 0.17, r * 0.17, 0, 0, TAU);
+    ctx.strokeStyle = '#04060a';
+    ctx.lineWidth = r * 0.075;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (!noPhotophores) {
     const pulse = 0.5 + 0.5 * Math.sin(age * 2.6);

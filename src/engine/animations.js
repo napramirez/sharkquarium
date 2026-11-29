@@ -23,6 +23,23 @@ function makeSimple(fn, scale = 1) {
   };
 }
 
+function makeTripodDart() {
+  let t = 0;
+  return {
+    update(dt) { t += dt; },
+    draw(ctx, r) {
+      const cycle = t % 3.2;
+      const bursting = cycle > 1.6;
+      const pulse = bursting ? Math.max(0, Math.sin((cycle - 1.6) * 18)) : 0;
+      const earOpen = bursting ? 0.12 : 0.5 + 0.15 * Math.sin(t * 2.4);
+      ctx.save();
+      ctx.translate(pulse * r * 0.22, -pulse * r * 0.06);
+      drawTripodFish(ctx, r, { age: t, earOpen });
+      ctx.restore();
+    },
+  };
+}
+
 const smoothstep = (p) => {
   const q = clamp(p, 0, 1);
   return q * q * (3 - 2 * q);
@@ -84,7 +101,7 @@ function makeFrogfish() {
   };
 }
 
-function makeLoosejaw() {
+function makeJawAnimation(draw) {
   const C = TWILIGHT;
   let t = 0;
   let cooldown = 1.4;
@@ -144,9 +161,17 @@ function makeLoosejaw() {
       }
     },
     draw(ctx, r) {
-      drawLoosejaw(ctx, r, { age: t, jawOpen: m.jaw, swing: m.swing, spotRows: 3 });
+      draw(ctx, r, { age: t, jawOpen: m.jaw, swing: m.swing, spotRows: 3 });
     },
   };
+}
+
+function makeLoosejaw() {
+  return makeJawAnimation(drawLoosejaw);
+}
+
+function makeFrilledShark() {
+  return makeJawAnimation(drawFrilledShark);
 }
 
 function makeGoblinShark() {
@@ -463,12 +488,12 @@ export const ANIMATIONS = [
     name: 'GULPER EEL',
     action: 'GAPE',
     kind: 'ANATOMY',
-    radius: 12,
-    center: -1.6,
+    radius: 10,
+    center: -2.5,
     make: () => makeSimple(drawGulperEel),
     anatomy: [
-      { label: 'PELICAN JAW', x: 1.8, y: 0 },
-      { label: 'LURE TAIL', x: -3.4, y: 0 },
+      { label: 'PELICAN JAW', x: 1.0, y: -0.1 },
+      { label: 'LEAF TAIL', x: -5.0, y: 0 },
     ],
   },
   {
@@ -476,12 +501,13 @@ export const ANIMATIONS = [
     name: 'VIPERFISH',
     action: 'FANG',
     kind: 'ANATOMY',
-    radius: 20,
-    center: -0.5,
+    radius: 11,
+    center: -2.5,
     make: () => makeSimple(drawViperfish),
     anatomy: [
-      { label: 'FANGS', x: 1.3, y: 0.3 },
-      { label: 'LURE', x: 0.5, y: -1.6 },
+      { label: 'PIZZA HEAD', x: 0.85, y: -0.2 },
+      { label: 'FANGS', x: 1.0, y: 0.5 },
+      { label: 'SPINE FINS', x: -2.4, y: -1.0 },
     ],
   },
   {
@@ -489,11 +515,12 @@ export const ANIMATIONS = [
     name: 'DUMBO OCTOPUS',
     action: 'FLAP',
     kind: 'ANATOMY',
-    radius: 34,
+    radius: 28,
+    center: -0.2,
     make: () => makeSimple(drawDumboOctopus),
     anatomy: [
-      { label: 'EAR FINS', x: -0.6, y: 0.7 },
-      { label: 'ARMS', x: 0, y: 1.6 },
+      { label: 'SIDE FINS', x: -0.95, y: 0.6 },
+      { label: 'WEBBED ARMS', x: 1.9, y: 0 },
     ],
   },
   {
@@ -501,22 +528,25 @@ export const ANIMATIONS = [
     name: 'FANGTOOTH',
     action: 'GAPE',
     kind: 'ANATOMY',
-    radius: 30,
+    radius: 24,
     make: () => makeSimple(drawFangtooth),
     anatomy: [
-      { label: 'HUGE TEETH', x: 0.8, y: 0.3 },
+      { label: 'HUGE TEETH', x: 1.0, y: 0.2 },
+      { label: 'BLACK EYE', x: 0.6, y: -0.52 },
     ],
   },
   {
     key: 'tripod',
     name: 'TRIPOD FISH',
-    action: 'PERCH',
+    action: 'PERCH / DART',
     kind: 'ANATOMY',
-    radius: 24,
-    make: () => makeSimple(drawTripodFish),
+    radius: 16,
+    make: () => makeTripodDart(),
     anatomy: [
-      { label: 'STILT FINS', x: -0.4, y: 1.6 },
-      { label: 'FIN RAYS', x: 0.6, y: 0.5 },
+      { label: 'STILT LEGS', x: -1.6, y: 1.5 },
+      { label: 'DORSAL FIN', x: -0.2, y: -0.9 },
+      { label: 'TINY EYE', x: 1.18, y: -0.24 },
+      { label: 'EAR-LIKE FINS', x: 0.55, y: -0.9 },
     ],
   },
   {
@@ -536,11 +566,12 @@ export const ANIMATIONS = [
     name: 'YETI CRAB',
     action: 'FARM',
     kind: 'ANATOMY',
-    radius: 28,
+    radius: 16,
     make: () => makeSimple(drawYetiCrab),
     anatomy: [
-      { label: 'HAIRY CLAWS', x: 1.3, y: 0.8 },
-      { label: 'SETAE', x: 1.4, y: 0.6 },
+      { label: 'HAIRY ARMS', x: 1.4, y: 0.75 },
+      { label: 'ANTENNAE', x: 2.1, y: 0.35 },
+      { label: 'TINY EYES', x: 0.82, y: 0.2 },
     ],
   },
   {
@@ -548,12 +579,13 @@ export const ANIMATIONS = [
     name: 'CHIMAERA',
     action: 'GLIDE',
     kind: 'ANATOMY',
-    radius: 14,
-    center: -1.2,
+    radius: 11,
+    center: -0.95,
     make: () => makeSimple(drawChimaera),
     anatomy: [
-      { label: 'WING FINS', x: 0.2, y: -0.7 },
-      { label: 'WHIP TAIL', x: -3.4, y: 0 },
+      { label: 'PECTORAL FINS', x: 0.2, y: -1.15 },
+      { label: 'DIAMOND TAIL', x: -3.4, y: 0 },
+      { label: '2ND DORSAL', x: -2.15, y: -0.7 },
     ],
   },
   {
@@ -653,14 +685,15 @@ export const ANIMATIONS = [
   {
     key: 'frilled',
     name: 'FRILLED SHARK',
-    action: 'STRIKE',
-    kind: 'ANATOMY',
-    radius: 10,
-    center: -1.6,
-    make: () => makeSimple(drawFrilledShark),
+    action: 'JAW SNAP',
+    kind: 'EAT',
+    radius: GOBLIN.playerRadius,
+    center: -2.2,
+    make: makeFrilledShark,
     anatomy: [
-      { label: 'FRILLED GILLS', x: 1.2, y: 0 },
-      { label: 'THREE-PRONG TEETH', x: 2.1, y: 0.2 },
+      { label: 'FRILLED GILLS', x: -0.35, y: 0 },
+      { label: 'NEEDLE TEETH', x: 0.9, y: 0.2 },
+      { label: 'DARK-GREEN EYE', x: 0.7, y: -0.16 },
     ],
   },
   {

@@ -51,6 +51,7 @@ import {
   drawSpermWhale,
   drawBobbitQueen,
 } from '../entities/creatures.js';
+import { drawGrimshard, drawReflectre } from '../entities/mirrorbeasts.js';
 
 function drawHagfishIcon(ctx, r, pose = {}) {
   const age = pose.age ?? 0;
@@ -131,16 +132,18 @@ function drawCuttlefishIcon(ctx, r, pose) {
 }
 
 const RULES = [
+  [/GRIMSHARD/, drawGrimshard, 34, 0],
+  [/REFLECTRE/, drawReflectre, 30, 0],
   [/VAMPIRE SQUID/, drawVampireSquid, 28, 0],
   [/BARRELEYE/, drawBarreleye, 28, 0],
-  [/GULPER EEL/, drawGulperEel, 22, 0],
-  [/VIPERFISH/, drawViperfish, 22, 0],
-  [/DUMBO OCTOPUS/, drawDumboOctopus, 30, 0],
-  [/FANGTOOTH/, drawFangtooth, 26, 0],
-  [/TRIPOD FISH/, drawTripodFish, 22, 0],
+  [/GULPER EEL/, drawGulperEel, 16, 16],
+  [/VIPERFISH/, drawViperfish, 16, 16],
+  [/DUMBO OCTOPUS/, drawDumboOctopus, 24, 0],
+  [/FANGTOOTH/, drawFangtooth, 24, 0],
+  [/TRIPOD FISH/, drawTripodFish, 15, 0],
   [/SEA PIG/, drawSeaPig, 28, 0],
-  [/YETI CRAB/, drawYetiCrab, 26, 0],
-  [/CHIMAERA/, drawChimaera, 22, 0],
+  [/YETI CRAB/, drawYetiCrab, 18, 0],
+  [/CHIMAERA/, drawChimaera, 10, 10],
   [/COELACANTH/, drawCoelacanth, 26, 0],
   [/GIANT GROUPER/, drawGiantGrouper, 26, 0],
   [/NAPOLEON WRASSE/, drawNapoleonWrasse, 24, 0],
@@ -150,7 +153,7 @@ const RULES = [
   [/WHALE SHARK/, drawWhaleShark, 22, 0],
   [/BOBBIT WORM/, drawBobbitWorm, 18, 0],
   [/BOBBIT QUEEN/, drawBobbitQueen, 16, 0],
-  [/FRILLED SHARK/, drawFrilledShark, 20, 0],
+  [/FRILLED SHARK/, drawFrilledShark, 16, 16],
   [/SPERM WHALE/, drawSpermWhale, 20, 0],
   [/LOOSEJAW/, drawLoosejaw, 16, 16],
   [/GOBLIN/, drawGoblinShark, 20, 0],
@@ -254,4 +257,31 @@ export function drawCreatureIcon(ctx, name, cx, cy, size, time = 0) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
+}
+
+export function drawCreatureFull(ctx, name, cx, cy, size, time = 0) {
+  const rule = ruleFor(name);
+  const fn = rule ? rule[1] : drawGenericFishIcon;
+  const base = rule ? rule[2] : 26;
+  const offset = rule ? rule[3] : 0;
+  const scale = size / 150;
+  const r = base * scale;
+  const prevSkin = activeSkin();
+  setActiveSkin(null);
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.translate(cx + offset * scale, cy);
+  fn(ctx, r, {
+    age: time,
+    armPhase: time * 3,
+    legPhase: time * 4,
+    tailPhase: time * 2,
+    pulsePhase: time * 3,
+    speed: 0,
+    flap: Math.sin(time * 2) * 0.6,
+    natural: true,
+    raw: true,
+  });
+  ctx.restore();
+  setActiveSkin(prevSkin);
 }

@@ -92,28 +92,41 @@ export class AnimationsScene extends Scene {
     ctx.restore();
 
     if (this.anatomy && entry.anatomy) {
+      const groups = { up: [], down: [] };
       for (const part of entry.anatomy) {
-        const pt = toScreen(part.x, part.y);
-        const above = part.y < 0;
-        const ly = pt.y + (above ? -22 : 22);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(pt.x, pt.y);
-        ctx.lineTo(pt.x, ly);
-        ctx.stroke();
-        ctx.fillStyle = COLORS.accent;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        drawText(ctx, part.label, pt.x, ly + (above ? -8 : 8), {
-          size: 10,
-          color: COLORS.accent,
-          glow: 'rgba(2, 10, 18, 0.9)',
-          glowBlur: 5,
-        });
+        (part.y < 0 ? groups.up : groups.down).push(part);
+      }
+      for (const key of ['up', 'down']) {
+        const list = groups[key];
+        list.sort((a, b) => a.x - b.x);
+        let lastX = -Infinity;
+        let tier = 0;
+        for (const part of list) {
+          const pt = toScreen(part.x, part.y);
+          const above = part.y < 0;
+          if (pt.x - lastX < 72) tier += 1;
+          else tier = 0;
+          lastX = pt.x;
+          const ly = pt.y + (above ? -22 : 22) + (above ? -tier * 16 : tier * 16);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x, ly);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.accent;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          drawText(ctx, part.label, pt.x, ly + (above ? -8 : 8), {
+            size: 10,
+            color: COLORS.accent,
+            glow: 'rgba(2, 10, 18, 0.9)',
+            glowBlur: 5,
+          });
+        }
       }
     }
   }

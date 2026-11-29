@@ -29,9 +29,32 @@ export function drawAnglerBody(ctx, radius, pose = {}) {
     ctx.fill();
   };
 
-  const tailTips = [[-0.62, 0.95], [-0.22, 1.28], [0.22, 0.86], [0.62, 1.36], [0.0, 1.08], [-0.44, 0.62], [-0.86, 0.72]];
-  for (const [sym, lf] of tailTips) {
-    finSpine(-r * 1.02, sym * r * 0.18, -r * (1.02 + 0.9 * lf), sym * r * 1.12);
+  const plainFins = pose.plainFins === true;
+  const drawFin = (pts) => {
+    ctx.fillStyle = '#3f2a19';
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = r * 0.05;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  };
+
+  if (plainFins) {
+    drawFin([
+      [-r * 0.85, 0],
+      [-r * 1.9, -r * 0.85],
+      [-r * 1.45, 0],
+      [-r * 1.9, r * 0.85],
+    ]);
+  } else {
+    const tailTips = [[-0.62, 0.95], [-0.22, 1.28], [0.22, 0.86], [0.62, 1.36], [0.0, 1.08], [-0.44, 0.62], [-0.86, 0.72]];
+    for (const [sym, lf] of tailTips) {
+      finSpine(-r * 1.02, sym * r * 0.18, -r * (1.02 + 0.9 * lf), sym * r * 1.12);
+    }
   }
 
   const grad = ctx.createLinearGradient(0, -r * 1.1, 0, r * 1.25);
@@ -51,19 +74,34 @@ export function drawAnglerBody(ctx, radius, pose = {}) {
   ctx.lineWidth = r * 0.07;
   ctx.stroke();
 
-  for (let i = 0; i < 7; i += 1) {
-    const t = i / 6;
-    const bx = -r * 0.92 + t * r * 1.28;
-    const by = -r * (0.88 + 0.14 * Math.sin(t * Math.PI));
-    const len = r * (0.4 + 0.36 * Math.abs(Math.sin(i * 1.7 + 0.6)));
-    finSpine(bx, by, bx - r * 0.26, by - len);
-  }
+  if (plainFins) {
+    drawFin([
+      [-r * 0.7, -r * 0.92],
+      [-r * 0.85, -r * 1.7],
+      [-r * 0.1, -r * 1.5],
+      [r * 0.4, -r * 0.88],
+    ]);
+    drawFin([
+      [-r * 0.4, r * 0.9],
+      [-r * 0.5, r * 1.6],
+      [r * 0.15, r * 1.4],
+      [r * 0.72, r * 0.92],
+    ]);
+  } else {
+    for (let i = 0; i < 7; i += 1) {
+      const t = i / 6;
+      const bx = -r * 0.92 + t * r * 1.28;
+      const by = -r * (0.88 + 0.14 * Math.sin(t * Math.PI));
+      const len = r * (0.4 + 0.36 * Math.abs(Math.sin(i * 1.7 + 0.6)));
+      finSpine(bx, by, bx - r * 0.26, by - len);
+    }
 
-  for (let i = 0; i < 6; i += 1) {
-    const t = i / 5;
-    const len = r * (0.7 + 0.45 * Math.abs(Math.sin(i * 2.1 + 1)));
-    const by = r * 0.16 + r * 0.26 * t + r * 0.05 * Math.sin(i);
-    finSpine(r * 0.26 - r * 0.12 * t, by, -r * (0.05 + 0.6 * t), by + len);
+    for (let i = 0; i < 6; i += 1) {
+      const t = i / 5;
+      const len = r * (0.7 + 0.45 * Math.abs(Math.sin(i * 2.1 + 1)));
+      const by = r * 0.16 + r * 0.26 * t + r * 0.05 * Math.sin(i);
+      finSpine(r * 0.26 - r * 0.12 * t, by, -r * (0.05 + 0.6 * t), by + len);
+    }
   }
 
   ctx.beginPath();
@@ -109,18 +147,26 @@ export function drawAnglerBody(ctx, radius, pose = {}) {
   ctx.arc(ex, ey, r * 0.22, 0, TAU);
   ctx.fillStyle = '#0a0a0c';
   ctx.fill();
-  const pupilGlow = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.6);
-  pupilGlow.addColorStop(0, 'rgba(130, 225, 255, 0.9)');
-  pupilGlow.addColorStop(1, 'rgba(60, 208, 255, 0)');
-  ctx.fillStyle = pupilGlow;
-  ctx.beginPath();
-  ctx.arc(ex, ey, r * 0.6, 0, TAU);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ex, ey, r * 0.11, 0, TAU);
-  ctx.fillStyle = '#bfe9ff';
-  ctx.fill();
+  if (pose.plainEye === true) {
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 0.11, 0, TAU);
+    ctx.fillStyle = '#d8c9a6';
+    ctx.fill();
+  } else {
+    const pupilGlow = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.6);
+    pupilGlow.addColorStop(0, 'rgba(130, 225, 255, 0.9)');
+    pupilGlow.addColorStop(1, 'rgba(60, 208, 255, 0)');
+    ctx.fillStyle = pupilGlow;
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 0.6, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 0.11, 0, TAU);
+    ctx.fillStyle = '#bfe9ff';
+    ctx.fill();
+  }
 
+  if (pose.noLure === true) return;
   const pulse = 1 + Math.sin(age * 3) * 0.15;
   const lureX = r * 0.95;
   const lureY = -r * 1.95;

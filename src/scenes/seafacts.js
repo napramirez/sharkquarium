@@ -4,7 +4,7 @@ import { clamp } from '../engine/math.js';
 import { SEA_FACTS, COLORS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE, SETTINGS_KEY } from '../config.js';
 import { loadJSON } from '../engine/storage.js';
 import { checkAchievements } from '../engine/achievements.js';
-import { drawCreatureIcon } from '../engine/codexicons.js';
+import { drawCreatureFull } from '../engine/codexicons.js';
 import { memeName } from '../engine/meme.js';
 
 const LINE_WIDTH = 62;
@@ -153,7 +153,12 @@ export class SeaFactsScene extends Scene {
     fillRoundRect(ctx, 258, 138, 672, 336, 22, 'rgba(8, 32, 52, 0.9)');
     strokeRoundRect(ctx, 258, 138, 672, 336, 22, 'rgba(207, 239, 255, 0.28)', 2);
 
-    drawCreatureIcon(ctx, this.fact.name, 368, 302, 150, this.time);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(258, 138, 672, 336);
+    ctx.clip();
+    drawCreatureFull(ctx, this.fact.name, 358, 302, 172, this.time);
+    ctx.restore();
 
     drawText(ctx, this.displayName(), 470, 192, {
       size: 24,
@@ -162,6 +167,15 @@ export class SeaFactsScene extends Scene {
       glow: 'rgba(255, 209, 102, 0.4)',
       glowBlur: 14,
     });
+    if (this.fact.sci) {
+      drawText(ctx, this.fact.sci, 470, 214, {
+        size: 13,
+        weight: 400,
+        color: COLORS.foam,
+        align: 'left',
+        alpha: 0.85,
+      });
+    }
     if (this.fact.name === this.favorite) {
       drawText(ctx, '\u2605 YOUR FAVOURITE', 910, 214, {
         size: 12,

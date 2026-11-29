@@ -70,11 +70,12 @@ export function drawSharkTail(ctx, r, fin, tailColor, bodyColor, peduncle = 1, o
   const dark = options.dark ?? '#101820';
   const deep = options.deep ?? '#000000';
   const back = r * 0.2 * peduncle;
+  const pedY = options.pedY ?? 1;
   ctx.beginPath();
-  ctx.moveTo(r * 0.95, -r * 0.24);
-  ctx.lineTo(-back, -r * 0.13);
-  ctx.lineTo(-back, r * 0.13);
-  ctx.lineTo(r * 0.95, r * 0.24);
+  ctx.moveTo(r * 0.95, -r * 0.24 * pedY);
+  ctx.lineTo(-back, -r * 0.13 * pedY);
+  ctx.lineTo(-back, r * 0.13 * pedY);
+  ctx.lineTo(r * 0.95, r * 0.24 * pedY);
   ctx.closePath();
   ctx.fillStyle = bodyColor;
   ctx.fill();

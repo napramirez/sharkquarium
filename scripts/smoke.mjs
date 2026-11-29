@@ -271,6 +271,17 @@ async function main() {
   await tapKey('ArrowLeft');
   assert.equal(game.scene.section.title, 'THE MUTANT HORRORS', 'left should step back through sections');
 
+  movePointer(300, 300);
+  const loreWheelEntry = game.scene.entryIndex;
+  game.input.wheel = 1;
+  await frames(1);
+  assert.notEqual(game.scene.entryIndex, loreWheelEntry, 'the mouse wheel should scroll the lore entries');
+  movePointer(80, 300);
+  const loreWheelSection = game.scene.sectionIndex;
+  game.input.wheel = 1;
+  await frames(1);
+  assert.notEqual(game.scene.sectionIndex, loreWheelSection, 'the mouse wheel over the group list should scroll the groups');
+
   const lorePaged = game.scene;
   let pagedEntry = false;
   for (let sIdx = 0; sIdx < 8 && !pagedEntry; sIdx += 1) {
@@ -598,6 +609,10 @@ async function main() {
   storage.set('sharkquarium.settings', JSON.stringify({ difficulty: 'normal', meme: true }));
   game.changeScene('settings');
   await frames(2);
+  const settingsWheelFrom = game.scene.menu.index;
+  game.input.wheel = 1;
+  await frames(1);
+  assert.notEqual(game.scene.menu.index, settingsWheelFrom, 'the scroll wheel should browse the settings');
   storage.set('sharkquarium.rushshop', JSON.stringify({ best: 6000 }));
   storage.set('sharkquarium.shop', JSON.stringify({ owned: ['natural'], skin: 'natural', passes: [] }));
   game.changeScene('rushshop');
@@ -648,6 +663,7 @@ async function main() {
   assert.equal(game.currentSceneName, 'seafacts', 'the menu should open the sea facts');
   const facts = game.scene;
   assert.ok(facts.fact.name.length > 0, 'sea facts should name a creature');
+  assert.ok(facts.fact.sci && facts.fact.sci.length > 3, 'each sea fact should show a scientific name');
   assert.ok(facts.pages().length >= 1, 'each sea fact should paginate');
   let loosejawFact = null;
   for (let i = 0; i < 60; i += 1) {
@@ -1016,18 +1032,19 @@ async function main() {
   assert.equal(game.scene.menu.items[28].label, 'THE OARFISH', 'the oarfish tank should join the list');
   assert.equal(game.scene.menu.items[29].label, 'THE WHALE FALL', 'the whale fall tank should join the list');
   assert.equal(game.scene.menu.items[30].label, 'THE GOBLIN DEEP', 'the goblin deep tank should join the list');
-  assert.equal(game.scene.menu.items[31].label, "THE ARCHER'S MANGROVE", 'the archer tank should join the list');
-  assert.equal(game.scene.menu.items[32].label, "THE THRESHER'S LAGOON", 'the thresher tank should join the list');
-  assert.equal(game.scene.menu.items[33].label, 'THE SAWFISH FLATS', 'the sawfish tank should join the list');
-  assert.equal(game.scene.menu.items[34].label, 'THE TIDE-POOL WALKER', 'the mudskipper tank should join the list');
-  assert.equal(game.scene.menu.items[35].label, 'THE FROGFISH GARDEN', 'the frogfish tank should join the list');
-  assert.equal(game.scene.menu.items[36].label, 'THE SUNFISH DRIFT', 'the sunfish tank should join the list');
-  assert.equal(game.scene.menu.items[37].label, 'THE BLACK SWALLOWER', 'the black swallower tank should join the list');
-  assert.equal(game.scene.menu.items[38].label, 'THE EVOLUTION TANK', 'the evolution tank should join the list');
-  assert.equal(game.scene.menu.items[39].label, 'MUTANT HORRORS', 'the mutant horrors submenu should join the tank list');
-  assert.equal(game.scene.menu.items[39].action, 'mutants', 'the mutant horrors row should open the submenu, not a normal run');
-  assert.equal(game.scene.menu.items[40].label, 'EMPTY TANK', 'the tank list should include every tank');
-  game.scene.menu.setIndex(39, false);
+  assert.equal(game.scene.menu.items[31].label, 'THE MIRROREALM', 'the mirrorrealm tank should join the list');
+  assert.equal(game.scene.menu.items[32].label, "THE ARCHER'S MANGROVE", 'the archer tank should join the list');
+  assert.equal(game.scene.menu.items[33].label, "THE THRESHER'S LAGOON", 'the thresher tank should join the list');
+  assert.equal(game.scene.menu.items[34].label, 'THE SAWFISH FLATS', 'the sawfish tank should join the list');
+  assert.equal(game.scene.menu.items[35].label, 'THE TIDE-POOL WALKER', 'the mudskipper tank should join the list');
+  assert.equal(game.scene.menu.items[36].label, 'THE FROGFISH GARDEN', 'the frogfish tank should join the list');
+  assert.equal(game.scene.menu.items[37].label, 'THE SUNFISH DRIFT', 'the sunfish tank should join the list');
+  assert.equal(game.scene.menu.items[38].label, 'THE BLACK SWALLOWER', 'the black swallower tank should join the list');
+  assert.equal(game.scene.menu.items[39].label, 'THE EVOLUTION TANK', 'the evolution tank should join the list');
+  assert.equal(game.scene.menu.items[40].label, 'MUTANT HORRORS', 'the mutant horrors submenu should join the tank list');
+  assert.equal(game.scene.menu.items[40].action, 'mutants', 'the mutant horrors row should open the submenu, not a normal run');
+  assert.equal(game.scene.menu.items[41].label, 'EMPTY TANK', 'the tank list should include every tank');
+  game.scene.menu.setIndex(40, false);
   await tapKey('Enter');
   await frames(3);
   assert.equal(game.currentSceneName, 'mutantselect', 'the mutant horrors row should open its submenu');
@@ -1041,14 +1058,14 @@ async function main() {
     game.scene.menu.bounds.some((b) => b.index === 1),
     'the REEF tank should be reachable without scrolling',
   );
-  game.scene.menu.setIndex(40, false);
+  game.scene.menu.setIndex(41, false);
   await frames(1);
   assert.ok(game.scene.menu.scroll > 0, 'reaching EMPTY TANK should scroll the list');
-  const emptyRow = game.scene.menu.bounds.find((b) => b.index === 40);
+  const emptyRow = game.scene.menu.bounds.find((b) => b.index === 41);
   assert.ok(emptyRow, 'the EMPTY TANK row should be in the window');
   movePointer(emptyRow.x + emptyRow.width / 2, emptyRow.y + emptyRow.height / 2);
   await frames(2);
-  assert.equal(game.scene.menu.index, 40, 'pointer hover should select EMPTY TANK in the list');
+  assert.equal(game.scene.menu.index, 41, 'pointer hover should select EMPTY TANK in the list');
   await clickAt(emptyRow.x + emptyRow.width / 2, emptyRow.y + emptyRow.height / 2);
   await frames(5);
   assert.equal(game.currentSceneName, 'play', 'clicking EMPTY TANK should start the play scene');
@@ -1948,6 +1965,23 @@ async function main() {
   );
   assert.equal(reef.reefRocks.length, 2, 'the reef tank should flank the floor with boulders');
   assert.ok(reef.decor, 'the reef tank should own a decor layer');
+  const savedPlayerX = reef.player.x;
+  const savedPlayerY = reef.player.y;
+  reef.zones = [];
+  reef.spawnZone('current');
+  const dashCurrent = reef.zones[0];
+  dashCurrent.y = reef.player.y;
+  dashCurrent.direction = 1;
+  reef.player.x = 420;
+  reef.player.y = dashCurrent.y;
+  game.input.pointer.down = true;
+  await frames(3);
+  assert.ok(reef.player.vx > 400, 'holding left click in a current should dash the player forward');
+  game.input.pointer.down = false;
+  reef.zones = [];
+  reef.player.vx = 0;
+  reef.player.x = savedPlayerX;
+  reef.player.y = savedPlayerY;
   assert.ok(reef.reefRocks[0].x < 200, 'the left boulder should anchor the left corner');
   assert.ok(reef.reefRocks[1].x > 760, 'the right boulder should anchor the right corner');
   assert.ok(
@@ -4711,6 +4745,22 @@ async function main() {
   await frames(40);
   const sadReply = chatScene.messages[chatScene.messages.length - 1];
   assert.ok(sadReply.from === 'cpu' && sadReply.text.length > 10, 'FINN should respond to feelings');
+
+  const grimReply = chatScene.reply('tell me about the grimshard');
+  assert.ok(
+    typeof grimReply === 'string' && /mirro?rrealm|grimshard/i.test(grimReply),
+    'FINN should answer about the grimshard without going silent',
+  );
+  const mirrorReply = chatScene.reply('what is the mirrorrealm');
+  assert.ok(
+    typeof mirrorReply === 'string' && mirrorReply.length > 20,
+    'FINN should answer about the mirrorrealm without going silent',
+  );
+  const fearReply = chatScene.reply('what do you fear');
+  assert.ok(
+    typeof fearReply === 'string' && /grimshard|mirro/i.test(fearReply),
+    'FINN should name what he fears',
+  );
 
   await tapKey('Escape');
   await frames(3);
@@ -8485,6 +8535,70 @@ async function main() {
   assert.equal(gd.phase, 'results', 'eating the squid quota should win the goblin run');
   assert.equal(gd.won, true, 'the goblin run should be a win');
 
+  game.changeScene('mirror');
+  await frames(5);
+  const mr = game.scene;
+  assert.equal(mr.name, 'mirror', 'the mirrorrealm should open');
+  assert.equal(mr.phase, 'intro', 'the mirrorrealm should open on its cutscene');
+  assert.equal(mr.intro.sub, 'sink', 'the spectral shard should sink first');
+  mr.intro.sub = 'gaze';
+  mr.intro.t = 0;
+  mr.intro.tension = 0;
+  pressKey('KeyE');
+  await frames(3);
+  assert.ok(mr.intro.eyes > 0, 'holding E should close the loosejaw eyes');
+  mr.intro.closed = 3;
+  releaseKey('KeyE');
+  await frames(3);
+  assert.equal(mr.intro.sub, 'screech', 'closing your eyes enough should reach the screech');
+  await frames(240);
+  assert.equal(mr.phase, 'play', 'the cutscene should hand off to the mirrorrealm');
+  mr.reflectreTimer = 999;
+  const forwardFrom = mr.player.x;
+  pressKey('KeyD');
+  await frames(40);
+  releaseKey('KeyD');
+  assert.ok(mr.player.x > forwardFrom + 20, 'the loosejaw should move forward through the mirrorrealm');
+  mr.invuln = 999;
+  mr.reflectres = [{ x: mr.player.x + 100, y: mr.player.y, vx: 0, vy: 0, r: 16, hp: 1, maxHp: 1, phase: 0 }];
+  mr.light = true;
+  await frames(60);
+  assert.equal(mr.reflectres.length, 0, 'the stoplight should burn a reflectre to flakes');
+  mr.player.x = mr.worldLength * 0.5 + 40;
+  mr.player.vx = 0;
+  await frames(2);
+  assert.equal(mr.phase, 'friend', 'reaching the checkpoint should trigger the friend cutscene');
+  mr.friend.sub = 'transform';
+  mr.friend.t = 3.3;
+  await frames(2);
+  assert.equal(mr.phase, 'battle', 'the transformation should lead into the boss battle');
+  assert.ok(mr.boss, 'the first twisted friend should appear');
+  mr.invuln = 999;
+  mr.light = true;
+  for (let i = 0; i < 6 && mr.phase === 'battle'; i += 1) {
+    if (mr.boss) mr.boss.hp = 0.01;
+    await frames(3);
+  }
+  assert.equal(mr.phase, 'final', 'clearing the boss line should trigger the final cutscene');
+  mr.final.t = 6;
+  await frames(2);
+  assert.equal(mr.phase, 'results', 'the final cutscene should end the run');
+  assert.equal(mr.won, true, 'finishing the mirrorrealm should be a win');
+
+  game.changeScene('creaturetank', { creature: 'VAMPIRE SQUID', key: 'vampiresquid' });
+  await frames(5);
+  const ct = game.scene;
+  assert.equal(ct.name, 'creaturetank', 'a creature tank should open');
+  assert.equal(ct.creature, 'VAMPIRE SQUID', 'the creature tank should field the chosen creature');
+  assert.equal(ct.score, 0, 'the creature tank should start at zero bubbles');
+  ct.bubbles = [{ x: ct.player.x, y: ct.player.y, r: 11, phase: 0 }];
+  await frames(2);
+  assert.equal(ct.score, 1, 'swimming into a bubble should collect it');
+  ct.score = 18;
+  ct.bubbles = [{ x: ct.player.x, y: ct.player.y, r: 11, phase: 0 }];
+  await frames(2);
+  assert.ok(ct.won, 'collecting the goal should clear the creature tank');
+
   game.changeScene('archer');
   await frames(3);
   const ar = game.scene;
@@ -9163,6 +9277,54 @@ async function main() {
   const reefRushRecord = JSON.parse(storage.get('sharkquarium.records')).reefrush;
   assert.ok(reefRushRecord && reefRushRecord.cleared, 'reef rush should bank a record');
 
+  game.changeScene('reefrush', { seed: 4242 });
+  await frames(5);
+  rush = game.scene;
+  rush.bg = [];
+  pressKey('Space');
+  await frames(1);
+  releaseKey('Space');
+  await frames(3);
+  rush.player.vy = 0;
+  rush.items = [{ kind: 'current', x: rush.player.x, h: Math.round(rush.groundY - rush.player.y), count: 1, phase: 0 }];
+  const dashFrom = rush.scrollX;
+  game.input.pointer.down = true;
+  await frames(2);
+  const heldY = rush.player.y;
+  const midAir = heldY < rush.groundY - rush.player.radius - 4;
+  await frames(20);
+  const dashMoved = rush.scrollX - dashFrom;
+  const stillY = rush.player.y;
+  game.input.pointer.down = false;
+  const normalTravel = (rush.speed / 60) * 22;
+  assert.ok(midAir, 'the current dash test should catch the player mid-air');
+  assert.ok(
+    dashMoved > normalTravel * 1.8,
+    'holding left click while touching a current should dash forward in reef rush',
+  );
+  assert.ok(Math.abs(stillY - heldY) < 1, 'the current dash should hold the height the player was at');
+  assert.ok(
+    dashMoved > (rush.speed + 600) * (22 / 60) * 0.5,
+    'the dash should keep going after the player passes the current while the button is held',
+  );
+
+  game.changeScene('reefrush', { seed: 7 });
+  await frames(5);
+  rush = game.scene;
+  rush.bg = [];
+  rush.items = [];
+  await frames(2);
+  const normalSpeed = rush.speed;
+  rush.items = [{ kind: 'calmwater', x: rush.player.x, h: 0, count: 1, phase: 0 }];
+  await frames(2);
+  assert.ok(rush.speed < normalSpeed, 'calm water should slow the run');
+  rush.items = [{ kind: 'choppywater', x: rush.player.x, h: 0, count: 1, phase: 0 }];
+  await frames(2);
+  assert.ok(rush.speed > normalSpeed, 'choppy water should speed the run');
+  rush.items = [{ kind: 'frenzywater', x: rush.player.x, h: 0, count: 1, phase: 0 }];
+  await frames(2);
+  assert.ok(rush.speed > normalSpeed * 1.8, 'frenzy water should make the run super fast');
+
   game.changeScene('menu');
   await frames(5);
   const musicBeforeBuilder = game.music.track ? game.music.track.name : null;
@@ -9395,6 +9557,12 @@ async function main() {
   courseBuilder.endDrag();
   courseBuilder.selectItem(16);
   assert.equal(courseBuilder.kind(), 'portal', 'the item list should offer portals');
+  courseBuilder.selectItem(7);
+  assert.equal(courseBuilder.kind(), 'bubble', 'the item list should offer pressure bubbles');
+  courseBuilder.cycHeight(50);
+  assert.ok(courseBuilder.height() > 150, 'a pressure bubble should be placeable at any height');
+  courseBuilder.selectItem(29);
+  assert.equal(courseBuilder.kind(), 'current', 'the item list should offer a current');
   assert.equal(courseBuilder.form(), 'stingray', 'the stingray row should target the stingray form');
   courseBuilder.selectItem(17);
   assert.equal(courseBuilder.form(), 'eel', 'the zip eel row should target the eel form');

@@ -205,7 +205,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   lightning bolts around the diver's edge.
 - `LoreScene` (`lore`, opened from the menu's LORE row) is the codex: it reads the
   `LORE` catalog — THE WRECK, THE TANKS, THE DIVERS, THE HAZARDS, THE MUTANT HORRORS,
-  THE DEEP & THE REEF, THE MINIGAMES, and THE MODES, one hundred and forty-three named entries in all — and renders Left/Right section tabs, an Up/Down
+  THE DEEP & THE REEF, THE MINIGAMES, THE MODES, and THE MIRROREALM, one hundred and forty-six named entries in all — and renders a scrollable **group list** on the left (Left/Right switches group), an Up/Down
   entry list with a centered window and `n/m` counters, and the wrapped story text in a side
   panel. Overlong entries are split by `paginate()` after the last complete sentence that fits
   (ENTER turns pages, and the panel shows `PAGE n/m`). Each entry also shows a **creature
@@ -214,7 +214,8 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   codex: it reads the `SEA_FACTS` catalog of real-world trivia about each playable creature
   (fifty-eight entries), one entry at a time. Up/Down (and Left/Right) browse creatures, ENTER turns pages when an
   entry is long, and Esc returns to the menu; it reuses the same sentence-aware `paginate()`
-  wrapping as the lore codex, and draws each creature with `drawCreatureIcon()`.
+  wrapping as the lore codex, and draws each creature's **full model** (the unclipped in-game draw, via the new `drawCreatureFull()`); each entry also prints
+  the creature's **scientific name** (the `sci` field) under its title in a lighter weight.
 - `drawCreatureIcon()` (`src/engine/codexicons.js`) maps an entry name to a renderer with a
   keyword table (`RULES`): most creatures reuse their in-game body draws (`drawSharkBody`,
   `drawLoosejaw`, `drawGoblinShark`, `drawOarfishBody`, …), the ANGLERFISH now uses `drawAnglerBody`, the six real-fish tanks' creatures
@@ -693,7 +694,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `exitZone` for the win; `Sixgill`/`HagfishKnot` are drawn inline.
 - **THE GOBLIN DEEP** (`src/scenes/goblindep.js`) is an original arena hunt (`GOBLIN`) where the player
   is the **loosejaw** (`drawLoosejaw`), the same light-hunter model (and bite animation) used by the
-  twilight tank; `drawLoosejaw` now draws **three rows of small photophores** down its body by default. Small `squids` drift a clamped arena but are near-invisible in the dark; eating `shrimp`
+  twilight tank; `drawLoosejaw` draws a **completely black body** with **three rows of small blue photophores** down its body by default. Small `squids` drift a clamped arena but are near-invisible in the dark; eating `shrimp`
   fills the `meter` (and `charged` unlocks the tool), and `E` (`KeyE`) toggles `stoplight`, whose meter
   drains while on. While lit, `revealAmount(squid)` shows a squid only if it is inside the forward cone
   (`beamAngle`, `beamHalfAngle`) within `beamLength` — and a squid can only be eaten while revealed
@@ -704,6 +705,28 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `lungeRange` and in front it cycles `patrol → wind → shoot (extend/hold/retract) → recover`, shooting
   its jaws out `lungeReach` and `catchPlayer`ing on contact with the `jawTip()`. Eating `squidGoal`
   squids wins; `respawn()` returns the player and the shark to their start corners.
+- **THE MIRROREALM** (`src/scenes/mirror.js`, scene `mirror`, record mode `mirror`) is a creepy
+  multi-phase run over a dark palette (`waterPalette()` returns a near-black `DARK_PALETTE`). It opens
+  on an `intro` cutscene whose sub-state machine (`intro.sub`: `sink → gaze → scare/screech → black`)
+  sinks a `drawShard` while the player holds **`E`** (`cycleAnchor`) to close their eyes; the tension
+  meter fills while the eyes are open and a full meter throws a `drawGrimshard` jumpscare. It then hands
+  to `play`: the realm is a long **forward corridor** (`worldLength`, a following `cameraX`, and a
+  screen-space radial `dark` vignette around the player lit by its own light — see MYSTERIOUSLY QUIET)
+  where the player is a free-`drawLoosejaw` swimmer pushed to travel **forward** to the `CHECKPOINT`
+  (`worldLength * 0.5`); `E` toggles the red `light` (drawn as a radial
+  glow of radius `LIGHT_RADIUS`) which drains any `reflectres` inside it into a `particles` flake burst,
+  and touching one costs a life (`hurt()`). Reaching the checkpoint triggers the `friend` cutscene
+  (`drawAnglerBody` asks “Hey, are you Okay?” then the loosejaw becomes the T-shaped, legless `drawGrimshard`,
+  scuttling on its finger-hands with more hands reaching from its cavity), then
+  the `battle` phase walks the `FRIENDS` list (`shark`, `stingray`, `cuttlefish`, and finally the
+  `loosejaw` himself, drawn white via `drawTwisted` with a `drawCreepyFace`), each a light-drained boss
+  with a lunge. Clearing the line fires the `final` cutscene (the grimshard fades, the loosejaw returns)
+  and `finish(true)`.
+- **`CreatureTankScene`** (`creaturetank`, one row per entry in `CREATURE_TANKS` in
+  `src/scenes/creaturetank.js`) is a generic playable tank for each of the twenty-one codex
+  creatures: the player free-swims (WASD/arrows/pointer drag, drawn as that creature's full
+  codex model via `drawCreatureMascot`), collects bubbles to a goal and dodges drifting
+  `drawMoonJellyBody` jellies, with three lives; it records under `creature_<key>`.
 - **SIX REAL-FISH TANKS** (`src/entities/realfish.js` holds their art): **`ArcherScene`** (`archer`,
   `ARCHER`) — an archerfish below a surface spits **jets** (`jets[]`, auto-aimed at the nearest insect or
   aimed at the pointer) that knock perched insects into the water to eat, dodging a patrolling
@@ -1238,10 +1261,14 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   slow frame cannot cascade into a catch-up spiral (the simulation briefly slows rather
   than stuttering).
 - Rendering happens once per animation frame after the fixed steps for that frame.
-- The canvas backs at `min(devicePixelRatio, 1.5)` and is further capped to a 1920×1080
-  backing store (`Game.resize()`), so high-DPI and 4K displays do not multiply the
-  full-screen gradient fill cost. Drawing uses 960×540 logical coordinates and CSS scales
-  the element. Resize is handled with `ResizeObserver` plus a window resize fallback.
+- The canvas backs at `min(devicePixelRatio, dprCap)` where `dprCap` **self-tunes**: it starts
+  at 1.5 and `Game.adaptQuality()` lowers it by 0.5 (down to 1) when the rolling average frame
+  time stays above ~28 ms, and nudges it back up (to `MAX_DPR`, 3) when frames run under
+  ~13 ms, so heavy scenes stay smooth on high-DPI displays without softening everything. The
+  backing store is also hard-capped to a fixed **pixel budget** (`MAX_BACK_PIXELS`, 2.6M) so a
+  very large or 4K display cannot balloon the per-frame fill cost. Drawing uses 960×540 logical
+  coordinates and CSS scales the element. Resize is handled with `ResizeObserver` plus a window
+  resize fallback.
 - `engine/render.js` caches its per-frame gradients (keyed by the canvas backing size and
   palette) and font strings, so the full-screen water/light/vignette fills do not allocate
   new gradients every frame.

@@ -1385,6 +1385,8 @@ export const REEF_RUSH = {
   runSpeed: 250,
   speedRamp: 120,
   speedRampDistance: 3200,
+  currentDashSpeed: 900,
+  speedWaters: { calmwater: 0.6, choppywater: 1.45, frenzywater: 2.3 },
   gravity: 2400,
   jump: 760,
   coyote: 0.09,
@@ -2300,7 +2302,7 @@ export const LORE = [  {
       },
       {
         name: 'TRIPOD FISH',
-        text: 'It stands on three stiff legs of fin-ray upon the mud, facing the current, feeling for food with the legs it cannot see.',
+        text: 'Instead of using its stilt legs to grab food, it uses its ear-like fins to grasp and eat passing prey. It escapes from predators by darting away in quick, short bursts. Its eyes are useless, mainly used for short-ranged motion detection.',
       },
       {
         name: 'SEA PIG',
@@ -2360,107 +2362,149 @@ export const LORE = [  {
       },
     ],
   },
+  {
+    title: 'THE MIRROREALM',
+    entries: [
+      {
+        name: 'THE MIRROREALM',
+        text: 'A dark mirror of home, seen through a shard of spectral glass. The walls are black except for a few shiny patches that still reflect the real world, and pale REFLECTRES drift through the gloom. Your red stoplight is the only weapon here: hold it on a reflectre and it flinches, curls, and bursts into flakes of light and splinters of glass.',
+      },
+      {
+        name: 'THE GRIMSHARD',
+        text: 'A vengeful spirit, come back to take faces off anyone in its way. It has no legs. Instead, it moves around on its fingers like a spider. Hands come out from its seemingly broken torso, which are the souls of the faces it took. It replaces your reflection with itself, as it has access to the MIRROREALM. Then, it takes you. The only sign you know it is there is when you see it in the mirror instead of your own reflection. The only way to break the curse is to look away as it tempts and lures you to open your eyes, using voices of trusted ones. REFLECTRES are spectres that got trapped in the MIRROREALM but their face was never taken.',
+      },
+      {
+        name: 'REFLECTRE',
+        text: 'A reflection-spectre: a shard of borrowed light shaped like whoever last looked into it, wreathed in a cheap, stolen grin. Harmless in the dark and only half-there, but it hates bright light. Shine your stoplight on one and it comes apart into a drift of flakes and little triangular splinters that fade before they land.',
+      },
+    ],
+  },
 ];
 
 export const SEA_FACTS = [
   {
     name: 'SHARK',
+    sci: 'Charcharhinus melanopterus (blacktip reef shark)',
     text: 'The shark never stops moving to breathe: most species must keep water flowing over their gills, so they swim with their mouths just open. Instead of bone it has a skeleton of flexible cartilage, and its skin is covered in tiny tooth-like scales, so the rough grain runs one way \u2014 stroke it nose to tail and it feels smooth, but tail to nose it rasps like sandpaper. A shark has no ribcage either, which is why it can turn a whole body-length to swallow a meal, and it can feel the faint electric field of a heartbeat through jelly-filled pores on its snout.',
   },
   {
     name: 'STINGRAY',
+    sci: 'Dasyatis pastinaca',
     text: 'A stingray is a flattened shark, and a very flat one: its huge pectoral fins have grown over its sides until the body itself became the wing, and its gills sit on the underside. It pumps water in through spiracles on top of its head so it can breathe even while buried in sand. The \u201csting\u201d is a serrated spine near the tail base, and a ray is the only common fish that both glides and, when startled, vanishes in a burst of sand with a single wingbeat.',
   },
   {
     name: 'SQUID',
+    sci: 'Loligo vulgaris',
     text: 'A squid swims backwards better than forwards. It fills its mantle with water and fires it through a funnel that can pivot, so it can jet in any direction and outrun most things in short bursts. It sees in colour even in dim water, has three hearts, and pumps blue blood. Its skin is a living screen: muscles stretch tiny pigment sacs to change colour and pattern in the blink of a thought, and its arm-tip suckers each carry a hard ring of teeth that grips like the tread of a tire.',
   },
   {
     name: 'ARCTIC SHRIMP',
+    sci: 'Pandalus borealis',
     text: 'A shrimp is nearly all shell and spring. Its armour is lifted and bent by muscles that snap the tail down so fast the whole animal flicks backwards out of danger. It tastes the world through its feet, wears its heart just behind its head, and its gills are built into the bases of its legs. In cold seas it can grow slower, live for many years, and shift sex over a lifetime, which helps a crowd of them keep breeding even when food is thin.',
   },
   {
     name: 'KELP CRAB',
+    sci: 'Pugettia producta',
     text: 'A crab grows by cracking out of its own shell, and for a while after each moult it is soft and hidden in a corner \u2014 so it eats hard just before shedding, swelling up before the new shell sets. It walks sideways because its knees bend outward, but it can scuttle almost as fast forward. Its claws are mismatched on purpose: one is a cruncher for shells, the other a fine pair of tweezers, tools for two different jobs on one body.',
   },
   {
     name: 'JELLYFISH',
+    sci: 'Aurelia aurita',
     text: 'A jelly is 95 parts water and has no brain, heart, or bones — just a simple net of nerves and a fringe of muscles that squeeze the bell to swim. It decides almost nothing; it mostly listens to the water. Some jellies can clone themselves into shards of young, some can reverse their own age, and their trailing tentacles fire the fastest stings in the sea, exploding on contact before a fish knows it has touched them.',
   },
   {
     name: 'NAUTILUS',
+    sci: 'Nautilus pompilius',
     text: 'The nautilus is a living fossil: it has drifted the deep almost unchanged for hundreds of millions of years. Its spiral shell is a chain of gas-filled rooms it seals one by one and floats by pumping gas in or out. It has around ninety suckerless tentacles and a pinhole eye with no lens. It rides the dark by day and rises at night to scavenge, gliding with a slightly clumsy, ancient motion unchanged since before the dinosaurs.',
   },
   {
     name: 'CUTTLEFISH',
+    sci: 'Ascarosepion apama',
     text: 'The giant Australian cuttlefish (Ascarosepion apama) is the chameleon of the sea with a far better screen: two thin, undulating fins run the length of its body, and its skin changes colour, pattern, and even texture on demand to bluff predators or mesmerise prey. It can glow, it can pulse bands of colour across its mantle, and it can HYPNO-COLOR-PULSE a shrimp with ripples of light before striking with two long feeding tentacles. Instead of bones it carries a flat chalky \u201ccuttlebone\u201d that steers its buoyancy \u2014 the same one that washes up on beaches. It keeps to the sunlit shallows and the reef rather than the cold deep, so you will usually find it near the coast and the coral.',
   },
   {
     name: 'MANTA RAY',
+    sci: 'Mobula birostris',
     text: 'A manta is the largest ray and a filter-feeder: it funnels plankton through its mouth while swimming with its mouth open on a slow, looping flight. Its two front lobes are not horns but fins that steer food inward, and inside its gills it traps the tiny life in comb-like plates. Mantas are among the few animals that pass the mirror test, seeming to know their own reflection, and they leap clear of the surface for reasons no one can fully explain.',
   },
   {
     name: 'HERMIT CRAB',
+    sci: 'Pagurus bernhardus',
     text: 'A hermit crab is born without a shell and spends its life looking for one, then outgrowing it. As it grows it queues for upgrades, and hungry crabs will line up in a row by size and trade shells one after another like a slow-moving market. Its abdomen is soft and twisted to hook through the spiral of its borrowed home, and it seals the doorway with one oversized claw when it wants to be left alone.',
   },
   {
     name: 'DOLPHIN',
+    sci: 'Tursiops truncatus',
     text: 'A dolphin breathes air on purpose, and only half of its brain sleeps at a time \u2014 so it never truly stops swimming. It \u201csees\u201d the shape of things by clicking and listening to the echoes, and it can recognise itself in a mirror. A pod hunts as one team, herding fish into a tight ball, and a dolphin will leap clear of the surface just for the fun of it.',
   },
   {
     name: 'MORAY EEL',
+    sci: 'Gymnothorax',
     text: 'The moray looks like it is always snarling, but those teeth just hold its jaw open so water can pass over the gills. It hides in a crevice by day and strikes by night, and it can smell a wounded fish from far off. Morays and groupers have even been seen hunting together, one flushing prey from a hole while the other waits outside.',
   },
   {
     name: 'MEGASQUID',
+    sci: 'Architeuthis dux',
     text: 'The giant squid is one of the great mysteries of the deep: no one has watched a healthy one alive for long. It has the largest eye in the animal kingdom \u2014 the size of a dinner plate \u2014 to catch the faint glow of a whale above, and it fights back with suckers ringed in chitin teeth. Most of what is known comes from beaks found in whale stomachs.',
   },
   {
     name: 'SEA TURTLE',
+    sci: 'Chelonia mydas',
     text: 'A sea turtle is a land animal that went back to the water. It must surface to breathe, but it can slow its heart for long dives, and it navigates thousands of kilometres using the Earth\u2019s magnetic field. A hatchling born on one beach can find that same beach again decades later to lay its own eggs.',
   },
   {
     name: 'ANGLERFISH',
+    sci: 'Melanocetus johnsonii',
     text: 'The anglerfish carries its own light: a glowing lure on a fishing-rod spine grown from its head, lit by bacteria it keeps in a little bulb. In the black deep that light is the whole world, so prey swims right toward it. Its stomach can stretch to swallow a meal larger than itself, and its teeth fold inward so nothing swims back out.',
   },
   {
     name: 'HATCHETFISH',
+    sci: 'Sternoptyx diaphana',
     text: 'The hatchetfish is a hatchet in profile: a deep, blade-thin silver body no wider than a coin edge, so from the front it almost vanishes. Its huge eyes point upward to catch the last of the light from above, and a row of belly photophores glows just bright enough to erase its own silhouette from anything looking down. It hunts the twilight zone, gliding slowly so its countershine stays subtle.',
   },
   {
     name: 'STOPLIGHT LOOSEJAW',
+    sci: 'Malacosteus niger',
     text: 'The stoplight loosejaw is a dragonfish built around one trick: a lower jaw slung so loosely forward it seems unhinged. It cannot see ordinary red light but carries its own \u2014 a red stoplight photophore tucked under the eye to spotlight prey that never knew red existed this deep. Its jaws are lined with glassy fangs, and it strikes by throwing the whole jaw forward. It is one of the very few animals that can see red at all, because the red end of the spectrum never reaches this deep. It can see its own red light, thanks to a red-sensitive pigment it builds from the shrimps it eats.',
   },
   {
     name: 'HAGFISH',
+    sci: 'Myxine glutinosa',
     text: 'A hagfish is a jawless knot of muscle and slime. Touched, it dumps a bowlful of milky slime that thickens in the water and can choke a predator’s gills, so it rarely has to fight. It has a skull but no backbone, ties itself in knots to wring the slime off, and can go months between meals by taking food in through its skin.',
   },
   {
     name: 'MUTANT MORAY EEL',
+    sci: 'Gymnothorax (mutant)',
     text: 'A moray is a length of muscle that lives in a hole and strikes anything that drifts past. It looks forever snarling because it must hold its jaw open to pump water over its gills, and it has a second set of jaws deep in its throat that lunge forward to drag food down. The DEAD CALM moray is a moray warped by a natural mutagen: it outgrew its eyes until they dissolved away, so it hunts by vibration across the whole channel, gathering itself in the sludge and throwing its body up and over in an arc to land on the splash it heard.',
   },
   {
     name: 'PISTOL SHRIMP',
+    sci: 'Alpheus',
     text: 'A pistol shrimp carries one outsized claw with a plunger-and-socket joint. Snapped shut, it fires a jet that collapses a bubble so violently it throws a flash of light and cracks the water like a whip, stunning prey at a hand’s length. It spends the rest of its life quietly, one eye out for anything that heard the snap.',
   },
   {
     name: 'CLEANING SHRIMP',
+    sci: 'Lysmata amboinensis',
     text: 'A cleaning shrimp runs a station. Bigger fish line up at a marked spot and hold still while it picks parasites, dead skin and mouth debris clean — even from inside a moray’s jaws, which it is careful never to overstay. Its bold stripes and waving antennae are a signal that says, unmistakably, I am the cleaner, not lunch.',
   },
   {
     name: 'LANTERNFISH',
+    sci: 'Myctophum',
     text: 'Lanternfish are the small silver swarm of the twilight zone, and the most numerous fish in the sea. Each wears a row of tiny light organs along its belly that match the faint light from above, hiding its outline from anything peering up, and at night the whole school rises to feed and sinks again by dawn.',
   },
   {
     name: 'OARFISH',
+    sci: 'Regalecus glesne',
     text: 'The oarfish is the longest bony fish in the sea, a ribbon of silver that can run eight metres and more. It swims by rippling a red crest along its back like a slow wave, hangs head-up in the water, and steers with two long oar-like pelvic fins tipped with paddles. Its whole body is lined with a lateral line that reads the faintest water movement, so a fast stroke near it tells it exactly where you are.',
   },
   {
     name: 'SIXGILL SHARK',
+    sci: 'Hexanchus griseus',
     text: 'The bluntnose sixgill is a living fossil: six gill slits instead of five, one dorsal fin set far back by the tail, and a body plan almost unchanged for hundreds of millions of years. It haunts the deep by day and rises into the shallows by night, cruising whale falls and other carrion on a slow, wide circuit — and it explodes into a fast, straight lunge the instant it smells or sees a meal in the open.',
   },
   {
     name: 'GOBLIN SHARK',
+    sci: 'Mitsukurina owstoni',
     text: 'The goblin shark is the deep\u2019s loose jaw taken to an extreme: its jaws are slung on elastic ligaments so they can be thrown forward almost the whole length of its head to snatch prey, then snap back under the snout. It is soft, flabby and pale pink, since it never needs to be fast inside the dark, and its long, flat snout carries jelly-filled pores that read the faint electric fields of a meal. Because it lives in near-total darkness, a single red glow can draw it in from far away.',
   },
   {
@@ -2469,130 +2513,162 @@ export const SEA_FACTS = [
   },
   {
     name: 'ARCHERFISH',
+    sci: 'Toxotes jaculatrix',
     text: 'The archerfish hunts by spitting: it presses its tongue to a groove in the roof of its mouth to make a barrel, snaps its gill covers shut to fire a jet of water, and can bring down an insect from a metre or two away. It learns to aim fast and even leads a moving target, and it swims straight to where a hit insect will land so it eats its own shot before a rival can steal it.',
   },
   {
     name: 'THRESHER SHARK',
+    sci: 'Alopias vulpinus',
     text: 'The thresher is the shark with a tail as long as its body. It herdes a shoal of small fish into a tight ball, then whips that scythe of an upper lobe forward over its head to stun several at once. It is otherwise shy and cool-watered, and its body is slim and bullet-like for a shark.',
   },
   {
     name: 'SAWFISH',
+    sci: 'Pristis pristis/Pochitaserra',
     text: 'The sawfish is a ray with a rostrum like a hedge trimmer: a long flat blade whose edges are set with tooth-like denticles. It sweeps the saw across the seabed to sense buried prey by the electric fields they give off, then slashes sideways to stun a fish in open water. It is critically endangered, and its saw makes it one of the easiest rays to tangle in a net.',
   },
   {
     name: 'MUDSKIPPER',
+    sci: 'Periophthalmus',
     text: 'The mudskipper is a goby that left the sea a little way. Its pectoral fins have become little arms it walks on, its eyes sit on top of its head like a frog, and it can breathe air through its skin and the linings of its mouth. It skips across mudflats at low tide snatching insects, and when the tide returns it simply swims away.',
   },
   {
     name: 'FROGFISH',
+    sci: 'Antennarius',
     text: 'A frogfish is an anglerfish flattened into a walking sponge. Its skin is covered in lumps and filaments that mimic rock or weed, and it has a modified fin spine on its head trailing a lure it waves to draw prey within reach. Its mouth can open wider than its own body in a few milliseconds, swallowing prey almost as large as itself in a strike too fast to see.',
   },
   {
     name: 'OCEAN SUNFISH',
+    sci: 'Mola mola',
     text: 'The ocean sunfish is the heaviest bony fish alive, a great disc that has lost its tail fin entirely and steers with a fringe of the dorsal and anal fins clapped together. It basks flat on the surface to warm up after deep dives and to let birds pick parasites off it, and it grazes jellyfish down the column despite being one of the slowest, clumsiest fish in the sea.',
   },
   {
     name: 'NEEDLEFISH',
+    sci: 'Belone belone',
     text: 'A needlefish is a living spear: a long, thin, green-backed fish that skims just under the surface and lunges sideways with its great length of jaw. It can leap clear of the water, and accidents happen when one aiming at a baitfish misjudges and hits a person.',
   },
   {
     name: 'BULL SHARK',
+    sci: 'Carcharhinus leucas',
     text: 'The bull shark is one of the few sharks that tolerates fresh water; it has been caught far up rivers and in lakes. It is stocky, blunt-snouted and unusually aggressive in shallow water, and it gives birth in estuaries rather than at sea.',
   },
   {
     name: 'SEA LION',
+    sci: 'Zalophus californianus',
     text: 'A sea lion is not a fish but a mammal that came back to the sea: it breathes air, has fur and whiskers, and swims with its two long front flippers while steering with its hind legs. It can walk on land, and it learns quickly and plays, batting around prey or other animals mostly out of curiosity.',
   },
   {
     name: 'GIANT ISOPOD',
+    sci: 'Bathynomus giganteus',
     text: 'The giant isopod is a woodlouse that left the land for the abyss and grew to the size of a cat. Its back is a shield of overlapping plates and its head wears a pair of big compound eyes, and it walks the sea floor on seven pairs of legs. It is a scavenger, not a hunter: it finds a fallen whale or fish and stays on it, feeding for weeks, and it can roll into an armoured ball like its garden cousin when something nudges it.',
   },
   {
     name: 'BLACK SWALLOWER',
+    sci: 'Chiasmodon niger',
     text: 'The black swallower is a small deep-water fish with an oversized trick: its jaws unhinge and its stomach stretches like a balloon, letting it swallow prey larger than its own body in one gulp. It hunts the open mid-water, hanging almost motionless in the dark until something swims close, then lunging and engulfing it whole. Sometimes it swallows a fish too big to digest and pays for its greed.',
   },
   {
     name: 'VAMPIRE SQUID',
+    sci: 'Vampyroteuthis infernalis',
     text: 'The vampire squid is named for its cloak, not its bite: a webbing of skin joins its arms into an umbrella it can flare over its body like a cape. It lives in the oxygen-poor midwaters where few hunters go, drifting almost still, and when frightened it turns itself inside out and squirts glowing mucus instead of ink.',
   },
   {
     name: 'BARRELEYE',
+    sci: 'Macropinna microstoma',
     text: 'The barreleye swims with a transparent dome of a head, and its eyes are two green tubes that point straight up through it. It hangs motionless below its own eyes, watching silhouettes against the faint light above; when it spots a meal it rotates the tubes forward. Even its brain is stored in the clear dome.',
   },
   {
     name: 'GULPER EEL',
+    sci: 'Eurypharynx pelecanoides',
     text: 'The gulper eel is mostly mouth: a whip of a body ending in a huge, loose pelican pouch of a jaw. It cannot chase anything, so it cruises with that jaw gaping wide like a net, scooping up whatever drifts in. It can inflate the pouch like a balloon, and the rest of the animal is a thin, black ribbon with a glowing tail tip.',
   },
   {
     name: 'VIPERFISH',
+    sci: 'Chauliodus sloani',
     text: 'The viperfish is a snake of the dark, its own teeth so long they cannot fit in its mouth and stick out past its lower jaw. It hangs still with a glowing lure dangling over its face, and when prey comes within reach it snaps its hinged skull up and impales it. Its unhinging jaw can open wider than its own head.',
   },
   {
     name: 'DUMBO OCTOPUS',
+    sci: 'Grimpoteuthis',
     text: 'The dumbo octopus flaps two ear-like fins to hover above the seafloor, the deepest-living octopus of them all. It has no ink sac, because ink is useless in the dark; instead it drifts and pulses, its soft body a pale, flapping umbrella. The largest, red kind is named for the Disney elephant, but it is just a very gentle octopus.',
   },
   {
     name: 'FANGTOOTH',
+    sci: 'Anoplogaster cornuta',
     text: 'The fangtooth looks far too small to be terrifying, until it opens its mouth: its jaws and teeth are, for its size, among the largest of any fish. It is a compact, spiny lump of dark water-meat that drifts the deep, and a young one and an old one were once thought to be two different species.',
   },
   {
     name: 'TRIPOD FISH',
-    text: 'The tripod fish stands. It props itself up on three stiff, elongated fin rays like a stool on the seabed, faces into the current, and waits. Its eyes are nearly useless, so it feels for prey with the same long rays. When something touches them it springs up to feed, then settles back onto its three legs.',
+    sci: 'Bathypterois grallator',
+    text: 'Instead of using its stilt legs to grab food, it uses its ear-like fins to grasp and eat passing prey. It escapes from predators by darting away in quick, short bursts. Its eyes are useless, mainly used for short-ranged motion detection.',
   },
   {
     name: 'SEA PIG',
+    sci: 'Scotoplanes globosa',
     text: 'The sea pig is a sea cucumber that walks the abyss on water-inflated tube feet, a pale, plump, blind scavenger sniffing through the mud for sunken scraps. It can live in the darkest, coldest, emptiest places on Earth, hoovering up tiny specks of food, and it is a distant relative of the starfish.',
   },
   {
     name: 'YETI CRAB',
+    sci: 'Kiwa hirsuta',
     text: 'The yeti crab farms its own food. Around the hot, toxic water of a hydrothermal vent it holds up two arms covered in pale, hair-like setae, in which bacteria grow and feed it. It never sees sunlight, it lives in scalding water, and it waves those hairy claws like it is dancing in the dark.',
   },
   {
     name: 'CHIMAERA',
+    sci: 'Hydrolagus colliei',
     text: 'The chimaera is a ghost of the deep, an old branch of the shark family with a smooth, un-scaled body, a big eye, and gill covers instead of open gill slits. It glides slowly with its large pectoral wings like a bird underwater, and its long thin tail is named for the dragon of myth.',
   },
   {
     name: 'COELACANTH',
+    sci: 'Latimeria chalumnae',
     text: 'The coelacanth is a living fossil. It was known only from fossils and thought long extinct for seventy million years, until one was caught in 1938. It has paired lobed fins on fleshy stalks, a hinged skull, a hollow spine, and a special organ in its snout; the second living species was not found until 1997, near Indonesia.',
   },
   {
     name: 'GIANT GROUPER',
+    sci: 'Epinephelus lanceolatus',
     text: 'The giant grouper is one of the largest bony fish on a reef, a big, slow, handsome brute that can grow past two metres. It does not chase its food: it opens its vast mouth and inhales so suddenly that a whole cloud of small fish is sucked in. Old ones have been around for decades and hold a territory like a landlord.',
   },
   {
     name: 'NAPOLEON WRASSE',
+    sci: 'Cheilinus undulatus',
     text: 'The napoleon wrasse wears a big hump on its forehead as it ages, and it is one of the largest wrasse on a reef. It is bold and curious, following divers around; it even eats the crown-of-thorns starfish that ruin coral. Some of them change from female to male partway through life.',
   },
   {
     name: 'NUDIBRANCH',
+    sci: 'Nudibranchia',
     text: 'A nudibranch is a sea slug that threw away its shell and turned to colour instead. It walks the rocks on a soft foot, its back covered in waving gill plumes; many steal the stinging cells of their prey and reuse them as armour, and their bright colours are a warning that says do not eat me.',
   },
   {
     name: 'BLUE-RINGED OCTOPUS',
+    sci: 'Hapalochlaena',
     text: 'The blue-ringed octopus is tiny, shy, and one of the most dangerous animals in the sea. It only shows its electric-blue rings when alarmed, flashing a warning; its bite carries a venom that can kill a person in minutes and has no antivenom. It spends the day hidden in shells and rocks and hunts small crabs at night.',
   },
   {
     name: 'EAGLE RAY',
+    sci: 'Aetobatus narinari',
     text: 'An eagle ray flies rather than flaps, beating its curved wing-like pectorals to soar across a sandy flat as if under sail. Its head is a flat duck-bill on a stalk, and its long tail carries a few venomous spines. Big ones travel together in loose schools, swooping over the sand to dig for shellfish.',
   },
   {
     name: 'WHALE SHARK',
+    sci: 'Rhincodon typus',
     text: 'The whale shark is the largest fish in the ocean, a spotted giant the length of a bus that eats only the smallest things. It swims with its huge mouth open, sieving plankton and little fish out of the water, and its pattern of white spots is unique to each one, like a fingerprint, which divers can use to identify it.',
   },
   {
     name: 'BOBBIT WORM',
+    sci: 'Eunice aphroditois',
     text: 'The bobbit worm hides its whole metre of segmented body under the seabed, only its head poking out. When it feels or smells prey above it, it launches with jaws like scissors that snap shut faster than the eye can see, then drags the victim underground. Aquarium keepers have learned to fear it.',
   },
   {
     name: 'FRILLED SHARK',
+    sci: 'Chlamydoselachus anguineus',
     text: 'The frilled shark is a serpentine shark with an eel-like body, a snake-like head, and a row of frilly, fringed gill slits. It hunts by folding its body back like a bow and striking straight forward, with jaws full of long, three-pronged teeth. It was once photographed alive in the deep and mistaken for a sea serpent.',
   },
   {
     name: 'SPERM WHALE',
+    sci: 'Physeter macrocephalus',
     text: 'The sperm whale has the largest brain of any animal and, inside its huge square head, the largest nose. It breathes air at the surface and dives two thousand metres into the dark to hunt squid, holding its breath for over an hour. It finds food by clicking and listening to the echo, and its clicking is the loudest sound any animal makes.',
   },
   {
     name: 'BOBBIT QUEEN',
+    sci: 'Eunice aphroditois (giant brood form)',
     text: 'Down in the vents, the bobbit worm grows to monstrous size. Its plated segments are like armour, its jutting antennae and mandibles are enormous, and it guards a lair of hot water like a queen of the dark. It strikes anything warm that wanders close, and few things get to see it and leave.',
   },
 ];
@@ -3592,6 +3668,7 @@ export const ZONES = {
   fade: 0.7,
   currentHeight: 130,
   currentPush: 320,
+  currentDashSpeed: 760,
   currentDrift: 22,
   updraftWidth: 140,
   updraftPush: 300,

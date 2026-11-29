@@ -61,6 +61,10 @@ const ITEM_LIST = [
   { label: 'CUTTLEFISH', kind: 'portal', form: 'cuttlefish', group: 'mode', color: '#c0392b' },
   { label: 'FAKE ROCK', kind: 'fakerock', group: 'piece' },
   { label: 'CEILING FAKE ROCK', kind: 'ceilfakerock', group: 'piece' },
+  { label: 'CURRENT', kind: 'current', group: 'piece', color: '#4fd0c0' },
+  { label: 'CALM WATER', kind: 'calmwater', group: 'piece', color: '#5a9be0' },
+  { label: 'CHOPPY WATER', kind: 'choppywater', group: 'piece', color: '#4fd0c0' },
+  { label: 'FRENZY WATER', kind: 'frenzywater', group: 'piece', color: '#ffd166' },
 ];
 
 const PLAY_W = PANEL_X;
@@ -827,11 +831,59 @@ export class RushBuilderScene extends Scene {
         strokeRoundRect(ctx, rect.x, y, size, size * 0.85, 6, 'rgba(207, 239, 255, 0.7)', 2);
       }
       ctx.restore();
+    } else if (item.kind === 'calmwater' || item.kind === 'choppywater' || item.kind === 'frenzywater') {
+      const calm = item.kind === 'calmwater';
+      const frenzy = item.kind === 'frenzywater';
+      const color = calm ? '#5a9be0' : frenzy ? '#ffd166' : '#4fd0c0';
+      const fill = calm ? 'rgba(70, 130, 200, 0.13)' : frenzy ? 'rgba(255, 209, 102, 0.16)' : 'rgba(80, 210, 190, 0.14)';
+      const flow = calm ? 60 : frenzy ? 420 : 190;
+      ctx.fillStyle = fill;
+      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = (ghost ? 0.5 : 1) * 0.55;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const rows = 10;
+      for (let r = 0; r < rows; r += 1) {
+        const y = rect.y + (r + 0.5) * (rect.h / rows);
+        const shift = ((this.time * flow + r * 30) % 52) - 52;
+        for (let x = rect.x + shift; x < rect.x + rect.w; x += 52) {
+          const x0 = Math.max(rect.x, x);
+          const x1 = Math.min(rect.x + rect.w, x + 28);
+          if (x1 <= x0) continue;
+          ctx.beginPath();
+          ctx.moveTo(x0, y);
+          ctx.lineTo(x1, y);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = ghost ? 0.5 : 1;
     } else if (item.kind === 'pearl') {
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
       fillCircle(ctx, cx, cy, rect.w / 2 + 3, 'rgba(255, 209, 102, 0.3)');
       fillCircle(ctx, cx, cy, rect.w / 2, COLORS.accent);
+    } else if (item.kind === 'current') {
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2;
+      const w = rect.w * 0.58;
+      const h = rect.h * 0.26;
+      ctx.fillStyle = 'rgba(120, 220, 230, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, w, h, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(190, 240, 250, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const shift = ((this.time * 140) % 16) - 8;
+      for (let k = -1; k <= 1; k += 1) {
+        const y = cy + k * h * 0.55;
+        const x0 = cx - w + shift;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x0 + w * 0.85, y);
+        ctx.stroke();
+      }
     } else if (item.kind === 'bubble') {
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
@@ -1059,6 +1111,8 @@ export class RushBuilderScene extends Scene {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#8fd0ef');
     } else if (kind === 'gravity') {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#b07bff');
+    } else if (kind === 'current') {
+      fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#4fd0c0');
     } else if (kind === 'portal') {
       ctx.fillStyle = PORTAL_COLORS[item.form] ?? COLORS.bubble;
       ctx.fillRect(rect.x, rect.y, Math.max(rect.w, 1), Math.max(rect.h, 1));
@@ -1079,6 +1133,10 @@ export class RushBuilderScene extends Scene {
         ledge: '#5a6b7c',
         slopeup: '#55697a',
         slopedown: '#55697a',
+        current: '#4fd0c0',
+        calmwater: '#5a9be0',
+        choppywater: '#4fd0c0',
+        frenzywater: '#ffd166',
         gravup: '#b07bff',
         gravdown: '#63e6ff',
       };

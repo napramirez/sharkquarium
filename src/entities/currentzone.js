@@ -20,6 +20,10 @@ export class CurrentZone extends Entity {
     entity.vx += this.direction * ZONES.currentPush * dt;
   }
 
+  dash(entity) {
+    entity.vx = this.direction * ZONES.currentDashSpeed;
+  }
+
   update(dt) {
     super.update(dt);
     const margin = this.height / 2;

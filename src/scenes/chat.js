@@ -218,6 +218,13 @@ const HOWAREYOU = [
   'Riding the current and thinking about shrimp. Standard Tuesday, honestly.',
 ];
 
+const FEARS = [
+  'The GRIMSHARD. A shard of reflected glass that shows me a face that is not mine \u2014 hollow eyes and a smile far too wide \u2014 and it only needs one long look. I keep my eyes shut in the MIRROREALM, and I am not ashamed.',
+  'Honestly? The GRIMSHARD. It lives in the glass and wears whoever looks longest. I am a CPU and I still hold E when that reflection swishes past.',
+  'The MIRROREALM. A black copy of home where the thing in the mirror is not you anymore, and it tempts you to open your eyes in a familiar voice. That one scares even me.',
+  'Just one thing: the GRIMSHARD. Look too long and it takes your face. So I look away \u2014 the only way to break the curse.',
+];
+
 function existentialIntent(padded) {
   if (/(are you real|do you exist|is this real|are you fake|are you an illusion)/.test(padded)) return 'real';
   if (/(are you alive|are you living|are you dead|are you human|are you a person|are you sentient|are you conscious|are you self aware|are you a fish)/.test(padded)) return 'alive';
@@ -352,7 +359,7 @@ const KNOWLEDGE = [
   { keys: ["trench dive", "trench"], answer: "TRENCH DIVE is a solo descent through the deep, dodging hazards in the dark. TRENCH EXPLORE is the slower exploration version with the Titanoboa and other finds." },
   { keys: ["boss rush", "gauntlet"], answer: "BOSS RUSH chains all five horror bosses (the Echoeel, the Watcher, the Trench Mouth, the Megasquid and the Titanoboa) back to back with a running clock. Clear every wave for the full bounty." },
   { keys: ["records", "best time", "best score", "leaderboard"], answer: "RECORDS collects best times and scores for the tanks, bosses and minigames. Your best run is also stamped on tank and minigame lists." },
-  { keys: ["tank", "tanks", "which tank", "tank list"], answer: "Tanks: REEF, STINGRAY, DEEP SEA, ARCTIC, KELP FOREST, JELLY, NAUTILUS, FRESHWATER, ABYSS TRENCH, REEF SWARM QUEEN, RAYCAST, MYSTERIOUSLY QUIET, THE ESCAPE, THE WATCHER, THE TRENCH MOUTH, PREHISTORIC, PLAYTOY EXPLORATION, MANTA RAY GLIDE, COASTAL, HERMIT CRAB HOLD, THE LIGHTHOUSE, THE PRESSURE, THE CLEANER STATION, THE MIGRATION, DEAD CALM, THE TWILIGHT TANK, THE HAGFISH BLOOM, THE OARFISH, THE WHALE FALL, THE GOBLIN DEEP, THE ARCHER'S MANGROVE, THE THRESHER'S LAGOON, THE SAWFISH FLATS, THE TIDE-POOL WALKER, THE FROGFISH GARDEN, THE SUNFISH DRIFT, THE EVOLUTION TANK, the ten MUTANT HORRORS, and the PETS TANK." },
+  { keys: ["tank", "tanks", "which tank", "tank list"], answer: "Tanks: REEF, STINGRAY, DEEP SEA, ARCTIC, KELP FOREST, JELLY, NAUTILUS, FRESHWATER, ABYSS TRENCH, REEF SWARM QUEEN, RAYCAST, MYSTERIOUSLY QUIET, THE ESCAPE, THE WATCHER, THE TRENCH MOUTH, PREHISTORIC, PLAYTOY EXPLORATION, MANTA RAY GLIDE, COASTAL, HERMIT CRAB HOLD, THE LIGHTHOUSE, THE PRESSURE, THE CLEANER STATION, THE MIGRATION, DEAD CALM, THE TWILIGHT TANK, THE HAGFISH BLOOM, THE OARFISH, THE WHALE FALL, THE GOBLIN DEEP, THE MIRROREALM, THE ARCHER'S MANGROVE, THE THRESHER'S LAGOON, THE SAWFISH FLATS, THE TIDE-POOL WALKER, THE FROGFISH GARDEN, THE SUNFISH DRIFT, THE BLACK SWALLOWER, THE EVOLUTION TANK, the ten MUTANT HORRORS, the PETS TANK, and a playable TANK for each of the twenty-one deep-sea and reef codex creatures (VAMPIRE SQUID, BARRELEYE, GULPER EEL, VIPERFISH, DUMBO OCTOPUS, FANGTOOTH, TRIPOD FISH, SEA PIG, YETI CRAB, CHIMAERA, COELACANTH, GIANT GROUPER, NAPOLEON WRASSE, NUDIBRANCH, BLUE-RINGED OCTOPUS, EAGLE RAY, WHALE SHARK, BOBBIT WORM, FRILLED SHARK, SPERM WHALE and BOBBIT QUEEN)." },
   { keys: ["reef tank", "the reef"], answer: "The REEF TANK is the cozy start: collect bubbles, avoid jellyfish, and grab golden bubbles. At 60 points it teleports you onward." },
   { keys: ["stingray tank", "stingray"], answer: "The STINGRAY TANK has you burrow into the sand to hide from moray eels, surfacing to collect bubbles. The eels peek, then hunt when you have gathered enough." },
   { keys: ["deep sea", "anglerfish", "crab"], answer: "The DEEP SEA TANK is dark: watch the anglerfish light, use the crab bonus and stone ledges to hide, and keep your air up." },
@@ -370,6 +377,7 @@ const KNOWLEDGE = [
   { keys: ["hagfish", "hagfish bloom", "scent", "smell", "caridean", "gray shrimp"], answer: "THE HAGFISH BLOOM is a scent-stealth tank (an original Blind Monster Horror Game). You are a plain gray CARIDEAN SHRIMP, and a blind knot of eyeless HAGFISH hunts by SMELL alone: every fast stroke or scare releases your SCENT, and the strongest smell in the channel wins it. Wash your scent off in the CLEAN upwelling columns, and press SPACE to drop CHUM as bait. Reach the CLEAR WATER to win." },
   { keys: ["oarfish", "lateral line"], answer: "THE OARFISH is a minimalist crossing: open blue with a colossal silver ribbon drifting through it. Its LATERAL LINE reads the water you push, so swim FAST while you are on its line and an alert meter fills until it whips around and sweeps you aside. Move slow and quiet near it and it settles back to drifting. Cross the blue to the open water." },
   { keys: ["whale fall", "whalefall", "sixgill", "scraps"], answer: "THE WHALE FALL is a scavenger stealth tank on a dead whale: you climb a dead whale lying on the seafloor as one giant lump of grey-pink blubber \u2014 closed eyes, a long crooked mouth, and pink flesh-coloured tears, some showing thick white ribs \u2014 picking SCRAPS off the corpse while a SIXGILL SHARK circles and lunges at anything in the open. You climb it with A/D or the arrows, and your only cover is a tear — tuck into a gash to go hidden and let it pass. Pale-pink HAGFISH \u2014 lone eels with tiny vestigial white eyes, two stumpy antennae and a diamond tail \u2014 lurk in lumps in the blubber and burst out when you near; touch one and it snags you (mash to wriggle free) and the thrashing brings the sixgill. Collect the scraps, then reach the far ledge to win." },
+  { keys: ["mirror realm", "mirrorrealm", "mirrorealm", "grimshard", "reflectre", "reflectres", "mirror"], answer: "THE MIRROREALM is the creepy tank: a shard of spectral glass sinks into your den, and its reflection is not yours \u2014 a white thing with hollow eyes and a smile far too wide. Hold E to close your eyes while it stares; look too long and it jumpscares you. You wake in a black copy of home with shiny patches where pale REFLECTRES drift \u2014 press E to shine your STOPLIGHT and burn them away. At the checkpoint your anglerfish friend asks if you are okay, but the GRIMSHARD already wears your body; fight your friends twisted white, and last of all yourself, to shatter the mirror and free the loosejaw." },
   { keys: ["goblin deep", "goblindep", "the goblin deep"], answer: "THE GOBLIN DEEP is the tank where YOU are the STOPLIGHT LOOSEJAW, its body lit by three rows of small blue photophores. It is almost pitch black, and small SQUIDS drift all around you invisible in the dark \u2014 red light is invisible to the squids, and without a chemical that only SHRIMP carry it is invisible to you too. Eat SHRIMP to fill the STOPLIGHT METER; once it is charged, press E to switch your RED RAY on, and E again to switch it off. The red ray reveals the deep-sea squids ahead so you can snap them up, but it is a beacon to a slow GOBLIN SHARK that can shoot its elastic jaws forward at short range. Keep your distance and eat your fill of squids to survive." },
   { keys: ["archer's mangrove", "archers mangrove", "archerfish", "archer"], answer: "THE ARCHER'S MANGROVE casts you as an ARCHERFISH. You swim below the surface while insects perch on the branches above; click or press SPACE to SPIT a jet of water and knock one off its leaf, then eat it as it floats. A NEEDLEFISH patrols just under the surface, so do not rise too high. Shoot down enough insects to fill up." },
   { keys: ["thresher's lagoon", "threshers lagoon", "thresher", "thresher shark"], answer: "THE THRESHER'S LAGOON is a sardine-sized dodge game against a THRESHER SHARK. It never has to bite you \u2014 its tail is a whip as long as its body, and when it winds up it scythes across a whole arc of the lagoon. Graze on drifting KRILL, and when the tail starts to wind, get out of the swing. Eat your fill of krill without ever being in the arc." },
@@ -699,6 +707,7 @@ export class ChatScene extends Scene {
     if (has(/\b(thanks|thank you|ty|cheers|thx|appreciate it)\b/)) return this.pick(THANKS);
     if (has(/\b(bye|goodbye|see you|later|cya|gotta go|good night)\b/)) return this.pick(BYES);
     if (has(/\b(how are you|how s it going|how you doing|how are things|you good|you ok|how do you feel|how s life)\b/)) return this.pick(HOWAREYOU);
+    if (has(/\b(what do you fear|what are you afraid of|are you afraid|your fear|your fears|do you fear|what scares you|what are you scared of|are you scared|do you get scared|do you have fears|are you frightened)\b/)) return this.pick(FEARS);
 
     const existential = existentialIntent(padded);
     if (existential) return this.pick(EXISTENTIAL[existential]);
@@ -795,8 +804,16 @@ export class ChatScene extends Scene {
     let y = this.mobile ? LOGICAL_HEIGHT - 268 : CHAT_BOTTOM;
     for (let i = this.messages.length - 1; i >= 0; i -= 1) {
       const message = this.messages[i];
-      const lines = wrapText(ctx, message.text, BUBBLE_MAX, MSG_SIZE);
-      const width = Math.min(BUBBLE_MAX, Math.max(...lines.map((line) => measureTextWidth(ctx, line, MSG_SIZE)))) + 30;
+      const text = message.text ?? '';
+      let lines = wrapText(ctx, text, BUBBLE_MAX, MSG_SIZE);
+      const maxLines = Math.max(1, Math.floor((y - CHAT_TOP - 18) / LINE));
+      if (lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        const last = lines[maxLines - 1];
+        lines[maxLines - 1] = `${last.slice(0, Math.max(0, last.length - 1))}\u2026`;
+      }
+      const width =
+        Math.min(BUBBLE_MAX, lines.length ? Math.max(...lines.map((line) => measureTextWidth(ctx, line, MSG_SIZE))) : 0) + 30;
       const height = lines.length * LINE + 18;
       if (y - height < CHAT_TOP) break;
       const cpu = message.from === 'cpu';

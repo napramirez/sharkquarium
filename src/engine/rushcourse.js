@@ -2,7 +2,7 @@ import { clamp } from './math.js';
 import { loadJSON, saveJSON } from './storage.js';
 import { RUSH_BUILDER_KEY, RUSH_COURSES_KEY } from '../config.js';
 
-export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown'];
+export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown', 'current', 'calmwater', 'choppywater', 'frenzywater'];
 
 export const RUSH_PORTAL_FORMS = ['fish', 'stingray', 'eel', 'crab', 'urchin', 'jelly', 'nautilus', 'shrimp', 'cuttlefish'];
 
@@ -28,6 +28,10 @@ export const RUSH_KIND_LABELS = {
   portal: 'PORTAL',
   gravup: 'GRAVITY PORTAL',
   gravdown: 'NORMAL GRAVITY PORTAL',
+  current: 'CURRENT',
+  calmwater: 'CALM WATER',
+  choppywater: 'CHOPPY WATER',
+  frenzywater: 'FRENZY WATER',
   fish: 'FISH',
   stingray: 'STINGRAY',
   eel: 'ZIP EEL',
@@ -60,6 +64,10 @@ export const RUSH_META = {
   portal: { w: 64, h: 96, ground: false },
   gravup: { w: 64, h: 96, ground: false },
   gravdown: { w: 64, h: 96, ground: false },
+  current: { r: 20, ground: false },
+  calmwater: { w: 130, ground: false },
+  choppywater: { w: 130, ground: false },
+  frenzywater: { w: 130, ground: false },
 };
 
 export const RUSH_HEIGHTS = {
@@ -72,7 +80,7 @@ export const RUSH_HEIGHTS = {
   ceilshell: [34, 60, 90],
   ceilweed: [20, 32, 46],
   pearl: [60, 110, 150],
-  bubble: [70, 120, 170],
+  bubble: [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360],
   gravity: [70, 120, 170],
   gravpad: [14, 20, 28],
   ceilgravpad: [14, 20, 28],
@@ -84,6 +92,10 @@ export const RUSH_HEIGHTS = {
   portal: [90, 130, 170],
   gravup: [90, 130, 170],
   gravdown: [90, 130, 170],
+  current: [70, 120, 170],
+  calmwater: [0],
+  choppywater: [0],
+  frenzywater: [0],
 };
 
 const REMOVED_KINDS = { stingray: 'stingray', jelly: 'jelly', eel: 'eel', urchin: 'urchin' };
@@ -114,6 +126,8 @@ export function rushItemRect(item, groundY, ceilingY = 0) {
     const size = h;
     const count = Math.max(1, item.count || 1);
     rect = { x: item.x - size / 2, y: ceilingY + (item.base || 0), w: size, h: count * size * 0.85 };
+  } else if (item.kind === 'calmwater' || item.kind === 'choppywater' || item.kind === 'frenzywater') {
+    rect = { x: item.x - meta.w / 2, y: ceilingY, w: meta.w, h: Math.max(1, groundY - ceilingY) };
   } else if (item.kind === 'ledge') {
     const w = meta.w;
     rect = { x: item.x - w / 2, y: groundY - h, w, h: meta.t };

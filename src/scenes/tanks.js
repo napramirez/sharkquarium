@@ -5,6 +5,7 @@ import { loadJSON } from '../engine/storage.js';
 import { formatRecord } from '../engine/records.js';
 import { mutatorByKey } from '../engine/mutators.js';
 import { COLORS, SETTINGS_KEY, SHOP_KEY, WATER_PALETTE, LOGICAL_WIDTH, LOGICAL_HEIGHT } from '../config.js';
+import { CREATURE_TANKS } from './creaturetank.js';
 
 const TANK_OPTIONS = [
   { label: 'REEF TANK', params: {} },
@@ -37,6 +38,7 @@ const TANK_OPTIONS = [
   { label: 'THE OARFISH', params: { scene: 'oarfish' } },
   { label: 'THE WHALE FALL', params: { scene: 'whalefall' } },
   { label: 'THE GOBLIN DEEP', params: { scene: 'goblindep' } },
+  { label: 'THE MIRROREALM', params: { scene: 'mirror' }, highlight: true },
   { label: "THE ARCHER'S MANGROVE", params: { scene: 'archer' } },
   { label: "THE THRESHER'S LAGOON", params: { scene: 'thresher' } },
   { label: 'THE SAWFISH FLATS', params: { scene: 'sawfish' } },
@@ -47,6 +49,10 @@ const TANK_OPTIONS = [
   { label: 'THE EVOLUTION TANK', params: { scene: 'evolution' } },
   { label: 'MUTANT HORRORS', action: 'mutants', highlight: true },
   { label: 'EMPTY TANK', params: { empty: true } },
+  ...CREATURE_TANKS.map((t) => ({
+    label: `${t.name} TANK`,
+    params: { scene: 'creaturetank', creature: t.name, key: t.key },
+  })),
 ];
 
 export class TankSelectScene extends Scene {

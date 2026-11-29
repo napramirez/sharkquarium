@@ -35,6 +35,7 @@ export const FIXED_STEP = 1 / 60;
 export const MAX_FRAME_TIME = 0.1;
 const MAX_STEPS = 4;
 const MAX_DPR = 3;
+const MAX_BACK_PIXELS = 2600000;
 
 export class Game {
   constructor({ canvas, width, height, input, audio = null }) {
@@ -52,6 +53,9 @@ export class Game {
     this.running = false;
     this.lastTime = 0;
     this.accumulator = 0;
+    this.dprCap = Math.min(MAX_DPR, 1.5);
+    this.frameAvg = 0;
+    this.qualityCooldown = 0;
     this.scaleX = 1;
     this.scaleY = 1;
     this.threeD = false;
@@ -171,7 +175,24 @@ export class Game {
     }
     if (steps === MAX_STEPS) this.accumulator = 0;
     this.renderFrame();
+    this.adaptQuality(elapsed);
     requestAnimationFrame(this.tick);
+  }
+
+  adaptQuality(elapsed) {
+    if (!(elapsed > 0)) return;
+    this.frameAvg = this.frameAvg ? this.frameAvg * 0.9 + elapsed * 0.1 : elapsed;
+    this.qualityCooldown = Math.max(0, this.qualityCooldown - elapsed);
+    if (this.qualityCooldown > 0) return;
+    if (this.frameAvg > 0.028 && this.dprCap > 1) {
+      this.dprCap = Math.max(1, this.dprCap - 0.5);
+      this.qualityCooldown = 1.5;
+      this.resize();
+    } else if (this.frameAvg < 0.013 && this.dprCap < MAX_DPR) {
+      this.dprCap = Math.min(MAX_DPR, this.dprCap + 0.5);
+      this.qualityCooldown = 4;
+      this.resize();
+    }
   }
 
   moveAxis(positive, negative) {
@@ -323,9 +344,16 @@ export class Game {
     const rect = this.canvas.getBoundingClientRect();
     const cssWidth = this.canvas.clientWidth || rect.width || this.width;
     const cssHeight = this.canvas.clientHeight || rect.height || this.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    const backWidth = Math.max(1, Math.round(cssWidth * dpr));
-    const backHeight = Math.max(1, Math.round(cssHeight * dpr));
+    let dpr = Math.min(window.devicePixelRatio || 1, this.dprCap);
+    let backWidthF = cssWidth * dpr;
+    let backHeightF = cssHeight * dpr;
+    if (backWidthF * backHeightF > MAX_BACK_PIXELS) {
+      const k = Math.sqrt(MAX_BACK_PIXELS / (backWidthF * backHeightF));
+      backWidthF *= k;
+      backHeightF *= k;
+    }
+    const backWidth = Math.max(1, Math.round(backWidthF));
+    const backHeight = Math.max(1, Math.round(backHeightF));
     if (this.canvas.width !== backWidth || this.canvas.height !== backHeight) {
       this.canvas.width = backWidth;
       this.canvas.height = backHeight;

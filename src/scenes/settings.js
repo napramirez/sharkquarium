@@ -134,6 +134,7 @@ export class SettingsScene extends Scene {
         spacing: 27,
         fontSize: 17,
         width: 480,
+        wheel: true,
         onChange: () => this.game.audio.tone({ freq: 640, duration: 0.05, volume: 0.08 }),
         onConfirm: (item) => this.choose(item),
       },

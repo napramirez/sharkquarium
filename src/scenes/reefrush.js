@@ -163,6 +163,9 @@ export class ReefRushScene extends MinigameScene {
     this.dartTrail = [];
     this.bubbleCooldown = 0;
     this.padCooldown = 0;
+    this.dashing = false;
+    this.dashY = 0;
+    this.speedWater = 1;
     this.robotCharge = 0;
     this.nautilusTilt = 0;
     this.nautilusJet = 0;
@@ -450,10 +453,41 @@ export class ReefRushScene extends MinigameScene {
     const player = this.player;
     const scale = this.scale();
     const form = FORM_PHYSICS[this.form] ?? FORM_PHYSICS.fish;
-    this.speed = cfg.runSpeed * scale.speed * (form.speedScale ?? 1);
+    let speedFactor = this.speedWater ?? 1;
+    for (const item of this.items) {
+      const water = item.kind === 'calmwater' || item.kind === 'choppywater' || item.kind === 'frenzywater';
+      if (!water) continue;
+      if (item.x > this.scrollX + W + 160) continue;
+      if (this.circleRect(player, rushItemRect(item, this.groundY))) {
+        speedFactor = cfg.speedWaters[item.kind] ?? 1;
+        break;
+      }
+    }
+    this.speedWater = speedFactor;
+    this.speed = cfg.runSpeed * scale.speed * (form.speedScale ?? 1) * speedFactor;
     this.scrollX += this.speed * dt;
     this.distance = this.scrollX;
     player.x = this.scrollX + cfg.playerX;
+
+    if (!input.pointer.down) {
+      this.dashing = false;
+      this.dashY = 0;
+    } else if (!this.dashing) {
+      for (const item of this.items) {
+        if (item.kind !== 'current') continue;
+        if (item.x > this.scrollX + W + 160) continue;
+        if (this.circleRect(player, rushItemRect(item, this.groundY))) {
+          this.dashing = true;
+          this.dashY = player.y;
+          break;
+        }
+      }
+    }
+    if (this.dashing) {
+      this.scrollX += (cfg.currentDashSpeed ?? 900) * dt;
+      this.distance = this.scrollX;
+      player.x = this.scrollX + cfg.playerX;
+    }
 
     const jumpPressed = input.wasPressed('confirm');
     const jumpHeld = input.isDown('confirm');
@@ -608,9 +642,18 @@ export class ReefRushScene extends MinigameScene {
       }
     }
 
+    if (this.dashing) {
+      player.y = this.dashY;
+      player.vy = 0;
+      player.onGround = false;
+    }
+
     for (const item of this.items) {
+      if (item.x > this.scrollX + W + 160) continue;
       const rect = rushItemRect(item, this.groundY);
       if (item.kind === 'fakerock' || item.kind === 'ceilfakerock') continue;
+      if (item.kind === 'current') continue;
+      if (item.kind === 'calmwater' || item.kind === 'choppywater' || item.kind === 'frenzywater') continue;
       if (item.kind === 'portal') {
         if (this.form !== item.form && this.circleRect(player, rect)) {
           this.enterPortal(item);
@@ -757,6 +800,7 @@ export class ReefRushScene extends MinigameScene {
       }
     }
     this.items = this.items.filter((item) => item.x + 120 > this.scrollX - 120);
+    this.bg = this.bg.filter((item) => item.x > this.scrollX - 200);
     this.obstacles = this.items;
 
     if (this.telemetry) {
@@ -1214,6 +1258,14 @@ export class ReefRushScene extends MinigameScene {
       case 'gravdown':
         this.renderGravityPortal(ctx, rect, false);
         break;
+      case 'current':
+        this.renderCurrent(ctx, rect);
+        break;
+      case 'calmwater':
+      case 'choppywater':
+      case 'frenzywater':
+        this.renderSpeedWater(ctx, rect, item.kind);
+        break;
       default:
         break;
     }
@@ -1289,6 +1341,61 @@ export class ReefRushScene extends MinigameScene {
     ctx.lineTo(cx, cy + dir * ry * 0.35);
     ctx.lineTo(cx + rx * 0.22, cy + dir * ry * 0.12);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  renderCurrent(ctx, rect) {
+    const cx = rect.x + rect.w / 2;
+    const cy = rect.y + rect.h / 2;
+    const w = rect.w * 0.58;
+    const h = rect.h * 0.26;
+    ctx.save();
+    ctx.fillStyle = 'rgba(120, 220, 230, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w, h, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(190, 240, 250, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const shift = ((this.time * 140) % 16) - 8;
+    for (let k = -1; k <= 1; k += 1) {
+      const y = cy + k * h * 0.55;
+      const x0 = cx - w + shift;
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 + w * 0.85, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  renderSpeedWater(ctx, rect, kind) {
+    const calm = kind === 'calmwater';
+    const frenzy = kind === 'frenzywater';
+    const color = calm ? '#5a9be0' : frenzy ? '#ffd166' : '#4fd0c0';
+    const fill = calm ? 'rgba(70, 130, 200, 0.13)' : frenzy ? 'rgba(255, 209, 102, 0.16)' : 'rgba(80, 210, 190, 0.14)';
+    const flow = calm ? 60 : frenzy ? 420 : 190;
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const rows = 10;
+    for (let r = 0; r < rows; r += 1) {
+      const y = rect.y + (r + 0.5) * (rect.h / rows);
+      const shift = ((this.time * flow + r * 30) % 52) - 52;
+      for (let x = rect.x + shift; x < rect.x + rect.w; x += 52) {
+        const x0 = Math.max(rect.x, x);
+        const x1 = Math.min(rect.x + rect.w, x + 28);
+        if (x1 <= x0) continue;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 

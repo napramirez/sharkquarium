@@ -1248,10 +1248,28 @@ export class PlayScene extends Scene {
       zone.update(dt);
       return zone.age < zone.life;
     });
+    const dashing = this.game.input.pointer.down;
     for (const player of this.players) {
-      if (player.concealed === true) continue;
+      if (player.concealed === true) {
+        player.currentDash = false;
+        continue;
+      }
+      let currentZone = null;
       for (const zone of this.zones) {
-        if (zone.contains(player)) zone.force(player, dt);
+        if (!zone.contains(player)) continue;
+        if (zone instanceof CurrentZone) currentZone = currentZone ?? zone;
+        else zone.force(player, dt);
+      }
+      if (!dashing) {
+        player.currentDash = false;
+        if (currentZone) currentZone.force(player, dt);
+      } else if (currentZone) {
+        player.currentDash = true;
+        player.currentDashDir = currentZone.direction;
+      }
+      if (player.currentDash) {
+        if (currentZone) currentZone.dash(player);
+        else player.vx = (player.currentDashDir ?? 1) * ZONES.currentDashSpeed;
       }
     }
   }

@@ -100,6 +100,11 @@ export class LoreScene extends Scene {
     if (input.wasPressed('right')) this.moveSection(1);
     if (input.wasPressed('up')) this.moveEntry(-1);
     if (input.wasPressed('down')) this.moveEntry(1);
+    if (input.wheel) {
+      const step = Math.sign(input.wheel) * Math.min(4, Math.abs(input.wheel));
+      if (input.pointer.x < 204) this.moveSection(step);
+      else this.moveEntry(step);
+    }
     if (input.wasPressed('confirm')) {
       const pages = paginate(this.entry.text).length;
       if (pages > 1) {
@@ -109,29 +114,36 @@ export class LoreScene extends Scene {
     }
   }
 
-  renderTabs(ctx) {
-    const spacing = 150;
-    const startX = LOGICAL_WIDTH / 2 - ((LORE.length - 1) * spacing) / 2;
-    LORE.forEach((section, index) => {
-      const x = startX + index * spacing;
+  renderSections(ctx) {
+    fillRoundRect(ctx, 20, 158, 176, 316, 18, 'rgba(10, 39, 64, 0.8)');
+    strokeRoundRect(ctx, 20, 158, 176, 316, 18, 'rgba(207, 239, 255, 0.22)', 2);
+    const offset = clamp(this.sectionIndex - Math.floor(VISIBLE / 2), 0, Math.max(0, LORE.length - VISIBLE));
+    for (let row = 0; row < Math.min(VISIBLE, LORE.length); row += 1) {
+      const index = offset + row;
+      const section = LORE[index];
+      const y = 186 + row * 32;
       const active = index === this.sectionIndex;
-      drawText(ctx, section.title, x, 118, {
-        size: active ? 16 : 13,
-        color: active ? COLORS.accent : COLORS.textDim,
-        glow: active ? 'rgba(255, 209, 102, 0.45)' : null,
-        glowBlur: 12,
-        alpha: active ? 1 : 0.7,
-      });
       if (active) {
-        ctx.fillStyle = COLORS.accent;
-        ctx.fillRect(x - 52, 130, 104, 2.5);
+        fillRoundRect(ctx, 30, y - 14, 156, 28, 9, 'rgba(255, 209, 102, 0.14)');
       }
+      drawText(ctx, section.title, 40, y, {
+        size: 11,
+        color: active ? COLORS.accent : COLORS.text,
+        align: 'left',
+        alpha: active ? 1 : 0.78,
+      });
+    }
+    drawText(ctx, `${this.sectionIndex + 1}/${LORE.length}`, 188, 470, {
+      size: 10,
+      color: COLORS.textDim,
+      align: 'right',
+      alpha: 0.8,
     });
   }
 
   renderList(ctx) {
-    fillRoundRect(ctx, 96, 158, 320, 316, 18, 'rgba(10, 39, 64, 0.8)');
-    strokeRoundRect(ctx, 96, 158, 320, 316, 18, 'rgba(207, 239, 255, 0.22)', 2);
+    fillRoundRect(ctx, 204, 158, 284, 316, 18, 'rgba(10, 39, 64, 0.8)');
+    strokeRoundRect(ctx, 204, 158, 284, 316, 18, 'rgba(207, 239, 255, 0.22)', 2);
     const entries = this.section.entries;
     const offset = clamp(this.entryIndex - Math.floor(VISIBLE / 2), 0, Math.max(0, entries.length - VISIBLE));
     for (let row = 0; row < Math.min(VISIBLE, entries.length); row += 1) {
@@ -140,16 +152,16 @@ export class LoreScene extends Scene {
       const y = 186 + row * 32;
       const active = index === this.entryIndex;
       if (active) {
-        fillRoundRect(ctx, 110, y - 14, 292, 28, 9, 'rgba(255, 209, 102, 0.14)');
+        fillRoundRect(ctx, 216, y - 14, 260, 28, 9, 'rgba(255, 209, 102, 0.14)');
       }
       const label = isCreatureName(entry.name) ? memeName(entry.name) : entry.name;
-      drawText(ctx, label, 126, y, {
-        size: 14,
+      drawText(ctx, label, 232, y, {
+        size: 12,
         color: active ? COLORS.accent : COLORS.text,
         align: 'left',
         alpha: active ? 1 : 0.78,
       });
-      drawText(ctx, `${index + 1}/${entries.length}`, 388, y, {
+      drawText(ctx, `${index + 1}/${entries.length}`, 474, y, {
         size: 10,
         color: COLORS.textDim,
         align: 'right',
@@ -159,11 +171,11 @@ export class LoreScene extends Scene {
   }
 
   renderPanel(ctx) {
-    fillRoundRect(ctx, 448, 158, 416, 316, 18, 'rgba(10, 39, 64, 0.8)');
-    strokeRoundRect(ctx, 448, 158, 416, 316, 18, 'rgba(207, 239, 255, 0.22)', 2);
+    fillRoundRect(ctx, 500, 158, 440, 316, 18, 'rgba(10, 39, 64, 0.8)');
+    strokeRoundRect(ctx, 500, 158, 440, 316, 18, 'rgba(207, 239, 255, 0.22)', 2);
     const title = this.entryLabel();
-    drawText(ctx, title, 480, 196, {
-      size: 20,
+    drawText(ctx, title, 532, 196, {
+      size: 18,
       color: COLORS.accent,
       align: 'left',
       glow: 'rgba(255, 209, 102, 0.4)',
@@ -172,15 +184,15 @@ export class LoreScene extends Scene {
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(480, 216);
-    ctx.lineTo(832, 216);
+    ctx.moveTo(532, 216);
+    ctx.lineTo(908, 216);
     ctx.stroke();
     const pages = paginate(this.entry.text);
     const page = Math.min(this.page, pages.length - 1);
     const lines = pages[page];
-    drawCreatureIcon(ctx, this.entry.name, 790, 300, 118, this.time);
+    drawCreatureIcon(ctx, this.entry.name, 858, 300, 104, this.time);
     lines.forEach((line, index) => {
-      drawText(ctx, line, 480, 244 + index * 22, {
+      drawText(ctx, line, 532, 244 + index * 22, {
         size: 13,
         color: COLORS.text,
         align: 'left',
@@ -188,7 +200,7 @@ export class LoreScene extends Scene {
       });
     });
     if (pages.length > 1) {
-      drawText(ctx, `PAGE ${page + 1}/${pages.length}    ENTER — NEXT PAGE`, 832, 456, {
+      drawText(ctx, `PAGE ${page + 1}/${pages.length}    ENTER — NEXT PAGE`, 924, 456, {
         size: 11,
         color: COLORS.accent,
         align: 'right',
@@ -210,12 +222,12 @@ export class LoreScene extends Scene {
       color: COLORS.foam,
       alpha: 0.8,
     });
-    this.renderTabs(ctx);
+    this.renderSections(ctx);
     this.renderList(ctx);
     this.renderPanel(ctx);
     drawText(
       ctx,
-      'LEFT/RIGHT — SECTION      UP/DOWN — ENTRY      ENTER — NEXT PAGE      ESC — BACK',
+      'LEFT/RIGHT — GROUP      UP/DOWN — ENTRY      SCROLL — LIST      ENTER — NEXT PAGE      ESC — BACK',
       LOGICAL_WIDTH / 2,
       LOGICAL_HEIGHT - 16,
       { size: 12, color: COLORS.textDim, alpha: 0.75 },

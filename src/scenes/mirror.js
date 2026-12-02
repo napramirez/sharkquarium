@@ -175,10 +175,11 @@ export class MirrorScene extends MinigameScene {
         intro.t = 0;
         this.flash = 0.8;
         this.shake = 0.8;
-        this.game.audio.tone({ freq: 900, endFreq: 90, type: 'sawtooth', duration: 0.5, volume: 0.3 });
+        this.playShriek();
       } else if (intro.closed >= 3) {
         intro.sub = 'screech';
         intro.t = 0;
+        this.playShriek();
       }
       return;
     }
@@ -287,11 +288,27 @@ export class MirrorScene extends MinigameScene {
     this.cameraX = clamp(this.player.x - W * 0.36, 0, this.worldLength - W);
   }
 
+  playShriek() {
+    const a = this.game.audio;
+    if (!a) return;
+    a.tone({ freq: 1500, endFreq: 210, type: 'sawtooth', duration: 0.8, volume: 0.34 });
+    a.tone({ freq: 820, endFreq: 3400, type: 'square', duration: 0.55, volume: 0.18, delay: 0.03 });
+    a.noise({ duration: 0.7, volume: 0.3, type: 'highpass', filterFreq: 1100, filterEnd: 3200, q: 1.2 });
+    a.noise({ duration: 0.35, volume: 0.22, type: 'bandpass', filterFreq: 2600, filterEnd: 600, delay: 0.35 });
+  }
+
+  playBreath() {
+    const a = this.game.audio;
+    if (!a) return;
+    a.noise({ duration: 1.0, volume: 0.14, type: 'bandpass', filterFreq: 300 + Math.random() * 140, q: 0.7 });
+    a.tone({ freq: 66, endFreq: 46, type: 'sine', duration: 1.0, volume: 0.09 });
+  }
+
   updateFriend(dt) {
     const f = this.friend;
     f.t += dt;
     if (f.sub === 'enter' && f.t > 2.4) { f.sub = 'ask'; f.t = 0; }
-    else if (f.sub === 'ask' && f.t > 3.0) { f.sub = 'transform'; f.t = 0; }
+    else if (f.sub === 'ask' && f.t > 3.0) { f.sub = 'transform'; f.t = 0; this.playShriek(); }
     else if (f.sub === 'transform' && f.t > 3.2) {
       this.phase = 'battle';
       this.reflectres = [];
@@ -388,12 +405,24 @@ export class MirrorScene extends MinigameScene {
 
   updateFinal(dt) {
     this.final.t += dt;
-    if (this.final.t > 2 && this.final.t < 2.1) this.shake = 0.9;
+    if (!this.final.shrieked) {
+      this.final.shrieked = true;
+      this.playShriek();
+    }
+    if (this.final.t > 2 && this.final.t < 2.1) {
+      this.shake = 0.9;
+      this.playShriek();
+    }
     if (this.final.t > 5) this.finish(true);
   }
 
   updateRound(dt, input) {
     if (this.statusTimer > 0) this.statusTimer -= dt;
+    this.breathTimer = (this.breathTimer ?? rand(1.4, 2.6)) - dt;
+    if (this.breathTimer <= 0) {
+      this.playBreath();
+      this.breathTimer = rand(1.8, 3.6);
+    }
     if (this.phase === 'intro') this.updateIntro(dt, input);
     else if (this.phase === 'play') this.updatePlay(dt, input);
     else if (this.phase === 'friend') this.updateFriend(dt);

@@ -1,6 +1,7 @@
 import { COLORS, LOGICAL_WIDTH, LOGICAL_HEIGHT } from '../config.js';
 import { TAU } from './math.js';
 import { fillCircle, strokeCircle } from './render.js';
+import { isMobilite } from './mobilite.js';
 
 export const JOYSTICK = {
   x: LOGICAL_WIDTH - 96,
@@ -29,6 +30,7 @@ export function joystickState(input) {
 }
 
 export function drawJoystick(ctx, state) {
+  if (isMobilite()) return;
   fillCircle(ctx, JOYSTICK.x, JOYSTICK.y, JOYSTICK.baseRadius, 'rgba(10, 39, 64, 0.42)');
   strokeCircle(
     ctx,

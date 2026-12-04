@@ -69,10 +69,19 @@ const CHAT_KEYS = chatKeyboard();
 function transform(b) {
   const w = b.w * scale;
   const h = b.h * scale;
-  let x = b.x + b.w / 2 - w / 2;
+  const x = b.x + b.w / 2 - w / 2;
   const y = b.y + b.h / 2 - h / 2;
-  if (thumb === 'right') x = LOGICAL_WIDTH - (x + w);
   return { code: b.code, label: b.label, x, y, w, h };
+}
+
+function layout(list) {
+  const out = list.map(transform);
+  if (thumb === 'right') {
+    const maxX = Math.max(...out.map((b) => b.x + b.w));
+    const shift = LOGICAL_WIDTH - 12 - maxX;
+    for (const b of out) b.x += shift;
+  }
+  return out;
 }
 
 export function mobiliteButtonsFor(sceneName, scene) {
@@ -80,13 +89,13 @@ export function mobiliteButtonsFor(sceneName, scene) {
   if (sceneName === 'chat') return CHAT_KEYS;
   if (sceneName === 'tag') {
     if (scene && scene.phase === 'names') return CHAT_KEYS;
-    return [LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.space, LAYOUT.esc].map(transform);
+    return layout([LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.space, LAYOUT.esc]);
   }
-  if (sceneName === 'reefrush') return [LAYOUT.space, LAYOUT.esc].map(transform);
+  if (sceneName === 'reefrush') return layout([LAYOUT.space, LAYOUT.esc]);
   if (sceneName === 'presentwrap' || sceneName === 'santapeek' || sceneName === 'jackhunt') {
-    return [LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.e, LAYOUT.esc].map(transform);
+    return layout([LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.e, LAYOUT.esc]);
   }
-  return [LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.space, LAYOUT.esc].map(transform);
+  return layout([LAYOUT.w, LAYOUT.a, LAYOUT.s, LAYOUT.d, LAYOUT.space, LAYOUT.esc]);
 }
 
 export function mobiliteHit(x, y, sceneName, scene) {

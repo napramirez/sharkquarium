@@ -164,7 +164,7 @@ export class Game {
       updateTutorial(FIXED_STEP, this.input);
       if (isMobilite()) {
         if (this.input.pressed.has('PointerPrimary')) this.mobilitePointerDown = true;
-        if (this.input.released.has('PointerPrimary')) this.mobilitePointerDown = false;
+        else if (this.input.released.has('PointerPrimary')) this.mobilitePointerDown = false;
         updateMobilite(this.input, this.currentSceneName, this.scene, this.mobiliteHeld, this.mobilitePointerDown);
       }
       if (this.scene) this.scene.update(FIXED_STEP);

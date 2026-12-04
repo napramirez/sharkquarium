@@ -42,6 +42,8 @@ export const ACHIEVEMENTS = [
   { key: 'fact_finder', label: 'FACT FINDER', desc: 'Open SEA FACTS from the menu.' },
   { key: 'ink_and_hide', label: 'INK & HIDE', desc: 'Eat five sea slugs or octopuses in one COASTAL TANK run.' },
   { key: 'cuttlefish_clad', label: 'CUTTLEFISH CLAD', desc: 'Own the CUTTLEFISH HAT and the PLUSH CUTTLEFISH.' },
+  { key: 'cognito_survivor', label: 'OUT OF SIGHT', desc: 'Escape any COGNITO HAZARDS tank.' },
+  { key: 'cognito_gallery', label: 'SEEN ENOUGH', desc: 'Clear THE GALLERY without being taken.' },
 ];
 
 
@@ -1260,6 +1262,38 @@ export const MUTANT_VARIANTS = [
   { key: 'teratoma', label: 'THE TERATOMA', blurb: 'SEVER THE VEINS IN ORDER' },
 ];
 
+export const COGNITO = {
+  lives: 3,
+  worldLength: 2800,
+  startPadding: 160,
+  exitLength: 160,
+  playerRadius: 22,
+  playerSpeed: 260,
+  coneRange: 340,
+  coneHalf: 0.72,
+  rise: 1.7,
+  fall: 1.1,
+  blink: 0.2,
+  stunTime: 1.6,
+  dragTime: 9,
+  subLength: 1700,
+};
+
+export const COGNITO_VARIANTS = [
+  { key: 'lid', label: 'THE LID', blurb: 'LOOK AWAY WHEN IT OPENS' },
+  { key: 'audience', label: 'THE AUDIENCE', blurb: "DON'T LET THEM CATCH YOUR EYE" },
+  { key: 'understudy', label: 'THE UNDERSTUDY', blurb: 'NEVER MEET ITS GAZE — BLINK TO BREAK IT' },
+  { key: 'frame', label: 'THE FRAME', blurb: "DON'T DWELL ON THE PAINTING" },
+  { key: 'witness', label: 'THE WITNESS', blurb: 'LOOK TO HOLD IT STILL — BUT NOT TOO LONG' },
+  { key: 'gallery', label: 'THE GALLERY', blurb: 'CROSS WITHOUT BEING SEEN' },
+];
+
+export const COGNITO_PALETTE = {
+  top: '#120a12',
+  bottom: '#020104',
+  ray: 'rgba(180, 150, 200, 0.05)',
+};
+
 export const PLAYTOY_PALETTE = {
   top: '#123039',
   bottom: '#040b11',
@@ -2376,6 +2410,39 @@ export const LORE = [  {
       {
         name: 'REFLECTRE',
         text: 'A reflection-spectre: a shard of borrowed light shaped like whoever last looked into it, wreathed in a cheap, stolen grin. Harmless in the dark and only half-there, but it hates bright light. Shine your stoplight on one and it comes apart into a drift of flakes and little triangular splinters that fade before they land.',
+      },
+    ],
+  },
+  {
+    title: 'THE COGNITO',
+    entries: [
+      {
+        name: 'COGNITO HAZARDS',
+        text: 'Some things in the deep do not need to touch you. A cognito hazard is a creature that kills, stuns, or hauls you into its own dimension merely by being LOOKED AT. The trick is the same every time: do not hold your gaze. Blink, close your eyes, or break the sightline before the look goes all the way through. A look has a length, and past that length it is no longer a look \u2014 it is a door.',
+      },
+      {
+        name: 'THE LID',
+        text: 'One enormous eye the size of a room, all of it shut but a seam. While the seam stays shut you can cross its floor safely. When the lid rolls open, whatever is looking at it is simply STUNNED where it stands, and the thing behind the eye lunges for the still one. Cross on the shut, freeze on the open, and never be the one staring when it wakes.',
+      },
+      {
+        name: 'THE AUDIENCE',
+        text: 'Rows of pale faces set into the walls, each wearing a grin too wide, each waiting to be noticed. Catch one\u2019s eye and it leans in; catch enough and the room folds and drops you into a small dark mirror of itself, where the only way back is to find the shard and look away from everything on the way to it.',
+      },
+      {
+        name: 'THE UNDERSTUDY',
+        text: 'A copy of you, swimming opposite, wearing your shape in white. It mirrors your every turn \u2014 and if the two of you ever hold each other\u2019s gaze for a breath, it takes your place. Blink at the moment your eyes meet and the grip breaks; miss it and the understudy goes on without you.',
+      },
+      {
+        name: 'THE FRAME',
+        text: 'A small gold frame on an empty wall, and inside it a face that is too happy to see you. Do not dwell on the painting. Linger and the canvas drinks the look, and then it drinks you \u2014 you come to inside the picture, a flat room with one shard of glass for a door.',
+      },
+      {
+        name: 'THE WITNESS',
+        text: 'A pale stone figure that cannot move while it is observed. Looking at it holds it frozen, but every held instant of a look is also an instant on you, and the witness counts them. Hold it still just long enough to slip past, then look away \u2014 or the count finishes and it is your turn to be still.',
+      },
+      {
+        name: 'THE GALLERY',
+        text: 'The showroom of them all: lids, audiences, frames and witnesses hung along one long hall, every piece a hazard if you look too long. There is no single trick \u2014 only patience, blinking, and a route drawn for eyes that would rather be shut.',
       },
     ],
   },

@@ -53,6 +53,7 @@ const TANK_OPTIONS = [
     label: `${t.name} TANK`,
     params: { scene: 'creaturetank', creature: t.name, key: t.key },
   })),
+  { label: 'COGNITO HAZARDS', action: 'cognito', highlight: true },
 ];
 
 export class TankSelectScene extends Scene {
@@ -114,13 +115,17 @@ export class TankSelectScene extends Scene {
       this.game.changeScene('mutantselect');
       return;
     }
+    if (item.action === 'cognito') {
+      this.game.changeScene('cognitoselect');
+      return;
+    }
     if (item.action === 'back') {
       this.game.changeScene('menu');
       return;
     }
     const mutator = this.mutator.key === 'none' ? undefined : this.mutator.key;
     if (item.params && item.params.scene) {
-      this.game.changeScene(item.params.scene, { coop: this.coop, mutator });
+      this.game.changeScene(item.params.scene, { ...item.params, coop: this.coop, mutator });
       return;
     }
     this.game.changeScene('play', { ...item.params, coop: this.coop, mutator });

@@ -208,6 +208,20 @@ async function main() {
   await frames(10);
   assert.equal(game.currentSceneName, 'intro', 'boot should hand off to the intro splash');
   assert.equal(game.music.track.name, 'menu', 'the intro should play the menu theme');
+  const introScene = game.scene;
+  assert.ok(introScene.fish.length > 100, 'the intro should open on a huge school of fish');
+  assert.ok(introScene.corals.length > 5, 'the intro should hide a coral reef behind the school');
+  assert.ok(
+    introScene.whales.length >= 1 && introScene.rays.length >= 1 && introScene.crabs.length >= 1,
+    'the reef should hold whales, rays and crabs',
+  );
+  introScene.time = 2.4;
+  await frames(1);
+  assert.ok(introScene.curtain > 0.9, 'the school should pull apart like curtains');
+  assert.ok(
+    introScene.fish.some((f) => Math.abs(f.x - f.baseX) > 200),
+    'the school should swim away to reveal the reef',
+  );
   await frames(60);
   await tapKey('Enter');
   await frames(5);
@@ -1073,6 +1087,18 @@ async function main() {
   assert.ok(game.scene.hud, 'play scene should own a hud');
   assert.equal(game.music.track, null, 'the empty test tank should stay silent');
 
+  game.changeScene('tanks');
+  await frames(3);
+  const creatureIdx = game.scene.menu.items.findIndex((i) => i.label === 'SPERM WHALE TANK');
+  assert.ok(creatureIdx >= 0, 'the tank list should offer the sperm whale tank');
+  game.scene.menu.setIndex(creatureIdx, false);
+  await tapKey('Enter');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'creaturetank', 'a creature tank should open from the tank list');
+  assert.equal(game.scene.creature, 'SPERM WHALE', 'the creature tank should use its own creature');
+
+  game.changeScene('play', { empty: true });
+  await frames(3);
   await tapKey('Escape');
   assert.equal(game.scene.paused, true, 'escape should pause the dive');
   await tapKey('Escape');
@@ -3257,15 +3283,16 @@ async function main() {
   await tapKey('Enter');
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'settings should open the theatre');
-  assert.equal(game.scene.menu.items.length, 25, 'the theatre should list every cutscene plus back');
+  assert.equal(game.scene.menu.items.length, 26, 'the theatre should list every cutscene plus back');
   assert.deepEqual(
-    game.scene.menu.items.slice(0, 24).map((item) => item.label),
+    game.scene.menu.items.slice(0, 25).map((item) => item.label),
     [
       'GAME TRAILER',
       'SHARKQUARIUM: THE MOVIE',
       'ALL-TANK GAMEPLAY',
       'TANK TRAILERS',
       'MINIGAME TRAILERS',
+      'COGNITO HAZARDS',
       'SHOP TRAILER',
       'MERRY CHRISTMAS',
       'HAPPY HALLOWEEN',
@@ -3288,6 +3315,10 @@ async function main() {
     ],
     'the theatre should name every cutscene',
   );
+  assert.equal(game.scene.menu.visibleCount(), 14, 'the theatre menu should scroll in a fixed window');
+  game.scene.menu.setIndex(20, false);
+  assert.ok(game.scene.menu.scroll > 0, 'reaching a late cutscene should scroll the theatre list');
+  game.scene.menu.reset();
 
   const escapeIdx = game.scene.menu.items.findIndex((item) => item.label === 'THE ESCAPE');
   assert.ok(escapeIdx >= 0, 'the theatre should offer the escape cutscene');
@@ -3593,10 +3624,11 @@ async function main() {
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
+  await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'SHOP TRAILER',
-    'the theatre should list the shop trailer sixth',
+    'the theatre should list the shop trailer seventh',
   );
   await tapKey('Enter');
   await frames(5);
@@ -3644,10 +3676,11 @@ async function main() {
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
+  await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'INTRO SPLASH',
-    'the theatre should list the intro eighth',
+    'the theatre should list the intro tenth',
   );
   await tapKey('Enter');
   await frames(5);
@@ -3657,6 +3690,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'the intro should return to the theatre');
 
+  await tapKey('ArrowDown');
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
   await tapKey('ArrowDown');
@@ -3681,7 +3715,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'a theatre descent should return to the theatre');
 
-  for (let i = 0; i < 18; i += 1) await tapKey('ArrowDown');
+  for (let i = 0; i < 19; i += 1) await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'DAWN BREAKS',
@@ -3695,7 +3729,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'the dawn cutscene should return to the theatre');
 
-  for (let i = 0; i < 19; i += 1) await tapKey('ArrowDown');
+  for (let i = 0; i < 20; i += 1) await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'LABYRINTH TRAILER',
@@ -3719,7 +3753,7 @@ async function main() {
     'a theatre trailer should not count as a minigame round',
   );
 
-  for (let i = 0; i < 20; i += 1) await tapKey('ArrowDown');
+  for (let i = 0; i < 21; i += 1) await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'WRECK ARRIVAL',
@@ -3747,7 +3781,7 @@ async function main() {
     'a theatre arrival should not count as a minigame round',
   );
 
-  for (let i = 0; i < 21; i += 1) await tapKey('ArrowDown');
+  for (let i = 0; i < 22; i += 1) await tapKey('ArrowDown');
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'MEGASQUID ENDING',
@@ -8599,6 +8633,52 @@ async function main() {
   await frames(2);
   assert.ok(ct.won, 'collecting the goal should clear the creature tank');
 
+  game.changeScene('cognitoselect');
+  await frames(3);
+  assert.equal(game.currentSceneName, 'cognitoselect', 'the cognito hazards submenu should open');
+  assert.ok(game.scene.menu.items.length >= 6, 'the cognito submenu should list every hazard');
+  game.scene.menu.setIndex(0, false);
+  await tapKey('Enter');
+  await frames(3);
+  const cog = game.scene;
+  assert.equal(game.currentSceneName, 'cognito', 'picking a cognito hazard should open its tank');
+  assert.equal(cog.variantKey, 'lid', 'the lid should be the first cognito hazard');
+  assert.equal(cog.hazards.length, 1, 'the lid tank should place one hazard');
+  cog.phase = 'play';
+  pressKey('KeyE');
+  cog.player.x = cog.exitX() + 10;
+  await frames(2);
+  releaseKey('KeyE');
+  assert.equal(cog.phase, 'outro', 'reaching the exit should trigger the cognito outro');
+  await frames(200);
+  assert.ok(cog.won, 'clearing a cognito hazard with eyes closed should be a win');
+
+  game.changeScene('cognito', { variant: 'audience' });
+  await frames(3);
+  const aud = game.scene;
+  aud.phase = 'play';
+  aud.drag();
+  assert.equal(aud.phase, 'dragged', 'an audience look should drag you into the dark dimension');
+  aud.player.x = aud.dragged.shard.x;
+  aud.player.y = aud.dragged.shard.y;
+  await frames(2);
+  assert.equal(aud.phase, 'play', 'reaching the shard should return you to the hall');
+
+  game.changeScene('theatre');
+  await frames(3);
+  const horrorsIdx = game.scene.menu.items.findIndex((i) => i.label === 'COGNITO HAZARDS');
+  assert.ok(horrorsIdx >= 0, 'the theatre should offer the cognito hazards page');
+  game.scene.menu.setIndex(horrorsIdx, false);
+  await tapKey('Enter');
+  await frames(3);
+  assert.equal(game.scene.page, 'horrors', 'the cognito hazards page should open');
+  assert.ok(game.scene.menu.items.length >= 6, 'the horrors page should list every hazard intro');
+  game.scene.menu.setIndex(0, false);
+  await tapKey('Enter');
+  await frames(3);
+  assert.equal(game.currentSceneName, 'cognito', 'a theatre hazard intro should play its cutscene');
+  assert.equal(game.scene.introOnly, true, 'the theatre intro should be cutscene-only');
+
   game.changeScene('archer');
   await frames(3);
   const ar = game.scene;
@@ -10417,6 +10497,39 @@ async function main() {
   const mobJumped = mobRun.player.vy < 0;
   canvasPointerUp();
   assert.ok(mobJumped, 'the on-screen SPACE button should trigger the jump');
+
+  game.changeScene('settings');
+  await frames(3);
+  const mobSet = game.scene;
+  for (const act of ['mobiliteThumb', 'mobiliteBig']) {
+    const idx = mobSet.menu.items.findIndex((i) => i.action === act);
+    mobSet.menu.setIndex(idx, false);
+    mobSet.choose(mobSet.menu.selected);
+    await frames(1);
+    mobSet.choose(mobSet.menu.selected);
+    await frames(1);
+  }
+  game.changeScene('play');
+  await frames(5);
+  const mobDir = game.scene;
+  const pressButton = async (cx, cy, dur) => {
+    canvasPointerDown(cx, cy);
+    await frames(dur);
+    canvasPointerUp();
+    await frames(1);
+  };
+  const mobX0 = mobDir.player.x;
+  await pressButton(35, 487, 20);
+  assert.ok(mobDir.player.x < mobX0, 'the on-screen A button should move the diver left');
+  const mobX1 = mobDir.player.x;
+  await pressButton(135, 487, 20);
+  assert.ok(mobDir.player.x > mobX1, 'the on-screen D button should move the diver right');
+  const mobY0 = mobDir.player.y;
+  await pressButton(85, 435, 20);
+  assert.ok(mobDir.player.y < mobY0, 'the on-screen W button should move the diver up');
+  const mobY1 = mobDir.player.y;
+  await pressButton(85, 487, 20);
+  assert.ok(mobDir.player.y > mobY1, 'the on-screen S button should move the diver down');
 
   game.changeScene('chat');
   await frames(5);

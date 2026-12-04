@@ -205,7 +205,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   lightning bolts around the diver's edge.
 - `LoreScene` (`lore`, opened from the menu's LORE row) is the codex: it reads the
   `LORE` catalog — THE WRECK, THE TANKS, THE DIVERS, THE HAZARDS, THE MUTANT HORRORS,
-  THE DEEP & THE REEF, THE MINIGAMES, THE MODES, and THE MIRROREALM, one hundred and forty-six named entries in all — and renders a scrollable **group list** on the left (Left/Right switches group), an Up/Down
+  THE DEEP & THE REEF, THE MINIGAMES, THE MODES, THE MIRROREALM, and THE COGNITO, one hundred and fifty-three named entries in all — and renders a scrollable **group list** on the left (Left/Right switches group), an Up/Down
   entry list with a centered window and `n/m` counters, and the wrapped story text in a side
   panel. Overlong entries are split by `paginate()` after the last complete sentence that fits
   (ENTER turns pages, and the panel shows `PAGE n/m`). Each entry also shows a **creature
@@ -722,6 +722,19 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `loosejaw` himself, drawn white via `drawTwisted` with a `drawCreepyFace`), each a light-drained boss
   with a lunge. Clearing the line fires the `final` cutscene (the grimshard fades, the loosejaw returns)
   and `finish(true)`.
+- **THE COGNITO HAZARDS** (`src/scenes/cognito.js`, scene `cognito`, record `cognito_<key>`; submenu
+  `src/scenes/cognitoselect.js`; art in `src/entities/cognitofaces.js`) are a parameterized set of
+  **gaze monsters** — THE LID, THE AUDIENCE, THE UNDERSTUDY, THE FRAME, THE WITNESS and THE GALLERY —
+  selected like MUTANT HORRORS (`COGNITO_VARIANTS`). The shared rule: you cross a hall to the EXIT, and a
+  **look** has a length. `src/engine/gaze.js` provides `inCone()`/`stepDwell()`; the player's **GAZE meter**
+  fills while a hazard is inside their view cone (their heading) with eyes open, and at full it fires that
+  variant's effect — **stun**, a lost life (`hurt()`), or a **drag into a dark sub-dimension** (`drag()` /
+  the `dragged` phase: reach the shard within `COGNITO.dragTime` while `drawCognitoGhost` spectres close in).
+  Avoidance is uniform: hold **`E`** (`cycleAnchor`) to **close your eyes** (a `renderDarkness` vignette,
+  no dwell), tap **Space** to **blink** (breaks an understudy grip), or turn away. Each hazard animates in
+  `drawHazards` (`drawLid`/`drawAudienceFace`/`drawUnderstudy`/`drawFrame`/`drawWitness`), the run opens and
+  closes on a `renderCutscene` card, and CUTE MODE/REDUCE MOTION are honoured through the shared horror
+  helpers.
 - **`CreatureTankScene`** (`creaturetank`, one row per entry in `CREATURE_TANKS` in
   `src/scenes/creaturetank.js`) is a generic playable tank for each of the twenty-one codex
   creatures: the player free-swims (WASD/arrows/pointer drag, drawn as that creature's full

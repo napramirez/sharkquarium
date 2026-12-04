@@ -1389,46 +1389,83 @@ export function drawFrilledShark(ctx, r, pose = {}) {
 
 export function drawSpermWhale(ctx, r, pose = {}) {
   const age = pose.age ?? 0;
+  const hw = r * 3.6;
+  const hh = r * 1.5;
+  const bw = r * 1.35;
+  const hb = r * 1.0;
+  const line = '#232a33';
+  const edgeY = (x) => -hh * (1 - Math.abs(x) / hw);
   ctx.save();
-  ctx.rotate(Math.sin(age * 0.9) * 0.02);
+  ctx.rotate(Math.sin(age * 0.9) * 0.015);
+  ctx.lineWidth = Math.max(1.5, r * 0.06);
+  ctx.strokeStyle = line;
+
+  ctx.fillStyle = '#4a525c';
   ctx.beginPath();
-  ctx.moveTo(-r * 2.0, 0);
-  ctx.lineTo(-r * 3.4, -r * 1.1);
-  ctx.lineTo(-r * 2.8, 0);
-  ctx.lineTo(-r * 3.4, r * 1.1);
+  ctx.moveTo(-hw + r * 0.2, 0);
+  ctx.quadraticCurveTo(-hw - r * 0.9, -r * 1.15, -hw - r * 1.6, -r * 0.95);
+  ctx.quadraticCurveTo(-hw - r * 0.8, -r * 0.12, -hw - r * 0.9, 0);
+  ctx.quadraticCurveTo(-hw - r * 0.8, r * 0.12, -hw - r * 1.6, r * 0.95);
+  ctx.quadraticCurveTo(-hw - r * 0.9, r * 1.15, -hw + r * 0.2, 0);
   ctx.closePath();
-  ctx.fillStyle = '#3a3f47';
   ctx.fill();
-  const grad4 = grad(ctx, -r * 1.2, r * 1.2, '#6a7078', '#343a42');
-  ctx.beginPath();
-  ctx.moveTo(r * 3.2, r * 0.1);
-  ctx.quadraticCurveTo(r * 1.4, -r * 1.0, -r * 0.6, -r * 1.0);
-  ctx.quadraticCurveTo(-r * 2.4, -r * 0.9, -r * 2.2, 0);
-  ctx.quadraticCurveTo(-r * 2.4, r * 0.9, -r * 0.6, r * 1.0);
-  ctx.quadraticCurveTo(r * 1.4, r * 1.0, r * 3.2, r * 0.1);
-  ctx.closePath();
-  ctx.fillStyle = grad4;
-  ctx.fill();
-  ctx.strokeStyle = '#1b1f24';
-  ctx.lineWidth = r * 0.06;
   ctx.stroke();
-  ctx.fillStyle = '#2a2f36';
+
   ctx.beginPath();
-  ctx.moveTo(r * 3.25, r * 0.14);
-  ctx.quadraticCurveTo(r * 1.6, -r * 0.5, r * 0.6, -r * 0.35);
-  ctx.quadraticCurveTo(r * 1.6, r * 0.1, r * 3.25, r * 0.14);
+  ctx.moveTo(hw, 0);
+  ctx.lineTo(0, -hh);
+  ctx.lineTo(-hw, 0);
+  ctx.lineTo(-bw, hb);
+  ctx.lineTo(bw, hb);
+  ctx.closePath();
+  ctx.fillStyle = grad(ctx, -hh, hb, '#8f959d', '#5a616b');
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(220, 228, 236, 0.35)';
+  ctx.beginPath();
+  ctx.moveTo(bw * 0.8, hb - r * 0.1);
+  ctx.quadraticCurveTo(0, hb - r * 0.5, -bw * 0.8, hb - r * 0.1);
+  ctx.lineTo(-bw, hb);
+  ctx.lineTo(bw, hb);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(180, 190, 200, 0.35)';
-  for (let i = 0; i < 6; i += 1) {
-    ctx.beginPath();
-    ctx.arc(-r * 1.4 + i * r * 0.5, r * 0.5, r * 0.07, 0, TAU);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#0c1014';
+
+  ctx.fillStyle = '#4a525c';
+  const d0 = -r * 1.7;
+  const d1 = -r * 0.7;
+  const tipX = -r * 1.2;
   ctx.beginPath();
-  ctx.arc(r * 2.4, -r * 0.05, r * 0.1, 0, TAU);
+  ctx.moveTo(d0, edgeY(d0));
+  ctx.lineTo(tipX, edgeY(tipX) - r * 0.85);
+  ctx.lineTo(d1, edgeY(d1));
+  ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#4a525c';
+  const jawY = r * 0.35;
+  ctx.beginPath();
+  ctx.moveTo(hw - r * 1.6, jawY - r * 0.16);
+  ctx.lineTo(hw + r * 1.5, jawY - r * 0.12);
+  ctx.quadraticCurveTo(hw + r * 1.85, jawY + r * 0.04, hw + r * 1.5, jawY + r * 0.18);
+  ctx.lineTo(hw - r * 1.6, jawY + r * 0.18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const leafEye = (x, y, w, h) => {
+    ctx.beginPath();
+    ctx.moveTo(x - w, y);
+    ctx.quadraticCurveTo(x, y - h, x + w, y);
+    ctx.quadraticCurveTo(x, y + h, x - w, y);
+    ctx.closePath();
+    ctx.fillStyle = '#05070a';
+    ctx.fill();
+  };
+  leafEye(hw - r * 0.7, -r * 0.05, r * 0.26, r * 0.17);
+  leafEye(hw - r * 1.6, -r * 0.05, r * 0.26, r * 0.17);
+
   ctx.restore();
 }
 

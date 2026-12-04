@@ -25,9 +25,10 @@ import {
 
 const CONTROLS_X = LOGICAL_WIDTH / 2 + 160;
 const TRACK_WIDTH = 120;
-const PILL_MIN_WIDTH = 62;
+const PILL_MIN_WIDTH = 48;
 const PILL_GAP = 4;
-const PILL_HEIGHT = 30;
+const PILL_HEIGHT = 24;
+const PILL_SHORT = { apocalyptic: 'APOCALYPTIC', frenzy: 'FRENZY' };
 
 export class SettingsScene extends Scene {
   enter() {
@@ -134,6 +135,7 @@ export class SettingsScene extends Scene {
         spacing: 27,
         fontSize: 17,
         width: 480,
+        visible: 11,
         wheel: true,
         onChange: () => this.game.audio.tone({ freq: 640, duration: 0.05, volume: 0.08 }),
         onConfirm: (item) => this.choose(item),
@@ -158,8 +160,8 @@ export class SettingsScene extends Scene {
   difficultyPills() {
     let offset = 0;
     const pills = DIFFICULTY_ORDER.map((key) => {
-      const label = DIFFICULTY[key].label;
-      const width = Math.max(PILL_MIN_WIDTH, label.length * 7.2 + 16);
+      const label = PILL_SHORT[key] ?? DIFFICULTY[key].label;
+      const width = Math.max(PILL_MIN_WIDTH, label.length * 6.3 + 14);
       const pill = { key, label, x: offset, width };
       offset += width + PILL_GAP;
       return pill;
@@ -458,7 +460,7 @@ export class SettingsScene extends Scene {
     const pointer = input.pointer;
     if (pointer.down && input.wasPressed('confirm')) {
       const index = this.menu.items.findIndex((item) => item.action === 'difficulty');
-      const bounds = this.menu.bounds[index];
+      const bounds = this.menu.bounds.find((b) => b.index === index);
       if (bounds && pointer.y >= bounds.y && pointer.y <= bounds.y + bounds.height) {
         const pill = this.difficultyPills().find(
           (entry) => pointer.x >= entry.x && pointer.x <= entry.x + entry.width,
@@ -522,9 +524,13 @@ export class SettingsScene extends Scene {
 
     const centerY = LOGICAL_HEIGHT * 0.58;
     this.menu.render(ctx, LOGICAL_WIDTH / 2, centerY);
-    const top = centerY - ((this.menu.items.length - 1) * this.menu.spacing) / 2;
-    this.menu.items.forEach((item, index) => {
-      const y = top + index * this.menu.spacing;
+    const visible = this.menu.visibleCount();
+    const top = centerY - ((visible - 1) * this.menu.spacing) / 2;
+    for (let row = 0; row < visible; row += 1) {
+      const index = this.menu.scroll + row;
+      const item = this.menu.items[index];
+      if (!item) continue;
+      const y = top + row * this.menu.spacing;
       if (item.action === 'difficulty') {
         this.renderDifficulty(ctx, CONTROLS_X, y, this.settings.difficulty);
       } else if (item.action === 'volume') {
@@ -536,7 +542,7 @@ export class SettingsScene extends Scene {
       } else if (typeof this.settings[item.action] === 'boolean') {
         this.renderSwitch(ctx, CONTROLS_X, y, this.settings[item.action]);
       }
-    });
+    }
 
     drawText(
       ctx,
@@ -573,7 +579,7 @@ export class SettingsScene extends Scene {
         1.5,
       );
       drawText(ctx, pill.label, pill.x + pill.width / 2, y, {
-        size: 12,
+        size: 10,
         weight: 700,
         color: active ? '#10233a' : COLORS.textDim,
       });

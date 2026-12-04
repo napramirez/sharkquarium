@@ -1,7 +1,7 @@
 import { Scene } from '../engine/scene.js';
 import { SelectList } from '../engine/selectlist.js';
 import { drawWater, drawText } from '../engine/render.js';
-import { TANK_INTROS, COLORS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE } from '../config.js';
+import { TANK_INTROS, COGNITO_VARIANTS, COLORS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE } from '../config.js';
 import { TANK_TRAILER_LIST, MINIGAME_TRAILER_LIST } from './trailer.js';
 
 const CUTSCENES = [
@@ -109,6 +109,8 @@ const MENU_OPTIONS = {
   color: COLORS.text,
   height: 24,
   width: 520,
+  visible: 14,
+  wheel: true,
 };
 
 const MAIN_LAYOUT = { spacing: 21, fontSize: 14 };
@@ -118,6 +120,7 @@ const PAGE_SUBTITLES = {
   main: 'REPLAY ANY MOMENT WITHOUT HAVING TO REACH IT',
   tanks: 'ONE QUICK CUT PER TANK — PICK A TANK TO PLAY',
   minigames: 'ONE QUICK CUT PER GAME — PICK A MINIGAME TO PLAY',
+  horrors: 'THE COGNITO HAZARDS — EACH ONE TAKES YOU BY BEING SEEN',
 };
 
 export class TheatreScene extends Scene {
@@ -149,6 +152,17 @@ export class TheatreScene extends Scene {
         { label: 'BACK', blurb: 'BACK TO THE CUTSCENE LIST', action: 'back' },
       ];
     }
+    if (page === 'horrors') {
+      return [
+        ...COGNITO_VARIANTS.map((v) => ({
+          label: v.label,
+          blurb: v.blurb,
+          action: 'play',
+          entry: { scene: 'cognito', params: { variant: v.key, introOnly: true, from: 'theatre' }, blurb: v.blurb },
+        })),
+        { label: 'BACK', blurb: 'BACK TO THE CUTSCENE LIST', action: 'back' },
+      ];
+    }
     return [
       ...CUTSCENES.slice(0, 1).map((entry) => ({
         label: entry.label,
@@ -170,6 +184,7 @@ export class TheatreScene extends Scene {
       },
       { label: TANKS_ROW.label, blurb: TANKS_ROW.blurb, action: 'tanks' },
       { label: MINIGAMES_ROW.label, blurb: MINIGAMES_ROW.blurb, action: 'minigames' },
+      { label: 'COGNITO HAZARDS', blurb: 'THE LOOKING-HORRORS — ONE INTRO CUTSCENE EACH', action: 'horrors' },
       {
         label: SHOP_ROW.label,
         blurb: SHOP_ROW.blurb,
@@ -199,7 +214,7 @@ export class TheatreScene extends Scene {
   }
 
   choose(item) {
-    if (item.action === 'tanks' || item.action === 'minigames') {
+    if (item.action === 'tanks' || item.action === 'minigames' || item.action === 'horrors') {
       this.game.audio.tone({ freq: 520, endFreq: 780, type: 'triangle', duration: 0.14, volume: 0.2 });
       this.createMenu(item.action);
       return;

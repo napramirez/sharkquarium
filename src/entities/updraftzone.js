@@ -1,5 +1,5 @@
 import { Entity } from './entity.js';
-import { rand } from '../engine/math.js';
+import { rand, clamp } from '../engine/math.js';
 import { ZONES, LOGICAL_WIDTH, LOGICAL_HEIGHT, COLORS } from '../config.js';
 
 export class UpdraftZone extends Entity {
@@ -15,7 +15,12 @@ export class UpdraftZone extends Entity {
   }
 
   force(entity, dt) {
-    entity.vy -= ZONES.updraftPush * dt;
+    entity.y -= ZONES.updraftPush * dt;
+    if (typeof entity.maxY === 'number') {
+      entity.y = clamp(entity.y, entity.radius, entity.maxY - entity.radius);
+    } else {
+      entity.y = clamp(entity.y, 0, LOGICAL_HEIGHT);
+    }
   }
 
   render(ctx) {

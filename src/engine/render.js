@@ -7,6 +7,7 @@ export const FONT_RETRO = '"Courier New", "Lucida Console", monospace';
 
 const fontCache = new Map();
 const gradientCache = new WeakMap();
+const backdropCache = new WeakMap();
 
 function fontFor(weight, size) {
   const retro = is8Bit();
@@ -39,6 +40,58 @@ function cachedGradient(ctx, key, factory) {
     map.set(key, gradient);
   }
   return gradient;
+}
+
+function waterBackdrop(ctx, width, height, palette) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  const key = `${width}x${height}|${palette.top}|${palette.bottom}`;
+  const entry = backdropCache.get(ctx);
+  if (entry && entry.key === key) return entry.canvas;
+  let canvas = entry ? entry.canvas : null;
+  if (!canvas || canvas.width !== width || canvas.height !== height) {
+    canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+  }
+  let cctx;
+  try {
+    cctx = canvas.getContext ? canvas.getContext('2d') : null;
+  } catch {
+    return null;
+  }
+  if (!cctx) return null;
+  const water = cctx.createLinearGradient(0, 0, 0, height);
+  water.addColorStop(0, palette.top);
+  water.addColorStop(0.42, palette.top);
+  water.addColorStop(1, palette.bottom);
+  cctx.fillStyle = water;
+  cctx.fillRect(0, 0, width, height);
+  const light = cctx.createRadialGradient(
+    width * 0.5,
+    -height * 0.35,
+    height * 0.15,
+    width * 0.5,
+    height * 0.1,
+    height * 1.15,
+  );
+  light.addColorStop(0, 'rgba(207, 239, 255, 0.16)');
+  light.addColorStop(1, 'rgba(207, 239, 255, 0)');
+  cctx.fillStyle = light;
+  cctx.fillRect(0, 0, width, height);
+  const vignette = cctx.createRadialGradient(
+    width / 2,
+    height * 0.45,
+    height * 0.28,
+    width / 2,
+    height * 0.5,
+    height * 1.05,
+  );
+  vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vignette.addColorStop(1, 'rgba(2, 8, 14, 0.62)');
+  cctx.fillStyle = vignette;
+  cctx.fillRect(0, 0, width, height);
+  backdropCache.set(ctx, { key, canvas });
+  return canvas;
 }
 
 export function clear(ctx, width, height, color) {
@@ -142,31 +195,39 @@ export function drawWater(ctx, width, height, time, palette) {
     return;
   }
   const sizeKey = `${width}x${height}|${ctx.canvas.width}x${ctx.canvas.height}`;
-  const gradient = cachedGradient(ctx, `water|${sizeKey}|${palette.top}|${palette.bottom}`, () => {
-    const g = ctx.createLinearGradient(0, 0, 0, height);
-    g.addColorStop(0, palette.top);
-    g.addColorStop(0.42, palette.top);
-    g.addColorStop(1, palette.bottom);
-    return g;
-  });
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
+  const backdrop = waterBackdrop(ctx, width, height, palette);
+  if (backdrop && typeof ctx.drawImage === 'function') {
+    const smoothing = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(backdrop, 0, 0, width, height);
+    ctx.imageSmoothingEnabled = smoothing;
+  } else {
+    const gradient = cachedGradient(ctx, `water|${sizeKey}|${palette.top}|${palette.bottom}`, () => {
+      const g = ctx.createLinearGradient(0, 0, 0, height);
+      g.addColorStop(0, palette.top);
+      g.addColorStop(0.42, palette.top);
+      g.addColorStop(1, palette.bottom);
+      return g;
+    });
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
 
-  const light = cachedGradient(ctx, `light|${sizeKey}`, () => {
-    const g = ctx.createRadialGradient(
-      width * 0.5,
-      -height * 0.35,
-      height * 0.15,
-      width * 0.5,
-      height * 0.1,
-      height * 1.15,
-    );
-    g.addColorStop(0, 'rgba(207, 239, 255, 0.16)');
-    g.addColorStop(1, 'rgba(207, 239, 255, 0)');
-    return g;
-  });
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, width, height);
+    const light = cachedGradient(ctx, `light|${sizeKey}`, () => {
+      const g = ctx.createRadialGradient(
+        width * 0.5,
+        -height * 0.35,
+        height * 0.15,
+        width * 0.5,
+        height * 0.1,
+        height * 1.15,
+      );
+      g.addColorStop(0, 'rgba(207, 239, 255, 0.16)');
+      g.addColorStop(1, 'rgba(207, 239, 255, 0)');
+      return g;
+    });
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   ctx.save();
   ctx.globalAlpha = 0.14;
@@ -186,9 +247,9 @@ export function drawWater(ctx, width, height, time, palette) {
 
   ctx.save();
   ctx.fillStyle = palette.ray;
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     const sway = Math.sin(time * 0.22 + i * 1.9) * 90;
-    const baseX = width * (0.1 + i * 0.2) + sway;
+    const baseX = width * (0.15 + i * 0.28) + sway;
     const topW = 16 + (i % 2) * 10;
     ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 0.5 + i * 1.3);
     ctx.beginPath();
@@ -202,23 +263,25 @@ export function drawWater(ctx, width, height, time, palette) {
   ctx.restore();
 
   drawCaustics(ctx, width, height, time, palette);
-  drawMotes(ctx, width, height, time, 30, palette);
+  drawMotes(ctx, width, height, time, 20, palette);
 
-  const vignette = cachedGradient(ctx, `vignette|${sizeKey}`, () => {
-    const g = ctx.createRadialGradient(
-      width / 2,
-      height * 0.45,
-      height * 0.28,
-      width / 2,
-      height * 0.5,
-      height * 1.05,
-    );
-    g.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    g.addColorStop(1, 'rgba(2, 8, 14, 0.62)');
-    return g;
-  });
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, width, height);
+  if (!backdrop) {
+    const vignette = cachedGradient(ctx, `vignette|${sizeKey}`, () => {
+      const g = ctx.createRadialGradient(
+        width / 2,
+        height * 0.45,
+        height * 0.28,
+        width / 2,
+        height * 0.5,
+        height * 1.05,
+      );
+      g.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      g.addColorStop(1, 'rgba(2, 8, 14, 0.62)');
+      return g;
+    });
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, width, height);
+  }
 }
 
 export function drawCaustics(ctx, width, height, time, palette) {
@@ -227,10 +290,10 @@ export function drawCaustics(ctx, width, height, time, palette) {
   ctx.strokeStyle = palette.ray;
   ctx.lineWidth = 2.5;
   const baseY = height * 0.6;
-  for (let row = 0; row < 4; row += 1) {
-    const y = baseY + row * (height * 0.1);
+  for (let row = 0; row < 3; row += 1) {
+    const y = baseY + row * (height * 0.12);
     ctx.beginPath();
-    for (let x = -20; x <= width + 20; x += 24) {
+    for (let x = -20; x <= width + 20; x += 32) {
       const yy =
         y + Math.sin(x * 0.03 + time * 1.6 + row) * 12 + Math.sin(x * 0.007 - time + row) * 20;
       if (x <= -20) ctx.moveTo(x, yy);

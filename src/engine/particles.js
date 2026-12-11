@@ -38,16 +38,22 @@ export class ParticleSystem {
   }
 
   update(dt) {
-    for (const particle of this.items) {
+    const items = this.items;
+    let write = 0;
+    for (let i = 0; i < items.length; i += 1) {
+      const particle = items[i];
       particle.age += dt;
+      if (particle.age >= particle.life) continue;
       const damping = Math.exp(-particle.drag * dt);
       particle.vx *= damping;
       particle.vy *= damping;
       particle.vy += particle.buoyancy * dt;
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
+      items[write] = particle;
+      write += 1;
     }
-    this.items = this.items.filter((particle) => particle.age < particle.life);
+    items.length = write;
   }
 
   render(ctx) {

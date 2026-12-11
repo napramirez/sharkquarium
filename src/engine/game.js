@@ -32,10 +32,14 @@ const FIRST_PERSON_SCENES = new Set([
 ]);
 
 export const FIXED_STEP = 1 / 60;
-export const MAX_FRAME_TIME = 0.1;
-const MAX_STEPS = 4;
-const MAX_DPR = 3;
-const MAX_BACK_PIXELS = 2600000;
+export const MAX_FRAME_TIME = 1 / 30;
+const MAX_DPR = 2;
+const MAX_BACK_PIXELS = 1800000;
+const FRAME_BUDGET = 0.016;
+const now =
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? () => performance.now()
+    : () => Date.now();
 
 export class Game {
   constructor({ canvas, width, height, input, audio = null }) {
@@ -45,14 +49,14 @@ export class Game {
     this.input = input;
     this.audio = audio;
     this.music = audio ? new MusicPlayer(audio) : null;
-    this.context = canvas.getContext('2d', { alpha: false });
+    this.context = canvas.getContext('2d', { alpha: false, desynchronized: true });
     this.scenes = new Map();
     this.scene = null;
     this.currentSceneName = null;
     this.pending = null;
     this.running = false;
     this.lastTime = 0;
-    this.accumulator = 0;
+    this.dtSmooth = FIXED_STEP;
     this.dprCap = Math.min(MAX_DPR, 1.5);
     this.frameAvg = 0;
     this.qualityCooldown = 0;
@@ -156,41 +160,39 @@ export class Game {
     this.applyPending();
     const elapsed = Math.max(0, (timestamp - this.lastTime) / 1000);
     this.lastTime = timestamp;
-    this.accumulator += Math.min(elapsed, MAX_FRAME_TIME);
-    let steps = 0;
-    while (this.accumulator >= FIXED_STEP && steps < MAX_STEPS) {
-      this.applyPending();
+    const clamped = Math.min(elapsed, MAX_FRAME_TIME);
+    if (clamped > 0) this.dtSmooth += (clamped - this.dtSmooth) * 0.2;
+    const dt = clamped > 0 ? Math.min(this.dtSmooth, MAX_FRAME_TIME) : 0;
+    const workStart = now();
+    if (dt > 0) {
       this.updateFirstPerson();
-      updateTutorial(FIXED_STEP, this.input);
+      updateTutorial(dt, this.input);
       if (isMobilite()) {
         if (this.input.pressed.has('PointerPrimary')) this.mobilitePointerDown = true;
         else if (this.input.released.has('PointerPrimary')) this.mobilitePointerDown = false;
         updateMobilite(this.input, this.currentSceneName, this.scene, this.mobiliteHeld, this.mobilitePointerDown);
       }
-      if (this.scene) this.scene.update(FIXED_STEP);
-      if (this.music) this.music.update(FIXED_STEP);
+      if (this.scene) this.scene.update(dt);
+      if (this.music) this.music.update(dt);
       this.input.update();
-      this.accumulator -= FIXED_STEP;
-      steps += 1;
     }
-    if (steps === MAX_STEPS) this.accumulator = 0;
     this.renderFrame();
-    this.adaptQuality(elapsed);
+    this.adaptQuality((now() - workStart) / 1000, elapsed);
     requestAnimationFrame(this.tick);
   }
 
-  adaptQuality(elapsed) {
-    if (!(elapsed > 0)) return;
-    this.frameAvg = this.frameAvg ? this.frameAvg * 0.9 + elapsed * 0.1 : elapsed;
+  adaptQuality(frameTime, elapsed) {
+    if (!(frameTime > 0)) return;
+    this.frameAvg = this.frameAvg ? this.frameAvg * 0.9 + frameTime * 0.1 : frameTime;
     this.qualityCooldown = Math.max(0, this.qualityCooldown - elapsed);
     if (this.qualityCooldown > 0) return;
-    if (this.frameAvg > 0.028 && this.dprCap > 1) {
-      this.dprCap = Math.max(1, this.dprCap - 0.5);
-      this.qualityCooldown = 1.5;
-      this.resize();
-    } else if (this.frameAvg < 0.013 && this.dprCap < MAX_DPR) {
-      this.dprCap = Math.min(MAX_DPR, this.dprCap + 0.5);
+    if (this.frameAvg > FRAME_BUDGET * 0.95 && this.dprCap > 1) {
+      this.dprCap = Math.max(1, this.dprCap - 0.25);
       this.qualityCooldown = 4;
+      this.resize();
+    } else if (this.frameAvg < FRAME_BUDGET * 0.5 && this.dprCap < MAX_DPR) {
+      this.dprCap = Math.min(MAX_DPR, this.dprCap + 0.25);
+      this.qualityCooldown = 10;
       this.resize();
     }
   }

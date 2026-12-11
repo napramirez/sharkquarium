@@ -17,7 +17,12 @@ export class CurrentZone extends Entity {
   }
 
   force(entity, dt) {
-    entity.vx += this.direction * ZONES.currentPush * dt;
+    entity.x += this.direction * ZONES.currentPush * dt;
+    if (typeof entity.maxX === 'number') {
+      entity.x = clamp(entity.x, entity.radius, entity.maxX - entity.radius);
+    } else {
+      entity.x = clamp(entity.x, 0, LOGICAL_WIDTH);
+    }
   }
 
   dash(entity) {

@@ -21,7 +21,9 @@ Layers:
 Engine modules: `game.js` (fixed-timestep loop, scene registry, DPR-aware resize),
 `scene.js` (base class), `input.js` (action bindings and pointer state), `audio.js`
 (WebAudio synth bus), `music.js` (step-sequenced tank themes), `render.js` (draw
-helpers), `selectlist.js` (navigable list widget), `joystick.js` (on-screen thumbstick),
+helpers), `selectlist.js` (navigable list widget with a draggable vertical scroll slider),
+`scrollbar.js` (the shared touch-friendly vertical scroll slider used by the list widget and the
+SEA FACTS board), `joystick.js` (on-screen thumbstick),
 `minigame.js` (the shared minigame scene scaffold with fees-agnostic results plumbing),
 `skin.js` (shop color catalog and player recoloring — specials SHADOW, RAINBOW, and the
 red-sparking CHAOS), `accessory.js` (shop trinkets rendered onto the creatures, routed
@@ -212,10 +214,33 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   portrait** beside the text via `drawCreatureIcon()` (`src/engine/codexicons.js`).
 - `SeaFactsScene` (`seafacts`, opened from the menu's SEA FACTS row) is a lighter cousin of the
   codex: it reads the `SEA_FACTS` catalog of real-world trivia about each playable creature
-  (fifty-eight entries), one entry at a time. Up/Down (and Left/Right) browse creatures, ENTER turns pages when an
+  (fifty-nine entries), one entry at a time. Up/Down (and Left/Right) browse creatures, ENTER turns pages when an
   entry is long, and Esc returns to the menu; it reuses the same sentence-aware `paginate()`
   wrapping as the lore codex, and draws each creature's **full model** (the unclipped in-game draw, via the new `drawCreatureFull()`); each entry also prints
   the creature's **scientific name** (the `sci` field) under its title in a lighter weight.
+- `HorrorBingeScene` (`horrorbinge`, opened from the menu's HORROR BINGE row) is a **vertical
+  streaming feed of original horror shorts** (`HORROR_STORIES` in `src/config.js`, art in
+  `src/engine/horrorart.js`). Swipe up, scroll, or press Down for the next short (reverse for the
+  previous). Each short is a **little animated video** played on a looping timeline
+  (`drawHorrorScene` renders one of a dozen scripted scenes; `time` drives a **subtitle line**
+  from the story's `beats` and fires its `scares`). **SPACE** or the PLAY/PAUSE button freezes the
+  video, and a **PARAGRAPH** toggle (or `P`) swaps the video for the written `paragraph` so the
+  player can imagine the creature instead. Monsters (`drawHorrorMonster`) are original and
+  **eyeless** with a stretched toothy grin: **WATCHER** (tall, tilts toward sound), **SMILER**
+  (floating head), **BLOOM** (limbs around a maw), and **SHIFTER** (morphs, sometimes a face).
+  Jumpscares (`drawJumpscare`) are quick full-screen uncanny faces or hard flashes with a shake
+  and a harsh screech. The **like button** is a solid yellow circle with a small dark fish
+  silhouette; tapping it plays the **playable shark model rendered completely black**
+  (`drawBlackShark` — the shark draw blitted into a `source-in` black silhouette) swimming in to
+  eat the fish, and toggles to a **dislike** on a second tap. A **reaction bar** of the three
+  emojis (clickable, with live counts) records your reaction, and the same emojis are clickable on
+  each comment to vote it up. A **comments** panel lists player comments (a seeded pool); you can
+  type a comment and post it, and `moderate()` (against `HORROR_BINGE.banned`) refuses offensive,
+  racist, or disrespectful comments. Comments are stored locally in this single-file build.
+- The main menu's bottom-left corner carries a **FULLSCREEN / EXIT FULLSCREEN** toggle
+  (`MenuScene.renderFullscreenButton`), and every scroll-required list (via `SelectList`, plus the
+  SEA FACTS board) exposes a **draggable vertical scroll slider** (`scrollbar.js`) for phones
+  without a scroll wheel.
 - `drawCreatureIcon()` (`src/engine/codexicons.js`) maps an entry name to a renderer with a
   keyword table (`RULES`): most creatures reuse their in-game body draws (`drawSharkBody`,
   `drawLoosejaw`, `drawGoblinShark`, `drawOarfishBody`, …), the ANGLERFISH now uses `drawAnglerBody`, the six real-fish tanks' creatures
@@ -348,15 +373,18 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `trackbuilder`.
 - `src/engine/rushcourse.js` owns the REEF RUSH piece format
   (`{ goal, items: [{ kind, x, h, count, base, lift, form }] }`; named courses live in
-  `RUSH_COURSES_KEY` as `{ activeId, courses: [{ id, name, goal, items }] }` and the active one
-  mirrors to `RUSH_BUILDER_KEY`): twenty-one kinds
+  `RUSH_COURSES_KEY` as `{ activeId, courses: [{ id, name, goal, items, startForm }] }`, where
+  `startForm` is the portal mode the course starts as, and the active one
+  mirrors to `RUSH_BUILDER_KEY`): twenty-seven kinds
   (`RUSH_KINDS` = shell/seaweed/ceilshell/ceilweed/rock/ceilrock/fakerock/ceilfakerock/pearl/
-  bubble/gravity/gravpad/ceilgravpad/pad/ceilpad/ledge/slopeup/slopedown/portal/gravup/gravdown)
+  bubble/gravity/gravpad/ceilgravpad/pad/ceilpad/ledge/slopeup/slopedown/portal/gravup/gravdown/
+  current/launchcurrent/ceillaunchcurrent/calmwater/choppywater/frenzywater)
   with `RUSH_META` (size, ground vs air vs ceiling) and `RUSH_HEIGHTS`;
   `rushItemRect(item, groundY, ceilingY)` turns any item into its collision/draw rect (rocks and
   ceiling rocks use `count` for stacking, the floating **ledge** sits at any height via `h`,
   portals use `form`, ceiling pieces hang from `ceilingY`, a `base` offset lets a shell/weed,
-  bubble pad, or a (fake or real) rock sit on top of a rock or ledge / hang under a ceiling rock,
+  bubble pad, or a (fake or real) rock sit on top of a rock or ledge / hang under a ceiling rock
+  (and a **ceiling bubble pad also hangs underneath a floating ledge**),
   and a `lift` offset places any piece at any height). The eight portal forms
   (`RUSH_PORTAL_FORMS` = fish/stingray/eel/crab/urchin/jelly/nautilus/shrimp) are **modes only**,
   not hazards; an old save naming
@@ -366,11 +394,15 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   scroll list on the right** (scroll with `Q`/`E`, the **mouse wheel**, or click a row, or
   `1`–`0`) lists the pieces (SHELL/SEAWEED/CEILING SHELL/CEILING WEED/ROCK/CEILING ROCK/PEARL/
   PRESSURE BUBBLE/GRAVITY BUBBLE/GRAVITY BUBBLE PAD/CEILING GRAVITY BUBBLE PAD/THRUST BUBBLE
-  PAD/CEILING THRUST BUBBLE PAD/FLOATING LEDGE/SLOPE UP/SLOPE DOWN/FAKE ROCK/CEILING FAKE ROCK)
+  PAD/CEILING THRUST BUBBLE PAD/FLOATING LEDGE/SLOPE UP/SLOPE DOWN/FAKE ROCK/CEILING FAKE ROCK/
+  DASH CURRENT/LAUNCH CURRENT/CEILING LAUNCH CURRENT/CALM WATER/CHOPPY WATER/FRENZY WATER)
   then the modes (STINGRAY/ZIP EEL/CRAB/URCHIN/JELLY/FISH/NAUTILUS/SHRIMP) and the gravity portals (GRAVITY PORTAL flips gravity,
-  NORMAL GRAVITY PORTAL restores it in any mode), Enter/click places (a portal carries the selected
+  NORMAL GRAVITY PORTAL restores it in any mode); the **DASH CURRENT** is the hold-to-dash gust and
+  the **LAUNCH CURRENT** (with a **CEILING LAUNCH CURRENT**) rests only on the floor/ceiling and, on a
+  click (or Space) while touched, flips gravity in any mode like the crab. Enter/click places (a portal carries the selected
   mode's `form`), **clicking a rock or ceiling rock again stacks it**, a **hold + vertical drag
-  resizes a piece**, `X` removes, `C` clears, `G-`/`G+` set the goal; `TEST` launches it from the
+  resizes a piece**, `X` removes, `C` clears, `G-`/`G+` set the goal; a **START** button in the
+  course bar cycles the course's `startForm` (what mode MY COURSE begins as); `TEST` launches it from the
   start and `TEST HERE` (`T`) launches it from the cursor as `{ startX }`, which `buildRound()`
   turns into a starting `scrollX` and calls `spawnSurfaceAt()` to stand the fish on the nearest
   landable surface (ground, rock, or ledge) so any stretch of the course can be tried, with a
@@ -386,9 +418,11 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   the progress store (`RUSH_PROGRESS_KEY`, `{ beaten: [] }`), and `beatLevel()` which records
   a first clear and adds the level's `skin` to `SHOP_KEY.owned`. `RushLevelsScene`
   (`rushlevels`) is the **sideways-scrolling** level select (Left/Right scroll, Enter plays;
-  cards show cleared state and a `MY COURSE` card). It opens with eight **demonstration levels**
-  (one per portal mode) that teach their mode through a **paged briefing** before the run —
-  `RushBriefScene` (`rushbrief`) shows a generic course page plus a mode page, turned with
+  cards show cleared state and a `MY COURSE` card). It opens with eleven **demonstration levels**
+  — eight (one per portal mode) plus **BUBBLES**, **BUBBLE PADS** and **PORTALS** teaching the
+  bubbles, pads and portals — that teach through a **paged briefing** before the run —
+  `RushBriefScene` (`rushbrief`) shows a generic course page plus the mode pages (or a level's own
+  `pages`), turned with
   Left/Right and started on the last page. Each level declares a `form` (sunlit→fish,
   kelp→eel, stingray→stingray, jelly→jelly, current→urchin) that `buildRound()` sets as the
   starting swimmer; the level data builds mode-specific geometry with `pillar()` (a ceiling-rock
@@ -508,8 +542,10 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `dartTrail` for the trailing body), `crab` (each click
   `flipGravity(true)` snaps it to the nearest landable surface — floor, ceiling, rock, or
   floating ledge, found by `nearestSurfaceY()`), `urchin` (`flipGravity(false)` + gravity toward `gravityUp`), `jelly`
-  (gravity + press-only hop with a short cooldown), `nautilus` (a **swing**: `flipGravity(false)` on
-  each click + damped drift, with `noContact` so touching the floor/ceiling or any obstacle calls
+  (gravity + press-only hop with a short cooldown), `nautilus` (a **swing**: each click toggles
+  `nautilusWaveSense` (down, then up, then down…), and `vy` eases toward
+  `sense * drift * (0.5 + 0.5*sin(nautilusWavePhase))` so it travels in **wavy lines**, with
+  `noContact` so touching the floor/ceiling or any obstacle calls
   `kill()` instead of landing), and `shrimp` (a **jumper** \u2014 no robot, it just leaps high \u2014: holding on the ground builds
   `robotCharge`, releasing launches `vy = -jump * (low + charge*(high-low))` — a tap is a low hop). `enterPortal()` sets `this.form` when the
   player overlaps a portal of a different form, and `renderPlayer()` draws each mode. The
@@ -1275,16 +1311,22 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   than stuttering).
 - Rendering happens once per animation frame after the fixed steps for that frame.
 - The canvas backs at `min(devicePixelRatio, dprCap)` where `dprCap` **self-tunes**: it starts
-  at 1.5 and `Game.adaptQuality()` lowers it by 0.5 (down to 1) when the rolling average frame
-  time stays above ~28 ms, and nudges it back up (to `MAX_DPR`, 3) when frames run under
-  ~13 ms, so heavy scenes stay smooth on high-DPI displays without softening everything. The
-  backing store is also hard-capped to a fixed **pixel budget** (`MAX_BACK_PIXELS`, 2.6M) so a
+  at 1.5 and `Game.adaptQuality()` measures the rolling average of the **actual per-frame work**
+  (update + render, not the display interval) against a 60 fps `FRAME_BUDGET` (16 ms). It lowers
+  `dprCap` by 0.5 (down to 1) once that work reaches ~95% of the budget, and nudges it back up
+  (to `MAX_DPR`, 2) when it stays under ~55%, so a machine that cannot hold 60 fps sheds
+  resolution instead of dropping frames, while a fast one keeps its detail. The
+  backing store is also hard-capped to a fixed **pixel budget** (`MAX_BACK_PIXELS`, 1.8M) so a
   very large or 4K display cannot balloon the per-frame fill cost. Drawing uses 960×540 logical
   coordinates and CSS scales the element. Resize is handled with `ResizeObserver` plus a window
   resize fallback.
 - `engine/render.js` caches its per-frame gradients (keyed by the canvas backing size and
   palette) and font strings, so the full-screen water/light/vignette fills do not allocate
-  new gradients every frame.
+  new gradients every frame. The static **water + light + vignette** layers are additionally
+  pre-rendered once per palette into a small offscreen canvas and blitted with a single
+  `drawImage` each frame (`waterBackdrop`), cutting **two** full-screen gradient passes out of
+  every scene; the animated light beams / caustics / motes on top are kept light (3 beams, 3
+  caustic rows, 20 motes).
 
 ## 4. Input
 

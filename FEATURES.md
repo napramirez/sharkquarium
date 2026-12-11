@@ -38,7 +38,8 @@ dimming, and the tank is settling into its quiet blue dark.
   vertical — a nautilus sinks past whale skeletons and zip eels while a shark stalks
   from above, and the squids it dodges become shark bait.
 - Collecting 120 bubbles in the Nautilus Tank pulls the run into the Freshwater Tank: a
-  scrolling river chase where a freshwater stingray outruns a giant catfish through logs,
+  scrolling river chase where a round, dark-grey freshwater stingray (a flat triangular
+  snout, small eyes, and a short tail) outruns a giant catfish through logs,
   rocks, plants, and piranha schools.
 - When the clock hits zero the lights go out and the lap ends.
 
@@ -190,10 +191,10 @@ Requirements:
 | Boot          | —                                    | Loads the asset manifest, then hands off to the intro splash          |
 | Intro splash  | —                                    | Story cards over the ambient shark; ENTER or a click begins, auto-advances after 8 s |
 | Descent       | —                                    | One per tank teleport: the tank name and tagline rise through streaking bubbles; ENTER skips, auto-advances after 1.7 s |
-| Main menu     | START DIVE, CHOOSE TANK, CO-OP DIVE (2P), MINIGAMES (with playpass 1), PETS TANK (with playpass 3), ENDLESS DIVE (with playpass 4), AQUARIUM BUILDER (with playpass 9), DAILY DIVE, WEEKLY CHALLENGE, SHOP, SETTINGS, HOW TO PLAY, LORE, SEA FACTS, ANIMATION CENTER, HATCHERY, FAVOURITE CREATURE, ACHIEVEMENTS, ACCOUNT | Story blurb, best score, and sea-coin balance above the list; the option list scrolls in a fixed window (arrow keys or the mouse wheel) so the options never overlap; **ACCOUNT** creates local accounts (a name plus a custom password) that snapshot and save your progress, lists saved accounts so you pick one and key its password to sign in (a wrong password is refused), banks progress (**SAVE PROGRESS**), ends the session (**LOG OUT**), reveals the password you keyed (**FORGOT PASSWORD**), deletes an account (**DELETE ACCOUNT**, which always opens the account list and deletes the clicked account instantly with no password step), and moves an account to another device with **TRANSFER CODE / ENTER TRANSFER CODE** — TRANSFER CODE shows a short, memorable **six-digit code ending in a check letter (A–D)** and copies it to the clipboard; on the other device ENTER TRANSFER CODE takes that code and your **password** (the **account name** is optional) and signs you in (the short code carries your identity, while each device keeps its own local save); HOW TO PLAY opens an overlay closed with Enter or Esc; DAILY DIVE is a fresh date-seeded endless dive with a rotating mutator (and a hidden day-streak coin bonus); WEEKLY CHALLENGE starts a week-seeded endless dive; SEA FACTS is a browsable board of real-world facts about each playable creature, each shown beside the **full model** of that creature and its **scientific name**; ANIMATION CENTER lists every sea creature that has its own animation (feeding strikes, lure waves, gulps, glows and ripples) and plays that animation live in a preview panel, leaving out creatures that only have emotes, and ENTER overlays **anatomy callout labels** on the selected creature; HATCHERY combines two dive buddies into one **hybrid hatchling** for 250 sea coins — combining the two into one creature (parent A's body with **parent B's signature animated part** overlaid — e.g. a cuttlefish parent contributes only its **mantle fin**, replacing a fish's fins) whose name fuses the two (snowfish + ghostfish = GHOST SNOWFISH) — which then becomes your equipped DIVE BUDDIES companion; FAVOURITE CREATURE lets you pick your favourite creature out of the whole codex (playable or enemy), shown portrait-first and saved — and it then does something: FINN answers about it, the SEA FACTS board opens on it with a star, and a **FAVOURITE** buddy appears on the DIVE BUDDIES shelf that draws that creature as your companion; ACHIEVEMENTS opens the trophy board |
+| Main menu     | START DIVE, CHOOSE TANK, CO-OP DIVE (2P), MINIGAMES (with playpass 1), PETS TANK (with playpass 3), ENDLESS DIVE (with playpass 4), AQUARIUM BUILDER (with playpass 9), DAILY DIVE, WEEKLY CHALLENGE, SHOP, SETTINGS, HOW TO PLAY, LORE, SEA FACTS, ANIMATION CENTER, HATCHERY, FAVOURITE CREATURE, ACHIEVEMENTS, HORROR BINGE, ACCOUNT | Story blurb, best score, and sea-coin balance above the list; the option list scrolls in a fixed window (arrow keys, the mouse wheel, or a draggable vertical scroll slider on the right for touch screens) so the options never overlap; a FULLSCREEN / EXIT FULLSCREEN toggle button sits in the bottom-left corner of the screen; **ACCOUNT** creates local accounts (a name plus a custom password) that snapshot and save your progress, lists saved accounts so you pick one and key its password to sign in (a wrong password is refused), banks progress (**SAVE PROGRESS**), ends the session (**LOG OUT**), reveals the password you keyed (**FORGOT PASSWORD**), deletes an account (**DELETE ACCOUNT**, which always opens the account list and deletes the clicked account instantly with no password step), and moves an account to another device with **TRANSFER CODE / ENTER TRANSFER CODE** — TRANSFER CODE shows a short, memorable **six-digit code ending in a check letter (A–D)** and copies it to the clipboard; on the other device ENTER TRANSFER CODE takes that code and your **password** (the **account name** is optional) and signs you in (the short code carries your identity, while each device keeps its own local save); HOW TO PLAY opens an overlay closed with Enter or Esc; DAILY DIVE is a fresh date-seeded endless dive with a rotating mutator (and a hidden day-streak coin bonus); WEEKLY CHALLENGE starts a week-seeded endless dive; SEA FACTS is a browsable board of real-world facts about each playable creature, each shown beside the **full model** of that creature and its **scientific name**; ANIMATION CENTER lists every sea creature that has its own animation (feeding strikes, lure waves, gulps, glows and ripples) and plays that animation live in a preview panel, leaving out creatures that only have emotes, and ENTER overlays **anatomy callout labels** on the selected creature; HATCHERY combines two dive buddies into one **hybrid hatchling** for 250 sea coins — combining the two into one creature (parent A's body with **parent B's signature animated part** overlaid — e.g. a cuttlefish parent contributes only its **mantle fin**, replacing a fish's fins) whose name fuses the two (snowfish + ghostfish = GHOST SNOWFISH) — which then becomes your equipped DIVE BUDDIES companion; FAVOURITE CREATURE lets you pick your favourite creature out of the whole codex (playable or enemy), shown portrait-first and saved — and it then does something: FINN answers about it, the SEA FACTS board opens on it with a star, and a **FAVOURITE** buddy appears on the DIVE BUDDIES shelf that draws that creature as your companion; ACHIEVEMENTS opens the trophy board |
 | LORE          | THE WRECK, THE TANKS, THE DIVERS, THE HAZARDS, THE MUTANT HORRORS, THE DEEP & THE REEF, THE MINIGAMES, THE MODES, THE MIRROREALM, THE COGNITO       | The story codex: every character, level, and mode name with its lore and a picture of the creature beside it; the **groups sit in a scroll list on the left** (Left/Right switches group, and the **mouse wheel scrolls whichever list it is over**), Up/Down steps entries (with an n/m counter), long entries split onto extra pages you turn with Enter, and Esc returns to the menu |
 | Shop          | COLOR picker, CREATURE, HEAD, BODY, TRAIL, DIVE BUDDIES, AURA, EMOTES, PLAYPASS, PLAYER, COSTUMES, BACK | Left/Right browses the selected shelf and Enter buys/wears with sea coins (pass cosmetics equip for free); EMOTES is a set of cheap (≤15 coin) performances — equip one and press **V** in a dive to play it (CHAIN-FIN TRANSFORM yanks the belly rip cord to slide the chainsaw visor on, then off after three seconds); the playpass adds MINIGAMES to the menu |
-| Minigames     | COMPETITIONS (2P RACE), RACE (1P), TAG (2P + 5 CPU), TAG SOLO (1P + 5 CPU), PUFFERFISH DODGEBALL (2P), DODGEBALL SOLO (1P), LABYRINTH (2P), LABYRINTH SOLO (1P), PUFFER BALL (2P), PUFFER BALL VS CPU (1P), SCHOOL ROUNDUP (1P), JELLY ASCENT (1P), STEALTH DIVE (2P), STEALTH DIVE SOLO (1P), REEF CLEANUP (2P), REEF CLEANUP SOLO (1P), DRESS UP BATTLE (2P), TRENCH DIVE (1P), TRENCH EXPLORE (1P), THE POD (1P), REEF RUSH — LEVELS, REEF RUSH (1P), REEF RUSH — ENDLESS (1P), REEF RUSH — MY TRACK (1P), REEF RUSH — MY COURSE (1P), REEF RUSH — COURSE BUILDER, BOSS RUSH (1P), WRAP THE PRESENTS (1P)†, SANTA'S NET (1P)†, JACK-O'-LANTERN HUNT (1P)‡, SPECTRE SWEEP (1P)‡, MIDNIGHT FIREWORKS (1P)§, CONFETTI RUSH (1P)§, BLOSSOM DRIFT (1P)¶, SUNSET SURF (1P)‖, AI CHAT (CPU), MUTATOR: OFF/ON, RECORDS, BACK | Listed when the competitions playpass is owned; every game has a singleplayer variant beside its two-player mode. The arcade games charge a sea-coin ticket on every entry from this menu (the bank and each price are shown); the free games never charge. REEF RUSH is the original rhythm-runner (one-click jump, cone-shell spikes, cube-rock blocks, an original hand-authored course in the classic rhythm-runner pacing), REEF RUSH — MY TRACK runs it on a course built from the player's saved composer song, REEF RUSH — LEVELS is a sideways-scrolling shelf with eight demonstration levels that teach each portal mode plus five original hand-built levels (each level opens a paged briefing before the run, and a first clear plays an end cutscene and unlocks a free skin), REEF RUSH — MY COURSE runs a hand-built course and COURSE BUILDER is its editor, REEF RUSH — ENDLESS runs a procedurally generated, never-ending course with ramping speed and periodic boss waves, BOSS RUSH chains every horror boss into one gauntlet (also ticketed), MUTATOR opens the modifier picker, RECORDS opens the best-time board, and TAG LEADERBOARD opens the tag taggers/runners board. †WRAP THE PRESENTS and SANTA'S NET are CHRISTMAS-mode exclusives; ‡JACK-O'-LANTERN HUNT and SPECTRE SWEEP are HALLOWEEN-mode exclusives; §MIDNIGHT FIREWORKS and CONFETTI RUSH are NEW YEAR-mode exclusives; ¶BLOSSOM DRIFT is a SPRING-mode exclusive and ‖SUNSET SURF a SUMMER-mode exclusive. Each only appears while its mode is on. THE POD is a coastal hide-and-seek where a pod of five dolphins sweeps the water and you must duck inside the coral clumps to survive every sweep. AI CHAT (CPU) opens a chat with FINN, the CPU you dive with — its bubbles are yellow with black text and yours are light blue with gray text; FINN answers real questions about tanks, minigames, the shop, difficulty and more, and now remembers your name, does math, tells jokes and riddles, reacts to your mood, recommends a game, and follows up on the last topic. The SELECT list scrolls with the arrow keys and the mouse wheel. |
+| Minigames     | COMPETITIONS (2P RACE), RACE (1P), TAG (2P + 5 CPU), TAG SOLO (1P + 5 CPU), PUFFERFISH DODGEBALL (2P), DODGEBALL SOLO (1P), LABYRINTH (2P), LABYRINTH SOLO (1P), PUFFER BALL (2P), PUFFER BALL VS CPU (1P), SCHOOL ROUNDUP (1P), JELLY ASCENT (1P), STEALTH DIVE (2P), STEALTH DIVE SOLO (1P), REEF CLEANUP (2P), REEF CLEANUP SOLO (1P), DRESS UP BATTLE (2P), TRENCH DIVE (1P), TRENCH EXPLORE (1P), THE POD (1P), REEF RUSH — LEVELS, REEF RUSH (1P), REEF RUSH — ENDLESS (1P), REEF RUSH — MY TRACK (1P), REEF RUSH — MY COURSE (1P), REEF RUSH — START MODE, REEF RUSH — COURSE BUILDER, BOSS RUSH (1P), WRAP THE PRESENTS (1P)†, SANTA'S NET (1P)†, JACK-O'-LANTERN HUNT (1P)‡, SPECTRE SWEEP (1P)‡, MIDNIGHT FIREWORKS (1P)§, CONFETTI RUSH (1P)§, BLOSSOM DRIFT (1P)¶, SUNSET SURF (1P)‖, AI CHAT (CPU), MUTATOR: OFF/ON, RECORDS, BACK | Listed when the competitions playpass is owned; every game has a singleplayer variant beside its two-player mode. The arcade games charge a sea-coin ticket on every entry from this menu (the bank and each price are shown); the free games never charge. REEF RUSH is the original rhythm-runner (one-click jump, cone-shell spikes, cube-rock blocks, an original hand-authored course in the classic rhythm-runner pacing), REEF RUSH — MY TRACK runs it on a course built from the player's saved composer song, REEF RUSH — LEVELS is a sideways-scrolling shelf with eleven demonstration levels (one per portal mode, plus BUBBLES, BUBBLE PADS and PORTALS) plus five original hand-built levels (each level opens a paged briefing before the run, and a first clear plays an end cutscene and unlocks a free skin), REEF RUSH — MY COURSE runs a hand-built course and COURSE BUILDER is its editor, REEF RUSH — ENDLESS runs a procedurally generated, never-ending course with ramping speed and periodic boss waves, REEF RUSH — START MODE opens a picker (`src/scenes/rushstart.js`) that sets which portal mode every run starts as — saved to SETTINGS and applied to the classic, endless, MY TRACK and MY COURSE runs, while the demonstration levels keep their own starting swimmer — BOSS RUSH chains every horror boss into one gauntlet (also ticketed), MUTATOR opens the modifier picker, RECORDS opens the best-time board, and TAG LEADERBOARD opens the tag taggers/runners board. †WRAP THE PRESENTS and SANTA'S NET are CHRISTMAS-mode exclusives; ‡JACK-O'-LANTERN HUNT and SPECTRE SWEEP are HALLOWEEN-mode exclusives; §MIDNIGHT FIREWORKS and CONFETTI RUSH are NEW YEAR-mode exclusives; ¶BLOSSOM DRIFT is a SPRING-mode exclusive and ‖SUNSET SURF a SUMMER-mode exclusive. Each only appears while its mode is on. THE POD is a coastal hide-and-seek where a pod of five dolphins sweeps the water and you must duck inside the coral clumps to survive every sweep. AI CHAT (CPU) opens a chat with FINN, the CPU you dive with — its bubbles are yellow with black text and yours are light blue with gray text; FINN answers real questions about tanks, minigames, the shop, difficulty and more, and now remembers your name, does math, tells jokes and riddles, reacts to your mood, recommends a game, and follows up on the last topic. The SELECT list scrolls with the arrow keys and the mouse wheel. |
 | Tank select   | CO-OP: OFF/ON, REEF TANK, STINGRAY TANK, DEEP SEA TANK, ARCTIC TANK, KELP FOREST TANK, JELLY TANK, NAUTILUS TANK, FRESHWATER TANK, ABYSS TRENCH TANK, REEF SWARM QUEEN, RAYCAST TANK, MYSTERIOUSLY QUIET TANK, THE ESCAPE, THE WATCHER, THE TRENCH MOUTH, PREHISTORIC TANK, PLAYTOY EXPLORATION, MANTA RAY GLIDE, COASTAL TANK, HERMIT CRAB HOLD, THE LIGHTHOUSE, THE PRESSURE, THE CLEANER STATION, THE MIGRATION, DEAD CALM, THE TWILIGHT TANK, THE HAGFISH BLOOM, THE OARFISH, THE WHALE FALL, THE GOBLIN DEEP, THE MIRROREALM, THE ARCHER'S MANGROVE, THE THRESHER'S LAGOON, THE SAWFISH FLATS, THE TIDE-POOL WALKER, THE FROGFISH GARDEN, THE SUNFISH DRIFT, THE BLACK SWALLOWER, THE EVOLUTION TANK, MUTANT HORRORS (a submenu of ten original flesh-horror tanks), COGNITO HAZARDS (a submenu of six looking-horrors), PETS TANK (with playpass 3), EMPTY TANK, MUTATOR: OFF/ON, BACK | ESC or BACK returns to the menu; choosing a tank starts it immediately. ABYSS TRENCH and REEF SWARM QUEEN run boss arenas (the leviathan and the swarm queen), RAYCAST runs the first-person wreck maze, MYSTERIOUSLY QUIET is the horror stealth tank, THE ESCAPE is its standalone escape chase, THE WATCHER is the look-away horror tank, THE TRENCH MOUTH is the anchor-against-the-gulp horror tank, PREHISTORIC TANK is the playable-lungfish chase, PLAYTOY EXPLORATION is the sunken toy-liner exploration tank (Anchor-Pack tool), MANTA RAY GLIDE is a flap-to-glide ring run, COASTAL TANK is a camouflage stealth dive where the cuttlefish grabs sea slugs with its feeding tentacles while turtles drift through the brightest blue water, HERMIT CRAB HOLD is a shell-swapping seabed crawl, THE LIGHTHOUSE is a shadow-stealth tower climb under a sweeping beam, THE PRESSURE is a vent-to-vent depth descent, THE CLEANER STATION is a clean-the-clients symbiosis run past parasites and a lurker, THE MIGRATION is a stay-in-the-school current ride, DEAD CALM is a pistol-shrimp platformer over a mutagenic seabed stalked by an eyeless vibration-hunter, THE TWILIGHT TANK is a glow-stealth swim where a hatchetfish baits a light-hunting stoplight loosejaw with bioluminescent decoys, THE HAGFISH BLOOM is a scent-stealth swim where a gray Caridean shrimp hides its fear-scent from a blind slime-knot and washes in clean currents, THE OARFISH is a minimalist crossing where you must swim slowly to keep a colossal ribbon's lateral line calm, THE WHALE FALL is a scavenger stealth run where you play a Japanese juvenile spider crab picking a carcass clean while a sixgill shark circles, THE GOBLIN DEEP is a pitch-black hunt where you play the stoplight loosejaw, eating shrimp to charge a stoplight meter you toggle with E to cast a red ray that reveals swarms of squids, while a slow goblin shark shoots its jaws out at short range, THE MIRROREALM is the creepy tank \u2014 a spectral shard shows a reflection that is not yours (press and hold E to close your eyes), then you wake in a dark mirror of home where you shine your stoplight (E) to burn REFLECTRES into flakes and glass shards, pass a checkpoint cutscene with the anglerfish friend, and fight twisted white versions of your friends (shark, stingray, cuttlefish) and last of all yourself before the GRIMSHARD shatters, THE ARCHER'S MANGROVE has you spit water jets to knock insects off mangroves past a needlefish, THE THRESHER'S LAGOON pits a sardine against a tail-whipping thresher shark, THE SAWFISH FLATS has you sweep a toothed rostrum through the sand past a bull shark, THE TIDE-POOL WALKER is a mudskipper that hops onto the mud and dives back to shake a crab, THE FROGFISH GARDEN is a camouflaged angler that lures prey to its mouth past a moray, THE SUNFISH DRIFT is a great sinking ocean sunfish that must surface for air between jellyfish while dodging a sea lion, THE BLACK SWALLOWER is a baiting dodge run where you play a sardine and steer the lunging swallower through schools of fish and squid to defeat it, THE EVOLUTION TANK lets you pick a depth region and a lineage and eat your way up a real evolution chain (cookiecutter shark to ray to shark; copepod to krill to shrimp; jelly to octopus to squid; plankton to hatchetfish to loosejaw to dragonfish), and MUTANT HORRORS opens a submenu of ten original flesh-horror tanks (THE GRAFT, THE BROODMOTHER, THE SPINE, THE EYESWARM, THE MOULT, THE PUPIL, THE MUTAGEN, THE HARVEST, THE SOMATIC, and THE TERATOMA), each with its own monster and gimmick. **COGNITO HAZARDS** opens a submenu of six original **gaze-monsters** — THE LID, THE AUDIENCE, THE UNDERSTUDY, THE FRAME, THE WITNESS and THE GALLERY — things that **kill, stun, or drag you into a dark dimension merely by being looked at**: cross each hall to the EXIT while a **GAZE meter** fills when a hazard sits in your view, and manage it by **holding `E` to close your eyes**, **tapping Space to blink**, or turning away (THE AUDIENCE and THE FRAME drag you into a short shard-hunt when the meter fills). Every one of the **twenty-one deep-sea and reef codex creatures** also has a **playable tank of its own** — VAMPIRE SQUID TANK, BARRELEYE TANK, … up to BOBBIT QUEEN TANK — where you free-swim as that creature, collect bubbles and dodge jellyfish. The list is long, so it **scrolls in a fixed window** (with up/down caret hints) as you move the selection, keeping the highlighted tank always on screen. MUTATOR opens the modifier picker; each tank card shows your best time/score |
 | Settings      | CO-OP TANK SELECT switch, DIFFICULTY selector, VOLUME slider, SFX switch, 3D MODE switch, FIRST PERSON MODE switch, CUTE MODE switch, SCREEN SHAKE switch, SCREEN FLASH switch, REDUCE MOTION switch, CHRISTMAS MODE switch, HALLOWEEN MODE switch, NEW YEAR MODE switch, SPRING MODE switch, SUMMER MODE switch, 8-BIT MODE switch, MEME MODE switch, MOBILITE MODE switch, MOBILITE RIGHT THUMB switch, MOBILITE BIG BUTTONS switch, COLORBLIND HAZARDS switch, TRACK PLAYER, CUTSCENE THEATRE, BACK | Toggles co-op tank select, picks EASY/NORMAL/HARD/APOCALYPTIC WIPEOUT/FRANTIC FRENZY (Left/Right or click), adjusts master volume plus SFX, renders every object and background in 3D (extruded volumes, sphere bubbles, a perspective floor) and tilts the canvas, and switches every dive and minigame to a fullscreen, pointer-locked first-person raycast view from the selected creature (diver hidden, cursor hidden, mouse looks endlessly, WASD steers, a corner minimap); CUTE MODE gives every creature blush and a floating heart, gives every enemy model a big-eyed smiling cartoon face that blinks, drifts pink glow over the water, and replaces the horror tanks' jump scares with a pastel big-eyed card while damping shake, zoom, and flash (it does the job of the old REDUCE MOTION switch); the seasonal modes (SPRING, SUMMER, CHRISTMAS, HALLOWEEN, NEW YEAR) swap the soundtrack, menu particles, enemy hats, cosmetics, and theatre trailers; COLORBLIND HAZARDS swaps the red/green danger cues for a high-contrast palette and stamps shape-coded chevrons on hazards; 8-BIT MODE renders everything to a tiny blocky pixel buffer with chiptune audio; MEME MODE sprinkles original comic pop-up words, speed lines and goofy captions over every screen and renames every creature in the codex and shop (shark SHIRCK, stingray WATER PANCAKE, squid SQUITT, shrimp SHROMP, crab CROMB, jelly JIGGLE BLUB BLUB, nautilus VERY OLD SQUITT, cuttlefish THAT ONE TOY LOOKIN SQUITT, dolphin AIR BREATHING FIH, turtle TURDLE, everything else FEH); MOBILITE MODE adds large on-screen WASD, SPACE, E and ESC buttons (W up, A left, S down, D right) and **hides the on-screen joystick** (the pad is the movement) and forces 3D, first person, 8-bit and the course builder off, with MOBILITE RIGHT THUMB moving the pad to the right side (A stays on the left and D on the right) and MOBILITE BIG BUTTONS enlarging it; SCREEN SHAKE, SCREEN FLASH and REDUCE MOTION independently damp camera shake, full-screen flashes and fast camera motion; opens the track player or the cutscene theatre (a **scrollable list** of every replayable cutscene, with wheel/arrow paging like the main menu); the list scrolls with the arrow keys or the mouse wheel; preferences persist |
 | Track player  | MENU TRACK, REEF TRACK, STINGRAY TRACK, DEEP SEA TRACK, ARCTIC TRACK, KELP TRACK, PETS TRACK, JELLY TRACK, FRESHWATER TRACK, NAUTILUS TRACK, LABYRINTH TRACK, QUIET TRACK, REEF RUSH TRACK, MY TRACK, RUSH MY TRACK, EDIT MY TRACK, BACK | Plays or stops any level theme through the shared sequencer; the selected track shows its mood and BPM, the playing one shows a live equalizer; MY TRACK plays (or stops) the saved composition, RUSH MY TRACK runs REEF RUSH on a course built from it, and EDIT MY TRACK opens the builder; ESC returns to settings and the chosen track keeps playing |
@@ -690,14 +691,15 @@ target the nearest visible player.
 ### 5.6 Current and Updraft Zones (environment)
 
 - Role: environment forces that reward route planning.
-- Current zone: full-width band 130 px tall that drifts vertically and pushes the shark
-  horizontally (320 px/s²) in its flow direction; drawn as faint foam streaks. While the
-  shark is inside a current and the player **holds the left mouse button**, the shark
-  **dashes forward along the current (760 px/s)** until the button is released — and the dash
-  **latches** on touch, so it keeps going even after the shark leaves the current as long as the
-  button stays held.
-- Updraft zone: vertical column 140 px wide that pushes the shark upward (300 px/s²);
-  drawn as rising bubble streaks.
+- Current zone: full-width band 130 px tall that drifts vertically and **carries the shark
+  horizontally along its flow direction** (a steady 320 px/s drift that is applied directly to the
+  shark's position, so steering input no longer cancels it — the shark can still swim against it,
+  just slower); drawn as faint foam streaks. While the shark is inside a current and the player
+  **holds the left mouse button**, the shark **dashes forward along the current (760 px/s)** until
+  the button is released — and the dash **latches** on touch, so it keeps going even after the
+  shark leaves the current as long as the button stays held.
+- Updraft zone: vertical column 140 px wide that **carries the shark upward** (a steady 300 px/s
+  lift, applied directly to the shark's position); drawn as rising bubble streaks.
 - Spawn: every 10–16 s, at most one zone at a time; each lasts 8 s with a 0.7 s
   fade-out.
 - Zones affect the shark only.
@@ -1205,7 +1207,7 @@ target the nearest visible player.
   (a vast inhaling mouth), **NAPOLEON WRASSE** (a forehead hump), **NUDIBRANCH** (gill plumes
   and rhinophores), **BLUE-RINGED OCTOPUS** (flashing blue warning rings), **EAGLE RAY**
   (soaring wings and a barbed tail), **WHALE SHARK** (a spotted hide and a wide mouth),
-  **BOBBIT WORM** (scissor jaws and armoured segments), **FRILLED SHARK** (the loosejaw's body model in brown with no photophores, topped with its original frilled head — frilled gills, needle teeth, and a black-sclera eye with a dark-green pupil), **SPERM WHALE** (a humpback-shaped grey **rhombus** body with a flat, level bottom edge, a tail fluke, a lower jaw, a second dorsal fin, and black leaf-shaped eyes), and the **BOBBIT QUEEN**.
+  **BOBBIT WORM** (scissor jaws and armoured segments), **FRILLED SHARK** (the loosejaw's body model in brown with no photophores, topped with its original frilled head — frilled gills, needle teeth, and a black-sclera eye with a dark-green pupil), **SPERM WHALE** (a **shark-shaped** grey body — the shark model's smooth, pointed oval — with a tail fluke, a dorsal fin, and black leaf-shaped eyes), and the **BOBBIT QUEEN**.
 - Each gets a SEA FACTS entry, a LORE section entry (THE DEEP & THE REEF), a FINN answer, a
   circular codex portrait, a DIVE BUDDIES mini buddy, and an ANATOMY entry in the ANIMATION
   CENTER. They are browsable, described, and collectible but are not playable divers.
@@ -2029,19 +2031,26 @@ The six arcade games (tickets in the payouts note below):
   just above the floor to just under the roof, and the **SLOPE UP** / **SLOPE DOWN** ramps
   carry the swimmer smoothly uphill or downhill. **PORTAL** pieces transform you into one
   of eight swimmer **modes** — a plain **FISH** portal turns you back into the normal fish —
-  with their own movement — **STINGRAY** (hold to fly up), **DART
+  with their own movement — **STINGRAY** (spam the click to straight-fly), **DART
   EEL** (the Nautilus Tank's zip-eel head on a body that trails behind along the path it has
   swum, rendered with the moray eel's own trail; hold to climb, tap for a small zig, and it
-  dives back down on its own), **CRAB** (each click flips gravity, snapping it to the nearest
-  landable surface — floor, ceiling, rock, or floating ledge — so it can hop between ledges),
+  dives back down on its own — but a **rock or ceiling rock is fatal**), **CRAB** (each click flips
+  gravity, snapping it to the nearest landable surface — floor, ceiling, rock, or floating ledge —
+  so it can hop between ledges; it also **falls under gravity** and **tucks its legs** while
+  airborne),
   **URCHIN** (like the crab but it drifts up instead of snapping, and it can only flip gravity
   while touching a surface), **JELLY** (tap to hop; holding
-  does nothing and it sinks back, so spam the click to hover), **NAUTILUS** (a **swing**: each click
-  flips gravity in mid-air; shells and weeds are fatal, but it can rest on the floor, cling to
-  the ceiling, and land on top of rocks or beneath ceiling rocks), and
+  does nothing and it sinks back, so spam the click to hover; a **ceiling rock is safe to touch** —
+  it rests under it instead of dying), **NAUTILUS** (a **swing**: each click
+  **swings a wave down**, the next click a **wave up**, so it travels in **wavy lines**; it **rests**
+  on the floor/ceiling and a **ceiling rock's underside**, and **lands on a floating ledge's top or
+  bottom face** — but **the ends of a ledge**, the **side of any rock**, and shells/weeds are
+  **fatal**; it puffs a water-and-bubble jet from its funnel, slanted up before a drop and
+  slanted down before a rise), and
   **MANTIS SHRIMP** (a bright lime-and-cyan **jumper** — no robot, it just leaps as high as one —
-  with clubbed forelimbs, pink eyestalk eyes, and a long segmented tail: a short tap is a low hop,
-  while press-and-hold charges a super-jump on release).
+  with clubbed forelimbs, pink eyestalk eyes, and a long segmented tail: **pressing hops at once**,
+  then **holding** adds a brief **swimmeret** boost so the jump goes **higher the longer you hold** —
+  a **jump, not flight** (the boost ends and it arcs back down).
   **GRAVITY PORTAL** pieces flip you upside-down and **NORMAL GRAVITY PORTAL** pieces set gravity
   back to normal, regardless of mode.
   The **STINGRAY** mode uses the game's own **spotted-ray model** and skin (drawn smaller) so
@@ -2052,7 +2061,7 @@ The six arcade games (tickets in the payouts note below):
   (scroll with Left/Right, play with Enter). **Clearing a level plays an end cutscene** (bubbles
   and confetti, the level name, your time and pearls) and, on the **first clear**, **unlocks a
   free skin**; progress is saved. The more levels cleared, the more skins unlocked. Each level
-  is a mode showcase, and **eight of the cards are demonstration levels** — **FISH BASICS, STINGRAY FLIGHT, ZIP EEL ZIG, CRAB HOP, URCHIN DRIFT, JELLY HOVER, NAUTILUS SWING, SHRIMP SUPER-JUMP** — each teaching one mode. **Every level opens a paged briefing first**: turn pages with Left/Right, advance with Enter/click, and the last page starts the run. The five classic courses are **SUNLIT REEF** (fish — simple shell jumps), **KELP CROSSING** (zip eel —
+  is a mode showcase, and **eleven of the cards are demonstration levels** — **FISH BASICS, STINGRAY FLIGHT, ZIP EEL WAVE, CRAB HOP, URCHIN DRIFT, JELLY HOVER, NAUTILUS SWING and SHRIMP SUPER-JUMP** (one per mode) plus **BUBBLES, BUBBLE PADS and PORTALS** (teaching the pressure/gravity bubbles, the bubble pads, and the mode/gravity portals). **Every level opens a paged briefing first**: turn pages with Left/Right, advance with Enter/click, and the last page starts the run. The five classic courses are **SUNLIT REEF** (fish — simple shell jumps), **KELP CROSSING** (zip eel —
   tight weed-and-rock gates), **STINGRAY ALLEY** and **JELLY BLOOM** (those swimmers — pillars of
   ceiling rocks and rocks with a hole to thread), and **DEEP CURRENT** (urchin pillars then a
   crab section of ceiling shells and shells with gaps, via portals).
@@ -2068,9 +2077,9 @@ The six arcade games (tickets in the payouts note below):
   are endless-only — the main SHOP lists them as **EARN IN REEF RUSH — ENDLESS** and will not sell them.
 - **REEF RUSH — SHOP — FORM TABS** — the REEF RUSH SHOP is split into a **tab per portal form** (FISH,
   STINGRAY, ZIP EEL, CRAB, URCHIN, JELLY, NAUTILUS, MANTIS SHRIMP, CUTTLEFISH; Up/Down switches form,
-  Left/Right picks a skin, Enter or click wears it). Besides the FISH tab's RUSH colors, each form tab
+  Left/Right picks a skin, Enter or click wears it). Besides the FISH tab's RUSH colors — and the **BOXFISH** (a **dark-grey square** fish with **black flecks**, two **white upswept horns**, a **glowing red eye**, a **periscope**, and a **down-angled propeller at the back that kicks on every jump** instead of a tail) — each form tab
   can wear a **cross-over creature skin**: the **ZIP EEL** can become a **STOPLIGHT LOOSEJAW** (its body trails behind it like the zip eel, via the head-only `drawLoosejawHead` plus the trail), the
-  **NAUTILUS** an **AMMONITE**, the **STINGRAY** a **DOLPHIN**, and the **URCHIN** a **PUFFERFISH** (each
+  **NAUTILUS** an **AMMONITE** or a **HYDROSWING** (a dark-grey hull with a **glowing red eye** set high on its right, a **periscope**, a **three-slit bubble vent** with a **door** above it at the back, and **three spinning fans** — the middle one always turns, the bottom one spins while rising, the top one while diving), the **STINGRAY** a **DOLPHIN**, and the **URCHIN** a **PUFFERFISH** (each
   tab also has the form's original look). Picks are saved per form and only change how that portal form
   looks in REEF RUSH — they never touch any other tank.
 - **REEF RUSH — MY TRACK** turns the composer's saved song into a course: **3 loops** of the
@@ -2088,17 +2097,21 @@ The six arcade games (tickets in the payouts note below):
   `1`–`0`) and click a row to pick it. The list holds the **pieces** — SHELL / SEAWEED /
   CEILING SHELL / CEILING WEED / ROCK / CEILING ROCK / FAKE ROCK / CEILING FAKE ROCK / PEARL / PRESSURE BUBBLE / GRAVITY
   BUBBLE / GRAVITY BUBBLE PAD / CEILING GRAVITY BUBBLE PAD / THRUST BUBBLE PAD / CEILING
-  THRUST BUBBLE PAD / FLOATING LEDGE / SLOPE UP / SLOPE DOWN / CURRENT / CALM WATER / CHOPPY WATER /
+  THRUST BUBBLE PAD / FLOATING LEDGE / SLOPE UP / SLOPE DOWN / DASH CURRENT / LAUNCH CURRENT /
+  CEILING LAUNCH CURRENT / CALM WATER / CHOPPY WATER /
   FRENZY WATER — then the **modes** — STINGRAY /
   ZIP EEL / CRAB / URCHIN / JELLY / FISH / NAUTILUS / SHRIMP (each places a
   portal with that target) — and the **gravity portals**: **GRAVITY PORTAL** flips you
-  upside-down and **NORMAL GRAVITY PORTAL** sets gravity back to normal. A **CURRENT** is a small
+  upside-down and **NORMAL GRAVITY PORTAL** sets gravity back to normal. A **DASH CURRENT** is a small
   horizontal gust with a hitbox just like the pressure/gravity bubbles: touch one and **hold the
   left mouse button** to **dash the run forward** — the dash **latches**, so it keeps going after you
   pass the current and **holds you frozen at the exact height you touched it** for as long as you keep
-  holding. **Speed waters** are full-height zones that change your run speed while you are inside them —
+  holding. A **LAUNCH CURRENT** (with its **CEILING LAUNCH CURRENT** twin) is a piece that can only
+  rest **on the floor or the ceiling** (it snaps to them, never floating): **click** (or press Space)
+  while touching one and your **gravity flips — on any mode**, exactly like the crab's click, so every
+  swimmer can use it. **Speed waters** are full-height zones that change your run speed while you are inside them —
   **CALM WATER** slows the run, **CHOPPY WATER** speeds it up, and **FRENZY WATER** makes it super fast.
-  A **PRESSURE BUBBLE** can be placed at **any height**. A **scrub slider at the
+  A **PRESSURE BUBBLE** and every **portal** (the mode and gravity portals) can be placed at **any height**. A **scrub slider at the
   bottom of the course** lets you drag the cursor quickly across the whole track (a goal tick marks
   the finish) instead of tapping the arrow keys. The course view now fills the **whole screen**: it
   opens in **FIT** mode showing the **entire level at once**. Zoom freely with `-` / `=` or
@@ -2119,7 +2132,10 @@ The six arcade games (tickets in the payouts note below):
   **square** at each landing, so you can see exactly where a course is unfair. Courses autosave to the active **named course**; the **course bar** at the
   top shows COURSE n/N and its name, with `<` / `>` buttons (or `[` / `]`) to switch between
   saved courses, **RENAME** (or `R`) to type a new name, and **NEW** (or `N`) to save the
-  current course and start another. All courses live in `RUSH_COURSES_KEY`
+  current course and start another; a **START** button cycles which **portal mode the course starts
+  as** (saved per-course, and used by REEF RUSH — MY COURSE). A **DELETE** button removes the current
+  course and an **UNDO** button **restores the last deleted course — or a CLEAR — so an accidental
+  deletion can be brought back**. All courses live in `RUSH_COURSES_KEY`
   (`sharkquarium.rushcourses`), and the active one also mirrors to `RUSH_BUILDER_KEY`;
   **REEF RUSH — MY COURSE** and the LEVELS shelf run the active course, banking a
   **REEF RUSH — MY COURSE** record. Every course is player-authored.
@@ -2138,7 +2154,58 @@ paid session. The menu shows the bank, each price (red when unaffordable), and q
 ticket when the purse is short. Every paid game still pays the standard finish and win
 coins, so a win nets more than the ticket cost.
 
-## 11. Backlog
+## 11. HORROR BINGE and Touch Comforts
+
+- **Vertical scroll sliders** — every scroll-required screen (the main menu, SETTINGS, CHOOSE
+  TANK, the shop, SEA FACTS, LORE, the CUTSCENE THEATRE, the animation center, and the codex
+  boards) now shows a **draggable vertical scroll slider** on the right of its list
+  (`src/engine/scrollbar.js`, wired through `SelectList` and the SEA FACTS board). Phone players
+  without a scroll wheel can drag the thumb (or tap the track to jump) to move up and down; the
+  track and thumb are padded and enlarged for touch.
+- **FULLSCREEN button** — the main menu carries a **FULLSCREEN / EXIT FULLSCREEN** toggle in its
+  **bottom-left corner** (`MenuScene.renderFullscreenButton`), so a phone (or any browser) can
+  enter and leave fullscreen without digging into SETTINGS.
+- **HORROR BINGE** — a new main-menu option opening a **vertical streaming feed of original
+  horror shorts** (`src/scenes/horrorbinge.js`, art in `src/engine/horrorart.js`, data in
+  `HORROR_STORIES` in `src/config.js`). Swipe up, scroll, or press Down for the **next** short
+  (reverse for the previous). Every short is a **little animated video** that plays out what the
+  story says — a scripted scene with a **subtitle line** keeping pace with the action, played on a
+  looping timeline.
+  - **Play / pause** — a PLAY/PAUSE button (or SPACE) freezes and resumes the video.
+  - **Paragraph mode** — a PARAGRAPH toggle (or P) swaps the video for the **written version** of
+    the same story, so players who would rather imagine the creature than look at it can read
+    instead.
+  - **A different monster in every short, and a panicking victim** — all thirteen shorts have their
+    **own original creature** with no repeats: the **VIGIL** (a tall pale eyeless thing), the **GRIN**
+    (a huge floating mouth of teeth), the **THING** (a shifting olive blob with two eyes), the
+    **HANDS** (a ring of pale reaching hands), the **ECHO** (a ringed toothy maw of sonar), the
+    **WIDTH** (a wide, flat, calm shape), the **NAMES** (a figure spelled out of staff names), the
+    **LAMPREY** (rings of teeth around a puckered maw), the **VOICE** (a screaming mouth that throws
+    sound rings), the **CRAWL** (a many-legged scuttling thing), the **HOLLOW** (a smooth eyeless
+    head), the **REFLECT** (a cracked mirror that shows a face), and the **STATIC** (a face breaking
+    through television static). No two shorts share a monster, and each short shows the story's own
+    **character shivering and panicking** in the foreground — trembling, arms up, wide eyes and
+    sweat — instead of the same animation looping over and over.
+  - **Jumpscares** — quick, fast scares fire at scripted beats: a full-screen **uncanny face**
+    appears for a fraction of a second with a screen shake and a harsh screech, or a hard white
+    **flash**.
+  - **Like button** — a **solid yellow circle holding a small dark fish silhouette**; tapping it
+    plays an animation in which the **playable shark model rendered completely black** swims in and
+    eats the fish. Tapping it again **dislikes** the short (the circle turns dark red with a red
+    ring).
+  - **Clickable reaction emojis** — a reaction bar under every short shows the three emojis with
+    live counts; **tapping one records your reaction** (it highlights and the count ticks up, and
+    tapping a different one moves your vote). The emojis are also **clickable on each comment** to
+    vote it up.
+  - **Comments** — a comments button opens a **comments panel** showing comments from
+    **Sharkquarium players worldwide** (a seeded pool), each with a username, the comment, and a
+    reaction emoji. You can **type a comment** and post it with ENTER; a **moderation filter**
+    (`moderate()` against `HORROR_BINGE.banned`) refuses offensive, racist, or disrespectful
+    comments and shows a "KEPT IT KIND" notice instead. Comments are kept local in this build.
+  - **Custom emojis** — three original reaction faces (`drawHorrorEmoji`): a **flipped-over
+    stingray** for HAPPY, a **blobfish** for SAD, and a **shark** for ANGRY.
+
+## 12. Backlog
 
 - [ ] Replace the starter concept and lore with the real design.
 - [x] Difficulty ramp: spawn-rate and jellyfish-cap curves over elapsed time.

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { RUSH_LEVELS } from '../src/engine/rushlevels.js';
+import { HORROR_STORIES } from '../src/config.js';
+import { setActiveRushCourse } from '../src/engine/rushcourse.js';
 
 function makeEventTarget() {
   const listeners = new Map();
@@ -708,12 +711,13 @@ async function main() {
     factSteps += 1;
   } while (facts.index !== factFrom && factSteps < 60);
   assert.equal(facts.index, factFrom, 'sea facts should cycle through every creature');
-  assert.equal(factSteps, 58, 'the codex should hold fifty-eight sea facts');
+  assert.equal(factSteps, 59, 'the codex should hold fifty-nine sea facts');
   const creatureFacts = new Set();
-  for (let i = 0; i < 58; i += 1) {
+  for (let i = 0; i < 59; i += 1) {
     facts.index = i;
     creatureFacts.add(facts.fact.name);
   }
+  assert.ok(creatureFacts.has('FRESHWATER STINGRAY'), 'the codex should hold the FRESHWATER STINGRAY fact');
   assert.ok(creatureFacts.has('VAMPIRE SQUID'), 'the codex should hold the VAMPIRE SQUID fact');
   assert.ok(creatureFacts.has('BARRELEYE'), 'the codex should hold the BARRELEYE fact');
   assert.ok(creatureFacts.has('GULPER EEL'), 'the codex should hold the GULPER EEL fact');
@@ -1915,16 +1919,18 @@ async function main() {
   scene.zones[0].x = scene.player.x;
   scene.player.vx = 0;
   scene.player.vy = 0;
+  const updraftY = scene.player.y;
   await frames(40);
-  assert.ok(scene.player.vy < 0, 'updraft should push the shark upward');
+  assert.ok(scene.player.y < updraftY - 10, 'updraft should push the shark upward');
 
   scene.zones.length = 0;
   scene.spawnZone('current');
   scene.zones[0].y = scene.player.y;
   scene.player.vx = 0;
   scene.player.vy = 0;
+  const currentX = scene.player.x;
   await frames(40);
-  assert.ok(Math.abs(scene.player.vx) > 10, 'current should push the shark sideways');
+  assert.ok(Math.abs(scene.player.x - currentX) > 10, 'current should carry the shark sideways');
   scene.zones.length = 0;
   await frames(2);
 
@@ -2825,7 +2831,7 @@ async function main() {
 
   game.changeScene('menu');
   await frames(5);
-  assert.equal(game.scene.menu.items.length, 15, 'the menu should offer the fifteen base options');
+  assert.equal(game.scene.menu.items.length, 16, 'the menu should offer the sixteen base options');
   assert.equal(game.music.track.name, 'menu', 'the menu should restart the menu theme');
 
   await tapKey('ArrowDown');
@@ -4627,7 +4633,7 @@ async function main() {
   storage.set('sharkquarium.shop', ownedShop);
   game.changeScene('menu');
   await frames(5);
-  assert.equal(game.scene.menu.items.length, 19, 'the passes should fill the menu');
+  assert.equal(game.scene.menu.items.length, 20, 'the passes should fill the menu');
   assert.equal(game.scene.menu.items[3].label, 'MINIGAMES', 'minigames should sit below co-op');
   assert.equal(game.scene.menu.items[4].label, 'PETS TANK', 'the pets tank should sit below minigames');
   assert.equal(game.scene.menu.items[5].label, 'ENDLESS DIVE', 'endless dive should sit below the pets tank');
@@ -4697,9 +4703,16 @@ async function main() {
   await frames(5);
   assert.equal(
     game.scene.menu.items.length,
-    32,
-    'the pass should unlock every minigame plus reef rush levels/variants/endless, the course builder, boss rush, dress up battle, the pod, records, the tag leaderboard, ai chat, mutator, and back',
+    33,
+    'the pass should unlock every minigame plus reef rush levels/variants/endless/start-mode, the course builder, boss rush, dress up battle, the pod, records, the tag leaderboard, ai chat, mutator, and back',
   );
+  const startRow = game.scene.menu.items.find((it) => it.action === 'rushstart');
+  assert.ok(startRow && startRow.label.startsWith('REEF RUSH START:'), 'the menu should offer a reef rush start mode');
+  storage.set('sharkquarium.settings', JSON.stringify({ difficulty: 'easy', rushForm: 'crab' }));
+  game.changeScene('reefrush');
+  await frames(3);
+  assert.equal(game.scene.form, 'crab', 'reef rush should start in the chosen mode');
+  storage.set('sharkquarium.settings', JSON.stringify({ difficulty: 'easy' }));
   game.changeScene('chat');
   await frames(3);
   const chatScene = game.scene;
@@ -6523,7 +6536,7 @@ async function main() {
 
   game.changeScene('menu');
   await frames(5);
-  assert.equal(game.scene.menu.items.length, 19, 'the passes should fill the menu entries');
+  assert.equal(game.scene.menu.items.length, 20, 'the passes should fill the menu entries');
   assert.equal(
     game.scene.menu.items[4].label,
     'PETS TANK',
@@ -9643,6 +9656,10 @@ async function main() {
   assert.ok(courseBuilder.height() > 150, 'a pressure bubble should be placeable at any height');
   courseBuilder.selectItem(29);
   assert.equal(courseBuilder.kind(), 'current', 'the item list should offer a current');
+  courseBuilder.selectItem(30);
+  assert.equal(courseBuilder.kind(), 'launchcurrent', 'the item list should offer a launch current');
+  courseBuilder.selectItem(31);
+  assert.equal(courseBuilder.kind(), 'ceillaunchcurrent', 'the item list should offer a ceiling launch current');
   assert.equal(courseBuilder.form(), 'stingray', 'the stingray row should target the stingray form');
   courseBuilder.selectItem(17);
   assert.equal(courseBuilder.form(), 'eel', 'the zip eel row should target the eel form');
@@ -9723,10 +9740,19 @@ async function main() {
   courseBuilder.place();
   const padOnLedge = courseBuilder.items.find((it) => it.kind === 'pad' && it.x === 3300);
   assert.ok(padOnLedge && padOnLedge.base === 230, 'a thrust bubble pad should rest on a floating ledge');
+  courseBuilder.selectItem(10);
+  courseBuilder.cursorX = 3300;
+  courseBuilder.place();
+  const ceilPadUnderLedge = courseBuilder.items.find((it) => it.kind === 'ceilgravpad' && it.x === 3300);
+  assert.ok(
+    ceilPadUnderLedge && ceilPadUnderLedge.base > 100,
+    'a ceiling bubble pad should hang underneath a floating ledge',
+  );
   courseBuilder.selectItem(22);
   courseBuilder.cursorX = 3400;
   courseBuilder.place();
   assert.ok(courseBuilder.items.some((it) => it.kind === 'gravup'), 'the builder should offer a gravity portal');
+  assert.ok(courseBuilder.heightRange('gravup')[1] >= 360, 'gravity portals should be placeable at any height');
   courseBuilder.selectItem(23);
   courseBuilder.cursorX = 3600;
   courseBuilder.place();
@@ -10019,12 +10045,42 @@ async function main() {
   assert.equal(game.currentSceneName, 'rushbuilder', 'the crash run should return to the editor');
   assert.ok(game.scene.telemetry && game.scene.telemetry.death, 'the builder should receive the death marker');
 
+  const startBuilder = game.scene;
+  startBuilder.startForm = 'fish';
+  startBuilder.cycleStartForm();
+  assert.equal(startBuilder.startForm, 'stingray', 'the builder should cycle the starting mode');
+  startBuilder.startForm = 'crab';
+  startBuilder.save();
+
+  const undoBuilder = game.scene;
+  const undoBefore = undoBuilder.items.length;
+  undoBuilder.clear();
+  assert.equal(undoBuilder.items.length, 0, 'CLEAR should empty the course');
+  undoBuilder.undoLast();
+  assert.equal(undoBuilder.items.length, undoBefore, 'UNDO should restore a cleared course');
+  undoBuilder.undoLast();
+  assert.equal(undoBuilder.undo, null, 'a second undo should have nothing left to restore');
+  undoBuilder.newCourse();
+  const courseTotal = undoBuilder.courses.length;
+  assert.ok(courseTotal > 1, 'a new course should be added');
+  undoBuilder.deleteCourse();
+  assert.equal(undoBuilder.courses.length, courseTotal - 1, 'DELETE should remove the course');
+  undoBuilder.undoLast();
+  assert.equal(undoBuilder.courses.length, courseTotal, 'UNDO should restore a deleted course');
+  const builtCourse = undoBuilder.courses.find((course) => course.startForm === 'crab' && course.items.length > 0);
+  assert.ok(builtCourse, 'the built course should still exist after the delete and undo');
+  setActiveRushCourse(builtCourse.id);
+  undoBuilder.syncCourses();
+  undoBuilder.loadCourse(builtCourse);
+
   game.changeScene('reefrush', { course: true });
   await frames(5);
   const courseRun = game.scene;
   assert.equal(courseRun.course, true, 'the saved course should be detected');
   assert.ok(courseRun.obstacles.length >= 1, 'the course should build obstacles from the saved items');
   assert.equal(courseRun.recordMode(), 'reefrushcourse', 'course runs should use their own record mode');
+  assert.equal(courseRun.form, 'crab', 'MY COURSE should start in its chosen start mode');
+  courseRun.form = 'fish';
   const playerOffset = courseRun.player.x - courseRun.scrollX;
   const runPortal = courseRun.items.find((it) => it.kind === 'portal');
   assert.ok(runPortal, 'the course should carry the portal');
@@ -10035,6 +10091,11 @@ async function main() {
   courseRun.game.input.pressed.add('Enter');
   courseRun.update(1 / 60);
   assert.equal(courseRun.form, runPortal.form, 'passing through a portal should change the player mode');
+  assert.equal(
+    courseRun.player.radius,
+    courseRun.baseRadius * 0.6,
+    'the zip eel should use a slightly smaller hitbox',
+  );
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.dartTrail.length > 0, 'the zip eel should trail a body behind it');
@@ -10055,6 +10116,101 @@ async function main() {
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.player.vy > 0, 'the zip eel drops back down after the click');
+
+  courseRun.form = 'fish';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.player.y = courseRun.groundY - courseRun.player.radius;
+  courseRun.player.vy = 0;
+  courseRun.items = [{ kind: 'launchcurrent', x: courseRun.player.x, h: 34, count: 1, base: 0, lift: 0 }];
+  courseRun.pearls = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.gravityUp, false, 'the launch current should not flip gravity without a click');
+  courseRun.items[0].x = courseRun.player.x;
+  courseRun.player.y = courseRun.groundY - courseRun.player.radius;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.gravityUp, true, 'clicking inside a launch current should flip gravity for any mode');
+  courseRun.game.input.pressed.clear();
+
+  courseRun.items = [{ kind: 'rock', x: 600, h: 48, count: 1 }];
+  courseRun.pearls = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'eel';
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 20;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.dying > 0, 'the zip eel should die touching a rock');
+
+  courseRun.items = [{ kind: 'ceilrock', x: 600, h: 60, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'jelly';
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.player.y = 60;
+  courseRun.player.vy = -40;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.dying, 0, 'the jelly should not die on a ceiling rock');
+  assert.equal(courseRun.player.onGround, true, 'the jelly should rest under the ceiling rock');
+
+  courseRun.items = [{ kind: 'ceilrock', x: 600, h: 60, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'stingray';
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.player.y = 60;
+  courseRun.player.vy = -40;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.dying, 0, 'the stingray should not die on a ceiling rock');
+  assert.equal(courseRun.player.onGround, true, 'the stingray should rest under the ceiling rock');
+
+  courseRun.items = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'nautilus';
+  courseRun.formSkins = { ...courseRun.formSkins, nautilus: 'hydroswing' };
+  courseRun.subSpin = { top: 0, mid: 0, bot: 0 };
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.subSpin.mid > 0, 'the hydroswing middle propeller should always spin');
+
+  courseRun.form = 'fish';
+  courseRun.sacaSkin = { key: 'boxfish', body: '#3c424a', accent: '#151515' };
+  courseRun.boxPropSpin = 0;
+  courseRun.boxPropVel = 0;
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.player.onGround = true;
+  courseRun.coyote = 1;
+  courseRun.jumpBuffer = 0.2;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.boxPropVel > 0, 'the boxfish propeller should kick when the fish jumps');
+
+  courseRun.items = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'crab';
+  courseRun.gravityUp = false;
+  courseRun.dying = 0;
+  courseRun.player.y = 100;
+  courseRun.player.vy = 0;
+  courseRun.player.onGround = false;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy > 0, 'the crab should fall under gravity instead of floating');
+
   courseRun.items = [{ kind: 'portal', form: 'fish', x: 600, h: 120, count: 1 }];
   courseRun.pearls = [];
   courseRun.obstacles = courseRun.items;
@@ -10172,19 +10328,25 @@ async function main() {
   assert.equal(courseRun.form, 'nautilus', 'a nautilus portal should switch to the swing mode');
   courseRun.form = 'nautilus';
   courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = 0;
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
-  assert.equal(courseRun.nautilusJetDir, -1, 'a fall-bound swing should jet water upward');
-  courseRun.gravityUp = false;
+  assert.equal(courseRun.nautilusJetDir, -1, 'a sinking nautilus should jet water upward');
   courseRun.game.input.pressed.clear();
   courseRun.game.input.pressed.add('Enter');
   courseRun.update(1 / 60);
-  assert.equal(courseRun.gravityUp, true, 'a click should flip the swing nautilus');
-  assert.equal(courseRun.nautilusJetDir, 1, 'a rise-bound swing should jet water downward');
-  assert.ok(courseRun.nautilusJet > 0.5, 'a flip should puff the water jet');
+  assert.equal(courseRun.nautilusWaveSense, 1, 'the first click should swing a wave down');
+  assert.equal(courseRun.nautilusJetDir, -1, 'a down wave should jet water upward');
+  assert.ok(courseRun.nautilusJet > 0.5, 'a click should puff the water jet');
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.nautilusWaveSense, -1, 'the next click should swing a wave up');
+  assert.equal(courseRun.nautilusJetDir, 1, 'an up wave should jet water downward');
   courseRun.form = 'nautilus';
   courseRun.dying = 0;
   courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = 1;
   courseRun.player.y = courseRun.groundY - courseRun.player.radius;
   courseRun.player.vy = 0;
   courseRun.game.input.pressed.clear();
@@ -10197,6 +10359,7 @@ async function main() {
   courseRun.form = 'nautilus';
   courseRun.dying = 0;
   courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = -1;
   courseRun.player.y = courseRun.player.radius - 2;
   courseRun.player.vy = -40;
   courseRun.game.input.pressed.clear();
@@ -10210,6 +10373,7 @@ async function main() {
   courseRun.form = 'nautilus';
   courseRun.dying = 0;
   courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = 1;
   const nautRockTop = courseRun.groundY - 120 * 0.85;
   courseRun.player.y = nautRockTop - courseRun.player.radius + 2;
   courseRun.player.vy = 40;
@@ -10217,6 +10381,67 @@ async function main() {
   courseRun.update(1 / 60);
   assert.equal(courseRun.dying, 0, 'the swing nautilus should rest on top of rocks');
   assert.equal(courseRun.player.onGround, true, 'the swing nautilus should land on a rock');
+
+  courseRun.items = [{ kind: 'ledge', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.player.y = courseRun.groundY - 118;
+  courseRun.player.vy = 60;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.dying, 0, 'the swing nautilus should survive touching a floating ledge from the top');
+  courseRun.items = [{ kind: 'ledge', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.player.y = courseRun.groundY - 106;
+  courseRun.player.vy = -60;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.dying, 0, 'the swing nautilus should survive touching a floating ledge from below');
+
+  courseRun.items = [{ kind: 'ledge', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.scrollX = 552 - playerOffset;
+  courseRun.player.x = 552;
+  courseRun.player.y = courseRun.groundY - 112;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.dying > 0, 'the swing nautilus should die on the end of a floating ledge');
+
+  courseRun.items = [{ kind: 'ceilrock', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = 118;
+  courseRun.player.vy = -40;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.dying, 0, 'the swing nautilus should survive landing on a ceiling rock');
+
+  courseRun.items = [{ kind: 'rock', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.scrollX = 624 - playerOffset;
+  courseRun.player.x = 624;
+  courseRun.player.y = courseRun.groundY - 20;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.dying > 0, 'the swing nautilus should die bumping the side of a rock');
 
   courseRun.items = [{ kind: 'shell', x: 600, h: 80, count: 1 }];
   courseRun.obstacles = courseRun.items;
@@ -10423,6 +10648,36 @@ async function main() {
   const nautRun = game.scene;
   assert.equal(nautRun.form, 'nautilus', 'the nautilus demo should start in swing mode');
   assert.ok(nautRun.player.y < nautRun.groundY - 100, 'the swing demo should start airborne');
+
+  game.changeScene('rushlevels');
+  await frames(5);
+  const bubbleCard = levelSelect.cards.find((card) => card.id === 'tut-bubbles');
+  assert.ok(bubbleCard && bubbleCard.tutorial, 'there should be a bubbles tutorial');
+  levelSelect.choose(bubbleCard);
+  await frames(5);
+  assert.equal(game.currentSceneName, 'rushbrief', 'the bubbles tutorial should brief first');
+  assert.ok(game.scene.pages.length >= 3, 'the bubbles tutorial should teach across pages');
+  game.scene.page = game.scene.pages.length - 1;
+  await tapKey('Enter');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'reefrush', 'the bubbles tutorial should start the run');
+  assert.ok(
+    game.scene.items.some((item) => item.kind === 'bubble'),
+    'the bubbles tutorial should place a pressure bubble',
+  );
+  for (const id of ['tut-pads', 'tut-portals']) {
+    assert.ok(
+      levelSelect.cards.some((card) => card.id === id && card.tutorial),
+      `there should be a ${id} tutorial`,
+    );
+  }
+  const padLevel = RUSH_LEVELS.find((level) => level.id === 'tut-pads');
+  const portalLevel = RUSH_LEVELS.find((level) => level.id === 'tut-portals');
+  assert.ok(padLevel.items.some((item) => item.kind === 'pad'), 'the pads tutorial should place a thrust pad');
+  assert.ok(
+    portalLevel.items.some((item) => item.kind === 'portal'),
+    'the portals tutorial should place a mode portal',
+  );
 
   game.changeScene('rushlevels');
   await frames(5);
@@ -10638,6 +10893,46 @@ async function main() {
 
   game.changeScene('menu');
   await frames(5);
+
+  game.changeScene('horrorbinge');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'horrorbinge', 'the menu should open horror binge');
+  const binge = game.scene;
+  assert.ok(binge.story.paragraph.length > 40, 'horror binge should show a story');
+  assert.ok(binge.story.beats.length >= 4, 'every horror short should have subtitles');
+  assert.ok(binge.story.scares.length >= 1, 'every horror short should have a jumpscare');
+  const bingeMonsters = new Set(HORROR_STORIES.map((s) => s.monster));
+  assert.equal(bingeMonsters.size, HORROR_STORIES.length, 'every horror short should have a different monster');
+  const bingeComments = binge.commentsFor(0).length;
+  assert.ok(bingeComments > 0, 'horror binge should list comments');
+  binge.commentInput = 'i love this one';
+  binge.postComment();
+  assert.equal(binge.commentsFor(0)[0].user, 'you', 'a kind comment should post');
+  assert.ok(binge.commentsFor(0).length > bingeComments, 'the comment should join the list');
+  binge.commentInput = 'you are an idiot';
+  binge.postComment();
+  assert.ok(binge.notice.includes('KEPT IT KIND'), 'an unkind comment should be blocked');
+  binge.toggleLike();
+  assert.equal(binge.reaction(), 'like', 'the like button should like the story');
+  binge.toggleLike();
+  assert.equal(binge.reaction(), 'dislike', 'pressing like again should dislike it');
+  const reactBefore = binge.storyReaction('stingray');
+  binge.react('stingray');
+  assert.equal(binge.storyReaction('stingray'), reactBefore + 1, 'a reaction emoji should tick up');
+  assert.equal(binge.myReaction[binge.story.id], 'stingray', 'the reaction should be recorded');
+  binge.paragraphMode = true;
+  await frames(2);
+  binge.paragraphMode = false;
+  binge.triggerScare('face');
+  assert.ok(binge.scareTimer > 0, 'a jumpscare should start');
+  await frames(40);
+  assert.equal(binge.scareTimer, 0, 'the jumpscare should end');
+  binge.showComments = true;
+  await frames(2);
+  binge.showComments = false;
+  await tapKey('Escape');
+  await frames(3);
+  assert.equal(game.currentSceneName, 'menu', 'escape should leave horror binge');
 
   console.log(
     `Smoke test passed: ${frameId} animation frames driven, final scene "${game.currentSceneName}"`,

@@ -508,6 +508,7 @@ export class TrailerScene extends Scene {
     ray.bodyColor = COLORS.rayFresh;
     ray.spotColor = COLORS.raySpot;
     ray.eyeColor = '#0a0a0a';
+    ray.freshwaterRay = true;
     return ray;
   }
 

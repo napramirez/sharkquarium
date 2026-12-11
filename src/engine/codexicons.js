@@ -131,6 +131,10 @@ function drawCuttlefishIcon(ctx, r, pose) {
   drawCuttlefishGlyph(ctx, r, pose, '#c0392b');
 }
 
+function drawFreshwaterStingrayIcon(ctx, r, pose) {
+  drawStingrayBody(ctx, r, { ...pose, freshwaterRay: true, bodyColor: '#454b52' });
+}
+
 const RULES = [
   [/GRIMSHARD/, drawGrimshard, 34, 0],
   [/REFLECTRE/, drawReflectre, 30, 0],
@@ -173,6 +177,7 @@ const RULES = [
   [/SWALLOWER/, drawBlackSwallower, 22, 0],
   [/LANTERNFISH/, drawLanternfishIcon, 24, 0],
   [/MORAY|EEL/, drawMorayBody, 22, 0],
+  [/FRESHWATER STINGRAY|RIVER STINGRAY/, drawFreshwaterStingrayIcon, 24, 8],
   [/STINGRAY/, drawStingrayBody, 32, 0],
   [/MANTA/, drawMantaBody, 34, 0],
   [/CUTTLEFISH|COASTAL/, drawCuttlefishIcon, 28, 0],

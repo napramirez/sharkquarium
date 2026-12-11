@@ -6,6 +6,7 @@ import { loadJSON } from '../engine/storage.js';
 import { checkAchievements } from '../engine/achievements.js';
 import { drawCreatureFull } from '../engine/codexicons.js';
 import { memeName } from '../engine/meme.js';
+import { drawScrollbar, scrollbarPointerActive, scrollbarScrollFor } from '../engine/scrollbar.js';
 
 const LINE_WIDTH = 62;
 const LINES_PER_PAGE = 10;
@@ -61,6 +62,8 @@ export class SeaFactsScene extends Scene {
     this.time = 0;
     this.index = 0;
     this.page = 0;
+    this.scrollbarGeom = null;
+    this.dragScrollbar = false;
     const favorite = loadJSON(SETTINGS_KEY, {}).favorite;
     this.favorite = typeof favorite === 'string' ? favorite : null;
     if (this.favorite) {
@@ -92,6 +95,23 @@ export class SeaFactsScene extends Scene {
   update(dt) {
     this.time += dt;
     const input = this.game.input;
+    if (input.pointer.down && scrollbarPointerActive(input.pointer, this.scrollbarGeom)) {
+      this.dragScrollbar = true;
+    }
+    if (this.dragScrollbar) {
+      if (input.pointer.down) {
+        const total = SEA_FACTS.length;
+        const offset = scrollbarScrollFor(input.pointer, this.scrollbarGeom, VISIBLE, total);
+        const next = Math.max(0, Math.min(total - 1, offset + Math.floor(VISIBLE / 2)));
+        if (next !== this.index) {
+          this.index = next;
+          this.page = 0;
+          this.game.audio.tone({ freq: 520 + next * 20, duration: 0.06, volume: 0.14 });
+        }
+        return;
+      }
+      this.dragScrollbar = false;
+    }
     if (input.wasPressed('back')) {
       this.game.changeScene('menu');
       return;
@@ -132,11 +152,9 @@ export class SeaFactsScene extends Scene {
       });
     }
     if (total > VISIBLE) {
-      const trackTop = 150;
-      const trackH = 312;
-      const barH = Math.max(24, trackH * (VISIBLE / total));
-      const barY = trackTop + (trackH - barH) * (this.index / (total - 1));
-      fillRoundRect(ctx, 232, barY, 4, barH, 2, 'rgba(207, 239, 255, 0.35)');
+      this.scrollbarGeom = drawScrollbar(ctx, 106, 212, 150, 462, offset, VISIBLE, total);
+    } else {
+      this.scrollbarGeom = null;
     }
   }
 

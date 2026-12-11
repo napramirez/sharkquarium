@@ -30,6 +30,8 @@ import {
 
 const IDLE_INPUT = { isDown: () => false, pointer: { down: false, dragX: 0, dragY: 0 } };
 
+const FULLSCREEN_BUTTON = { x: 16, y: LOGICAL_HEIGHT - 50, width: 176, height: 34 };
+
 export class MenuScene extends Scene {
   enter() {
     this.time = 0;
@@ -84,6 +86,7 @@ export class MenuScene extends Scene {
     items.push({ label: 'HATCHERY', action: 'hatchery' });
     items.push({ label: 'FAVOURITE CREATURE', action: 'favorite' });
     items.push({ label: 'ACHIEVEMENTS', action: 'achievements' });
+    items.push({ label: 'HORROR BINGE', action: 'horrorbinge' });
     items.push({ label: 'ACCOUNT', action: 'account' });
     this.menu = new SelectList(items, {
       glowColor: COLORS.bubble,
@@ -119,6 +122,7 @@ export class MenuScene extends Scene {
     else if (action === 'hatchery') this.game.changeScene('hatchery');
     else if (action === 'favorite') this.game.changeScene('favorite');
     else if (action === 'achievements') this.game.changeScene('achievements');
+    else if (action === 'horrorbinge') this.game.changeScene('horrorbinge');
     else if (action === 'account') this.game.changeScene('account');
   }
 
@@ -133,7 +137,51 @@ export class MenuScene extends Scene {
       }
       return;
     }
+    const pointer = input.pointer;
+    if (
+      input.wasPressed('confirm') &&
+      pointer.down &&
+      pointer.x >= FULLSCREEN_BUTTON.x &&
+      pointer.x <= FULLSCREEN_BUTTON.x + FULLSCREEN_BUTTON.width &&
+      pointer.y >= FULLSCREEN_BUTTON.y &&
+      pointer.y <= FULLSCREEN_BUTTON.y + FULLSCREEN_BUTTON.height
+    ) {
+      this.toggleFullscreen();
+      return;
+    }
     this.menu.update(dt, input);
+  }
+
+  isFullscreen() {
+    return typeof document !== 'undefined' && document.fullscreenElement != null;
+  }
+
+  toggleFullscreen() {
+    if (typeof document === 'undefined' || typeof document.documentElement === 'undefined') return;
+    const root = document.documentElement;
+    if (document.fullscreenElement) {
+      if (document.exitFullscreen) {
+        try {
+          const result = document.exitFullscreen();
+          if (result && typeof result.catch === 'function') result.catch(() => {});
+        } catch {
+          /* ignore */
+        }
+      }
+    } else if (root && typeof root.requestFullscreen === 'function') {
+      try {
+        const result = root.requestFullscreen();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    }
+    this.game.audio.tone({
+      freq: this.isFullscreen() ? 300 : 760,
+      endFreq: this.isFullscreen() ? 180 : 980,
+      duration: 0.12,
+      volume: 0.18,
+    });
   }
 
   updateAmbient(dt) {
@@ -245,6 +293,7 @@ export class MenuScene extends Scene {
     }
 
     this.menu.render(ctx, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT * 0.62);
+    this.renderFullscreenButton(ctx);
 
     drawText(
       ctx,
@@ -293,6 +342,41 @@ export class MenuScene extends Scene {
     );
 
     if (this.showHelp) this.renderHelp(ctx);
+  }
+
+  renderFullscreenButton(ctx) {
+    const { x, y, width, height } = FULLSCREEN_BUTTON;
+    const full = this.isFullscreen();
+    fillRoundRect(ctx, x, y, width, height, height / 2, 'rgba(8, 32, 52, 0.82)');
+    strokeRoundRect(ctx, x, y, width, height, height / 2, 'rgba(207, 239, 255, 0.35)', 1.6);
+    const iconCx = x + 22;
+    const iconCy = y + height / 2;
+    const s = 7;
+    const arm = full ? -5 : 5;
+    ctx.strokeStyle = COLORS.foam;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (const [sx, sy] of [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ]) {
+      const ax = iconCx + sx * s;
+      const ay = iconCy + sy * s;
+      ctx.beginPath();
+      ctx.moveTo(ax - sx * arm, ay);
+      ctx.lineTo(ax, ay);
+      ctx.lineTo(ax, ay - sy * arm);
+      ctx.stroke();
+    }
+    drawText(ctx, full ? 'EXIT FULLSCREEN' : 'FULLSCREEN', x + 40, y + height / 2, {
+      size: 12,
+      weight: 700,
+      color: COLORS.text,
+      align: 'left',
+      alpha: 0.9,
+    });
   }
 
   renderHelp(ctx) {

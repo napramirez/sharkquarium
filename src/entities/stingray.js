@@ -170,7 +170,143 @@ export class Stingray extends Entity {
   }
 }
 
+function drawFreshwaterStingray(ctx, r, pose) {
+  const bodyColor = pose.bodyColor ?? '#454b52';
+  const raw = Boolean(pose.raw);
+  const color = (slot, fallback) => (raw ? fallback : playerColor(slot, fallback));
+  const tailPhase = pose.tailPhase ?? 0;
+  const tailColor = pose.tailColor ?? color('tail', bodyColor);
+  const open = eyeOpenFor(pose);
+  const R = r * 1.7;
+  const base = color('body', bodyColor);
+
+  if (pose.tail !== false) {
+    const sway = Math.sin(tailPhase) * r * 0.2;
+    const tailTipY = Math.sin(tailPhase + 1.0) * r * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.4, -r * 0.24);
+    ctx.quadraticCurveTo(-r * 2.2, -r * 0.1 + sway, -r * 3.2, tailTipY);
+    ctx.quadraticCurveTo(-r * 2.2, r * 0.1 + sway, -r * 1.4, r * 0.24);
+    ctx.closePath();
+    ctx.fillStyle = tailColor;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 206, 216, 0.5)';
+    ctx.lineWidth = r * 0.05;
+    ctx.stroke();
+  }
+
+  const shade = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.15, 0, 0, R);
+  shade.addColorStop(0, 'rgba(126, 136, 76, 0.62)');
+  shade.addColorStop(0.55, 'rgba(94, 102, 68, 0.34)');
+  shade.addColorStop(1, 'rgba(28, 30, 28, 0.56)');
+
+  const disc = () => {
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, TAU);
+  };
+
+  disc();
+  ctx.fillStyle = base;
+  ctx.fill();
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, R - r * 0.03, 0, TAU);
+  ctx.strokeStyle = 'rgba(205, 216, 226, 0.28)';
+  ctx.lineWidth = r * 0.06;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(R * 0.55, -r * 0.92);
+  ctx.lineTo(R + r * 0.4, 0);
+  ctx.lineTo(R * 0.55, r * 0.92);
+  ctx.closePath();
+  ctx.fillStyle = base;
+  ctx.fill();
+  ctx.fillStyle = shade;
+  ctx.fill();
+
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(-R * 0.92, side * r * 0.34);
+    ctx.rotate(-side * (Math.PI / 4));
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.5, r * 0.22, 0, 0, TAU);
+    ctx.fillStyle = base;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 206, 216, 0.5)';
+    ctx.lineWidth = r * 0.05;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = '#ff7f1f';
+  ctx.strokeStyle = '#0d0c0b';
+  ctx.lineWidth = r * 0.08;
+  for (const [sx, sy, sr] of [
+    [-r * 0.55, -r * 0.5, r * 0.18],
+    [r * 0.12, -r * 0.72, r * 0.13],
+    [-r * 0.16, r * 0.14, r * 0.2],
+    [r * 0.56, r * 0.26, r * 0.14],
+    [-r * 0.95, r * 0.04, r * 0.12],
+    [r * 0.74, -r * 0.26, r * 0.11],
+    [-r * 0.32, r * 0.66, r * 0.12],
+    [r * 0.02, -r * 0.12, r * 0.09],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  if (!pose.noEyes) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(R * 0.42, side * r * 0.38);
+      ctx.rotate(-side * 0.38);
+      ctx.fillStyle = '#ece4cf';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.15, Math.max(0.5, r * 0.1 * open), 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(18, 20, 24, 0.75)';
+      ctx.lineWidth = r * 0.03;
+      ctx.stroke();
+      ctx.fillStyle = '#14161a';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(0.5, r * 0.065 * open), 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.04, -r * 0.04, r * 0.028, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(R * 0.02, side * r * 0.44);
+    ctx.rotate(side * 0.6);
+    ctx.fillStyle = 'rgba(18, 22, 28, 0.62)';
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.1);
+    ctx.bezierCurveTo(r * 0.08, -r * 0.02, r * 0.07, r * 0.08, 0, r * 0.08);
+    ctx.bezierCurveTo(-r * 0.07, r * 0.08, -r * 0.08, -r * 0.02, 0, -r * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 export function drawStingrayBody(ctx, radius, pose) {
+  if (pose.freshwaterRay) {
+    drawFreshwaterStingray(ctx, radius, pose);
+    return;
+  }
   const r = radius;
   const bodyColor = pose.bodyColor ?? COLORS.stingray;
   const raw = Boolean(pose.raw);

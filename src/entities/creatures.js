@@ -1391,8 +1391,6 @@ export function drawSpermWhale(ctx, r, pose = {}) {
   const age = pose.age ?? 0;
   const hw = r * 3.6;
   const hh = r * 1.5;
-  const bw = r * 1.35;
-  const hb = r * 1.0;
   const line = '#232a33';
   const edgeY = (x) => -hh * (1 - Math.abs(x) / hw);
   ctx.save();
@@ -1413,21 +1411,22 @@ export function drawSpermWhale(ctx, r, pose = {}) {
 
   ctx.beginPath();
   ctx.moveTo(hw, 0);
-  ctx.lineTo(0, -hh);
-  ctx.lineTo(-hw, 0);
-  ctx.lineTo(-bw, hb);
-  ctx.lineTo(bw, hb);
+  ctx.quadraticCurveTo(hw * 0.5, -hh, 0, -hh);
+  ctx.quadraticCurveTo(-hw * 0.5, -hh, -hw, 0);
+  ctx.quadraticCurveTo(-hw * 0.5, hh, 0, hh);
+  ctx.quadraticCurveTo(hw * 0.5, hh, hw, 0);
   ctx.closePath();
-  ctx.fillStyle = grad(ctx, -hh, hb, '#8f959d', '#5a616b');
+  ctx.fillStyle = grad(ctx, -hh, hh, '#8f959d', '#5a616b');
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = 'rgba(220, 228, 236, 0.35)';
   ctx.beginPath();
-  ctx.moveTo(bw * 0.8, hb - r * 0.1);
-  ctx.quadraticCurveTo(0, hb - r * 0.5, -bw * 0.8, hb - r * 0.1);
-  ctx.lineTo(-bw, hb);
-  ctx.lineTo(bw, hb);
+  ctx.moveTo(-hw, 0);
+  ctx.quadraticCurveTo(-hw * 0.5, hh, 0, hh);
+  ctx.quadraticCurveTo(hw * 0.5, hh, hw, 0);
+  ctx.quadraticCurveTo(hw * 0.5, hh * 0.72, 0, hh * 0.72);
+  ctx.quadraticCurveTo(-hw * 0.5, hh * 0.72, -hw, 0);
   ctx.closePath();
   ctx.fill();
 
@@ -1439,17 +1438,6 @@ export function drawSpermWhale(ctx, r, pose = {}) {
   ctx.moveTo(d0, edgeY(d0));
   ctx.lineTo(tipX, edgeY(tipX) - r * 0.85);
   ctx.lineTo(d1, edgeY(d1));
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#4a525c';
-  const jawY = r * 0.35;
-  ctx.beginPath();
-  ctx.moveTo(hw - r * 1.6, jawY - r * 0.16);
-  ctx.lineTo(hw + r * 1.5, jawY - r * 0.12);
-  ctx.quadraticCurveTo(hw + r * 1.85, jawY + r * 0.04, hw + r * 1.5, jawY + r * 0.18);
-  ctx.lineTo(hw - r * 1.6, jawY + r * 0.18);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();

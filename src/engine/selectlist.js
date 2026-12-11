@@ -1,4 +1,10 @@
 import { drawText } from './render.js';
+import {
+  drawScrollbar,
+  scrollbarPointerActive,
+  scrollbarScrollFor,
+} from './scrollbar.js';
+import { LOGICAL_WIDTH } from '../config.js';
 
 export class SelectList {
   constructor(items, options = {}) {
@@ -15,7 +21,11 @@ export class SelectList {
     this.glowColor = options.glowColor ?? null;
     this.visible = options.visible ?? null;
     this.wheel = options.wheel ?? false;
+    this.scrollbar = options.scrollbar ?? true;
+    this.scrollbarX = options.scrollbarX ?? LOGICAL_WIDTH - 16;
     this.scroll = 0;
+    this.scrollbarGeom = null;
+    this.dragScrollbar = false;
     this.onChange = options.onChange ?? null;
     this.onConfirm = options.onConfirm ?? null;
     this.time = 0;
@@ -77,6 +87,24 @@ export class SelectList {
 
   update(dt, input) {
     this.time += dt;
+    if (input.pointer.down && scrollbarPointerActive(input.pointer, this.scrollbarGeom)) {
+      this.dragScrollbar = true;
+    }
+    if (this.dragScrollbar) {
+      if (input.pointer.down) {
+        const visible = this.visibleCount();
+        const total = this.items.length;
+        const next = scrollbarScrollFor(input.pointer, this.scrollbarGeom, visible, total);
+        if (next !== this.scroll) {
+          this.scroll = next;
+          const clamped = Math.max(this.scroll, Math.min(this.scroll + visible - 1, this.index));
+          if (clamped !== this.index) this.setIndex(clamped, true);
+        }
+      } else {
+        this.dragScrollbar = false;
+      }
+      if (input.pointer.down) return;
+    }
     if (input.pointer.moved) this.applyHover(input.pointer, true);
     if (input.wasPressed('up')) this.move(-1);
     if (input.wasPressed('down')) this.move(1);
@@ -148,6 +176,15 @@ export class SelectList {
     }
     if (this.visible && count > visible) {
       this.renderScrollHints(ctx, centerX, top, visible, count);
+      const trackTop = top - this.height / 2;
+      const trackBottom = top + (visible - 1) * this.spacing + this.height / 2;
+      this.scrollbarGeom = this.scrollbar
+        ? drawScrollbar(ctx, centerX, this.width, trackTop, trackBottom, this.scroll, visible, count, {
+            x: this.scrollbarX,
+          })
+        : null;
+    } else {
+      this.scrollbarGeom = null;
     }
   }
 

@@ -282,6 +282,7 @@ export class PlayScene extends Scene {
         player.bodyColor = COLORS.rayFresh;
         player.spotColor = COLORS.raySpot;
         player.eyeColor = '#0a0a0a';
+        player.freshwaterRay = true;
         player.autoScrollX = FRESHWATER.playerX + (this.coop ? (index === 0 ? -45 : 45) : 0);
         player.x = player.autoScrollX;
       });

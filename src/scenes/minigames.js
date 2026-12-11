@@ -5,7 +5,7 @@ import { loadJSON, saveJSON } from '../engine/storage.js';
 import { formatRecord } from '../engine/records.js';
 import { mutatorByKey } from '../engine/mutators.js';
 import { loadComposer, composerHasNotes } from '../engine/composer.js';
-import { loadRushCourse, rushCourseHasItems } from '../engine/rushcourse.js';
+import { loadRushCourse, rushCourseHasItems, savedRushForm } from '../engine/rushcourse.js';
 import { currentSeason } from '../engine/season.js';
 import { isMobilite } from '../engine/mobilite.js';
 import {
@@ -17,6 +17,7 @@ import {
   MINIGAME_FEES,
   SETTINGS_KEY,
   SHOP_KEY,
+  RUSH_FORMS,
   WATER_PALETTE,
 } from '../config.js';
 
@@ -28,6 +29,7 @@ export class MinigamesScene extends Scene {
     this.statusTimer = 0;
     this.shop = { passes: [], ...loadJSON(SHOP_KEY, {}) };
     this.mutator = mutatorByKey(loadJSON(SETTINGS_KEY, {}).mutator);
+    this.startForm = savedRushForm();
     const items = [];
     if (this.shop.passes.includes('playpass1') || this.shop.passes.includes('competitions')) {
       items.push({ label: 'COMPETITIONS (2P RACE)', action: 'race' });
@@ -55,6 +57,11 @@ export class MinigamesScene extends Scene {
       items.push({ label: 'REEF RUSH — ENDLESS (1P)', action: 'reefrushEndless', feeKey: 'reefrush' });
       items.push({ label: 'REEF RUSH — MY TRACK (1P)', action: 'reefrushcustom', feeKey: 'reefrush' });
       items.push({ label: 'REEF RUSH — MY COURSE (1P)', action: 'reefrushcourse', feeKey: 'reefrush' });
+      items.push({
+        label: `REEF RUSH START: ${(RUSH_FORMS.find((form) => form.key === this.startForm) ?? RUSH_FORMS[0]).label}`,
+        action: 'rushstart',
+        highlight: this.startForm !== 'fish',
+      });
       if (!isMobilite()) items.push({ label: 'REEF RUSH — COURSE BUILDER', action: 'rushbuilder' });
       items.push({ label: 'BOSS RUSH (1P)', action: 'bossrush', feeKey: 'bossrush' });
     }
@@ -129,6 +136,11 @@ export class MinigamesScene extends Scene {
     if (item.action === 'mutators') {
       this.game.audio.tone({ freq: 300, endFreq: 620, duration: 0.16, volume: 0.2 });
       this.game.changeScene('mutators', { from: 'minigames' });
+      return;
+    }
+    if (item.action === 'rushstart') {
+      this.game.audio.tone({ freq: 300, endFreq: 620, duration: 0.16, volume: 0.2 });
+      this.game.changeScene('rushstart', { from: 'minigames' });
       return;
     }
     if (item.action === 'dressup') {

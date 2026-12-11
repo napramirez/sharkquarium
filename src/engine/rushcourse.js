@@ -1,10 +1,15 @@
 import { clamp } from './math.js';
 import { loadJSON, saveJSON } from './storage.js';
-import { RUSH_BUILDER_KEY, RUSH_COURSES_KEY } from '../config.js';
+import { RUSH_BUILDER_KEY, RUSH_COURSES_KEY, SETTINGS_KEY, RUSH_FORMS } from '../config.js';
 
-export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown', 'current', 'calmwater', 'choppywater', 'frenzywater'];
+export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown', 'current', 'launchcurrent', 'ceillaunchcurrent', 'calmwater', 'choppywater', 'frenzywater'];
 
 export const RUSH_PORTAL_FORMS = ['fish', 'stingray', 'eel', 'crab', 'urchin', 'jelly', 'nautilus', 'shrimp', 'cuttlefish'];
+
+export function savedRushForm() {
+  const key = loadJSON(SETTINGS_KEY, {}).rushForm;
+  return RUSH_FORMS.some((form) => form.key === key) ? key : 'fish';
+}
 
 export const RUSH_KIND_LABELS = {
   shell: 'SHELL',
@@ -28,7 +33,9 @@ export const RUSH_KIND_LABELS = {
   portal: 'PORTAL',
   gravup: 'GRAVITY PORTAL',
   gravdown: 'NORMAL GRAVITY PORTAL',
-  current: 'CURRENT',
+  current: 'DASH CURRENT',
+  launchcurrent: 'LAUNCH CURRENT',
+  ceillaunchcurrent: 'CEILING LAUNCH CURRENT',
   calmwater: 'CALM WATER',
   choppywater: 'CHOPPY WATER',
   frenzywater: 'FRENZY WATER',
@@ -65,6 +72,8 @@ export const RUSH_META = {
   gravup: { w: 64, h: 96, ground: false },
   gravdown: { w: 64, h: 96, ground: false },
   current: { r: 20, ground: false },
+  launchcurrent: { w: 64, ground: true },
+  ceillaunchcurrent: { w: 64, ceiling: true },
   calmwater: { w: 130, ground: false },
   choppywater: { w: 130, ground: false },
   frenzywater: { w: 130, ground: false },
@@ -89,10 +98,12 @@ export const RUSH_HEIGHTS = {
   ledge: [30, 70, 110, 150, 190, 230, 270, 310, 350, 390],
   slopeup: [40, 70, 100, 130],
   slopedown: [40, 70, 100, 130],
-  portal: [90, 130, 170],
-  gravup: [90, 130, 170],
-  gravdown: [90, 130, 170],
+  portal: [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360],
+  gravup: [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360],
+  gravdown: [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360],
   current: [70, 120, 170],
+  launchcurrent: [26, 34, 42],
+  ceillaunchcurrent: [26, 34, 42],
   calmwater: [0],
   choppywater: [0],
   frenzywater: [0],
@@ -192,13 +203,14 @@ function serializeItems(items) {
   return items.map(serializeItem);
 }
 
-function makeCourse(id, name, goal, items) {
+function makeCourse(id, name, goal, items, startForm = 'fish') {
   const label = String(name ?? '').trim().slice(0, RUSH_NAME_MAX);
   return {
     id,
     name: label || RUSH_DEFAULT_NAME,
     goal: normalizeGoal(goal),
     items: normalizeItems(items),
+    startForm: RUSH_PORTAL_FORMS.includes(startForm) ? startForm : 'fish',
   };
 }
 
@@ -219,13 +231,13 @@ export function loadRushCourses() {
       let id = typeof raw.id === 'string' && raw.id ? raw.id : `c${index + 1}`;
       while (seen.has(id)) id = `c${seen.size + 1}-${index}`;
       seen.add(id);
-      return makeCourse(id, raw.name ?? `COURSE ${index + 1}`, raw.goal, raw.items);
+      return makeCourse(id, raw.name ?? `COURSE ${index + 1}`, raw.goal, raw.items, raw.startForm);
     });
     const activeId = courses.some((course) => course.id === saved.activeId) ? saved.activeId : courses[0].id;
     return { activeId, courses };
   }
   const legacy = loadJSON(RUSH_BUILDER_KEY, { goal: 4000, items: [] });
-  const migrated = makeCourse('c1', RUSH_DEFAULT_NAME, legacy.goal, legacy.items);
+  const migrated = makeCourse('c1', RUSH_DEFAULT_NAME, legacy.goal, legacy.items, legacy.startForm);
   return { activeId: migrated.id, courses: [migrated] };
 }
 
@@ -236,11 +248,12 @@ export function saveRushCourses(state) {
     name: String(course.name ?? RUSH_DEFAULT_NAME).trim().slice(0, RUSH_NAME_MAX) || RUSH_DEFAULT_NAME,
     goal: normalizeGoal(course.goal),
     items: serializeItems(course.items),
+    startForm: RUSH_PORTAL_FORMS.includes(course.startForm) ? course.startForm : 'fish',
   }));
   const activeId = courses.some((course) => course.id === state.activeId) ? state.activeId : courses[0].id;
   saveJSON(RUSH_COURSES_KEY, { activeId, courses });
   const active = courses.find((course) => course.id === activeId) ?? courses[0];
-  saveJSON(RUSH_BUILDER_KEY, { goal: active.goal, items: active.items });
+  saveJSON(RUSH_BUILDER_KEY, { goal: active.goal, items: active.items, startForm: active.startForm });
 }
 
 export function activeRushCourse(state) {
@@ -250,7 +263,7 @@ export function activeRushCourse(state) {
 
 export function loadRushCourse() {
   const course = activeRushCourse();
-  return { goal: course.goal, items: course.items };
+  return { goal: course.goal, items: course.items, startForm: course.startForm };
 }
 
 export function saveRushCourse(course) {
@@ -259,6 +272,9 @@ export function saveRushCourse(course) {
   if (!active) return;
   active.goal = normalizeGoal(course.goal);
   active.items = normalizeItems(course.items);
+  if (course.startForm !== undefined) {
+    active.startForm = RUSH_PORTAL_FORMS.includes(course.startForm) ? course.startForm : 'fish';
+  }
   saveRushCourses(state);
 }
 
@@ -270,6 +286,7 @@ export function createRushCourse(name = '', options = {}) {
     name || `COURSE ${state.courses.length + 1}`,
     options.goal ?? 4000,
     options.items ?? [],
+    options.startForm,
   );
   state.courses.push(course);
   state.activeId = course.id;
@@ -295,6 +312,17 @@ export function setActiveRushCourse(id) {
   state.activeId = course.id;
   saveRushCourses(state);
   return course;
+}
+
+export function deleteRushCourse(id) {
+  const state = loadRushCourses();
+  if (state.courses.length <= 1) return null;
+  const index = state.courses.findIndex((course) => course.id === id);
+  if (index < 0) return null;
+  const [removed] = state.courses.splice(index, 1);
+  state.activeId = state.courses[Math.min(index, state.courses.length - 1)].id;
+  saveRushCourses(state);
+  return removed;
 }
 
 export function rushCourseHasItems(course) {

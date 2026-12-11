@@ -40,18 +40,18 @@ const MODE_PAGES = {
     {
       title: 'STINGRAY — FLIGHT',
       lines: [
-        'HOLD CLICK OR SPACE TO FLY UP.',
-        'RELEASE TO SINK BACK DOWN UNDER GRAVITY.',
+        'SPAM THE CLICK (OR SPACE) TO STRAIGHT-FLY.',
+        'HOLD TO CLIMB; LET GO TO SINK BACK DOWN UNDER GRAVITY.',
         'THREAD THE HOLES IN THE PILLARS AND TIME YOUR CLIMB.',
       ],
     },
   ],
   eel: [
     {
-      title: 'ZIP EEL — CLIMB AND ZIG',
+      title: 'ZIP EEL — CLIMB AND WAVE',
       lines: [
         'HOLD TO CLIMB ALONG THE DIAGONAL.',
-        'A SHORT TAP MAKES A SMALL ZIG.',
+        'A SHORT TAP MAKES A SMALL WAVE.',
         'WITH NO INPUT IT SINKS — KEEP CLICKING TO STAY HIGH.',
       ],
     },
@@ -90,19 +90,19 @@ const MODE_PAGES = {
     {
       title: 'NAUTILUS — THE SWING',
       lines: [
-        'EACH CLICK FLIPS GRAVITY IN MID-AIR.',
-        'TOUCHING THE FLOOR, CEILING OR ANY OBSTACLE IS FATAL — KEEP SWINGING.',
-        'WATCH THE JET: SLANTED UP MEANS A DROP, SLANTED DOWN MEANS A RISE.',
+        'EACH CLICK SWINGS A WAVE DOWN; THE NEXT CLICK SWINGS ONE UP.',
+        'THE FLOOR, CEILING, CEILING ROCKS AND LEDGE FACES ARE SAFE TO TOUCH.',
+        'BUT LEDGE ENDS AND ROCK SIDES ARE FATAL \u2014 AND WATCH THE JET FOR YOUR NEXT WAVE.',
       ],
     },
   ],
   shrimp: [
     {
-      title: 'MANTIS SHRIMP — CHARGE JUMP',
+      title: 'MANTIS SHRIMP — SWIMMERET JUMP',
       lines: [
-        'TAP FOR A SHORT HOP.',
-        'PRESS AND HOLD TO CHARGE A SUPER-JUMP, THEN RELEASE.',
-        'SAVE THE BIG JUMP FOR THE TALL WALLS.',
+        'PRESS TO HOP THE INSTANT YOU HOLD.',
+        'KEEP HOLDING AND THE SWIMMERETS LIFT YOU HIGHER \u2014 A BIGGER JUMP, NOT FLIGHT.',
+        'IT STILL ARCS BACK DOWN \u2014 HOLD LONGER FOR THE TALL WALLS.',
       ],
     },
   ],
@@ -111,8 +111,12 @@ const MODE_PAGES = {
 export function rushLevelPages(level) {
   if (!level) return [];
   const pages = [COURSE_PAGE];
-  const mode = MODE_PAGES[level.form];
-  if (mode) pages.push(...mode);
+  if (level.pages && level.pages.length) {
+    pages.push(...level.pages);
+  } else {
+    const mode = MODE_PAGES[level.form];
+    if (mode) pages.push(...mode);
+  }
   return pages;
 }
 
@@ -135,7 +139,7 @@ export const RUSH_LEVELS = [
   {
     id: 'tut-stingray',
     name: 'STINGRAY FLIGHT',
-    blurb: 'HOLD TO FLY',
+    blurb: 'SPAM CLICK TO STRAIGHT-FLY',
     skin: null,
     form: 'stingray',
     tutorial: true,
@@ -148,7 +152,7 @@ export const RUSH_LEVELS = [
   },
   {
     id: 'tut-eel',
-    name: 'ZIP EEL ZIG',
+    name: 'ZIP EEL WAVE',
     blurb: 'CLIMB THE DIAGONAL',
     skin: null,
     form: 'eel',
@@ -206,7 +210,7 @@ export const RUSH_LEVELS = [
   {
     id: 'tut-nautilus',
     name: 'NAUTILUS SWING',
-    blurb: 'CLICK TO FLIP MID-AIR',
+    blurb: 'ONE CLICK, ONE WAVE CURVE \u2014 ALTERNATING DOWN AND UP',
     skin: null,
     form: 'nautilus',
     tutorial: true,
@@ -230,6 +234,105 @@ export const RUSH_LEVELS = [
       L(900, 'rock', 48, 2),
       L(1500, 'rock', 48, 3),
       L(2100, 'rock', 48, 2),
+    ],
+  },
+  {
+    id: 'tut-bubbles',
+    name: 'BUBBLES',
+    blurb: 'CLICK BUBBLES TO BOOST',
+    skin: null,
+    form: 'fish',
+    tutorial: true,
+    goal: 3400,
+    pages: [
+      {
+        title: 'BUBBLES — PRESSURE BUBBLE',
+        lines: [
+          'THE BLUE PRESSURE BUBBLE IS AIR.',
+          'TOUCH IT, THEN CLICK FOR A FREE JUMP-BOOST \u2014 EVEN IN MID-AIR.',
+          'USE IT TO REACH HIGHER THAN A NORMAL JUMP.',
+        ],
+      },
+      {
+        title: 'BUBBLES — GRAVITY BUBBLE',
+        lines: [
+          'THE PURPLE GRAVITY BUBBLE FLIPS GRAVITY UPSIDE-DOWN.',
+          'TOUCH IT AND CLICK TO FALL UPWARD; A GRAVITY PAD OR PORTAL SETS YOU BACK.',
+        ],
+      },
+    ],
+    items: [
+      L(900, 'bubble', 90),
+      L(1500, 'shell', 44),
+      L(2100, 'bubble', 90),
+      L(2800, 'gravity', 90),
+    ],
+  },
+  {
+    id: 'tut-pads',
+    name: 'BUBBLE PADS',
+    blurb: 'TOUCH PADS TO BOUNCE',
+    skin: null,
+    form: 'fish',
+    tutorial: true,
+    goal: 3800,
+    pages: [
+      {
+        title: 'PADS — THRUST BUBBLE PAD',
+        lines: [
+          'THE THRUST BUBBLE PAD FIRES AN AUTOMATIC EXTRA JUMP THE MOMENT YOU TOUCH IT.',
+          'NO CLICK NEEDED \u2014 JUST LAND ON ONE.',
+          'THE GREEN-TOPPED CEILING PAD DOES THE SAME FROM ABOVE.',
+        ],
+      },
+      {
+        title: 'PADS — GRAVITY BUBBLE PAD',
+        lines: [
+          'THE GRAVITY BUBBLE PAD FLIPS GRAVITY THE MOMENT YOU TOUCH IT \u2014 NO CLICK NEEDED.',
+          'HOLD THE FLIP UNTIL YOU TOUCH ANOTHER PAD OR PORTAL.',
+        ],
+      },
+    ],
+    items: [
+      L(1000, 'pad', 20),
+      L(1500, 'shell', 44),
+      L(2100, 'pad', 20),
+      L(2800, 'gravpad', 20),
+      L(3400, 'shell', 50),
+    ],
+  },
+  {
+    id: 'tut-portals',
+    name: 'PORTALS',
+    blurb: 'SWAP MODES MID-RUN',
+    skin: null,
+    form: 'fish',
+    tutorial: true,
+    goal: 3800,
+    pages: [
+      {
+        title: 'PORTALS — CHANGE YOUR MODE',
+        lines: [
+          'A PORTAL TRANSFORMS YOU INTO THAT SWIMMER THE MOMENT YOU PASS THROUGH IT.',
+          'FISH, STINGRAY, ZIP EEL, CRAB, URCHIN, JELLY, NAUTILUS AND SHRIMP EACH MOVE DIFFERENTLY.',
+          'MATCH THE MODE TO THE OBSTACLE AHEAD.',
+        ],
+      },
+      {
+        title: 'PORTALS — GRAVITY PORTALS',
+        lines: [
+          'THE PURPLE GRAVITY PORTAL TURNS YOU UPSIDE-DOWN; THE BLUE ONE SETS GRAVITY BACK.',
+          'GRAVITY PORTALS WORK IN ANY MODE.',
+        ],
+      },
+    ],
+    items: [
+      L(900, 'shell', 44),
+      portal(1400, 'stingray'),
+      ...pillar(1900, 170, 300),
+      portal(2500, 'fish'),
+      L(3000, 'shell', 50),
+      L(3500, 'gravup', 90),
     ],
   },
   {

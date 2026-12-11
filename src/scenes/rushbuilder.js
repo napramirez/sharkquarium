@@ -11,17 +11,21 @@ import {
   rushItemRect,
   loadRushCourses,
   saveRushCourse,
+  saveRushCourses,
   createRushCourse,
   renameRushCourse,
   setActiveRushCourse,
+  deleteRushCourse,
 } from '../engine/rushcourse.js';
 import { drawStingrayBody } from '../entities/stingray.js';
-import { REEF_RUSH, COLORS, SKINS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE } from '../config.js';
+import { REEF_RUSH, COLORS, SKINS, RUSH_FORMS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE } from '../config.js';
 
 const H = LOGICAL_HEIGHT;
 const GROUND_Y = H * REEF_RUSH.groundY;
 const AREA_TOP = 100;
 const AREA_BOTTOM = 470;
+const VIEW_TOP = 96;
+const VIEW_BOTTOM = 90;
 
 const PANEL_X = 716;
 const PANEL_W = 228;
@@ -61,7 +65,9 @@ const ITEM_LIST = [
   { label: 'CUTTLEFISH', kind: 'portal', form: 'cuttlefish', group: 'mode', color: '#c0392b' },
   { label: 'FAKE ROCK', kind: 'fakerock', group: 'piece' },
   { label: 'CEILING FAKE ROCK', kind: 'ceilfakerock', group: 'piece' },
-  { label: 'CURRENT', kind: 'current', group: 'piece', color: '#4fd0c0' },
+  { label: 'DASH CURRENT', kind: 'current', group: 'piece', color: '#4fd0c0' },
+  { label: 'LAUNCH CURRENT', kind: 'launchcurrent', group: 'piece', color: '#9a7bff' },
+  { label: 'CEILING LAUNCH CURRENT', kind: 'ceillaunchcurrent', group: 'piece', color: '#9a7bff' },
   { label: 'CALM WATER', kind: 'calmwater', group: 'piece', color: '#5a9be0' },
   { label: 'CHOPPY WATER', kind: 'choppywater', group: 'piece', color: '#4fd0c0' },
   { label: 'FRENZY WATER', kind: 'frenzywater', group: 'piece', color: '#ffd166' },
@@ -74,11 +80,26 @@ const SLIDER = { x: 24, y: 456, w: PANEL_X - 48, h: 10 };
 
 const COURSE_BAR = { x: 8, y: 12, w: PLAY_W - 16, h: 24 };
 const COURSE_ACTIONS = {
-  prev: { x: 452, y: 14, w: 24, h: 20 },
-  next: { x: 480, y: 14, w: 24, h: 20 },
-  rename: { x: 510, y: 14, w: 78, h: 20 },
-  new: { x: 594, y: 14, w: 66, h: 20 },
-  zoom: { x: 660, y: 14, w: 48, h: 20 },
+  prev: { x: 300, y: 14, w: 24, h: 20 },
+  next: { x: 326, y: 14, w: 24, h: 20 },
+  rename: { x: 352, y: 14, w: 64, h: 20 },
+  new: { x: 418, y: 14, w: 50, h: 20 },
+  zoom: { x: 470, y: 14, w: 40, h: 20 },
+  start: { x: 512, y: 14, w: 84, h: 20 },
+  undo: { x: 600, y: 14, w: 46, h: 20 },
+  del: { x: 648, y: 14, w: 60, h: 20 },
+};
+
+const START_FORM_LABELS = {
+  fish: 'FISH',
+  stingray: 'RAY',
+  eel: 'EEL',
+  crab: 'CRAB',
+  urchin: 'URCHIN',
+  jelly: 'JELLY',
+  nautilus: 'NAUTILUS',
+  shrimp: 'SHRIMP',
+  cuttlefish: 'CUTTLE',
 };
 const KEY_LETTER = /^Key[A-Z]$/;
 const KEY_DIGIT = /^Digit[0-9]$/;
@@ -128,6 +149,7 @@ export class RushBuilderScene extends Scene {
     this.courseName = course.name;
     this.goal = course.goal;
     this.items = course.items;
+    this.startForm = course.startForm || 'fish';
     this.cursorX = 300;
     this.itemIndex = 0;
     this.itemScroll = 0;
@@ -142,6 +164,7 @@ export class RushBuilderScene extends Scene {
     this.panelShift = 0;
     this.renaming = false;
     this.renameText = '';
+    this.undo = null;
     this.status = 'PICK AN ITEM, MOVE WITH ARROWS, ENTER OR CLICK TO PLACE';
     this.statusTimer = 3.6;
   }
@@ -174,7 +197,7 @@ export class RushBuilderScene extends Scene {
   }
 
   save() {
-    saveRushCourse({ goal: this.goal, items: this.items });
+    saveRushCourse({ goal: this.goal, items: this.items, startForm: this.startForm });
     this.syncCourses();
   }
 
@@ -198,6 +221,7 @@ export class RushBuilderScene extends Scene {
     this.courseName = course.name;
     this.goal = course.goal;
     this.items = course.items;
+    this.startForm = course.startForm || 'fish';
     this.cursorX = 300;
     this.cursorLift = 0;
     this.drag = null;
@@ -216,6 +240,15 @@ export class RushBuilderScene extends Scene {
     this.syncCourses();
     this.setStatus(`LOADED "${course.name}"`);
     this.game.audio.tone({ freq: 460, endFreq: 640, duration: 0.08, volume: 0.14 });
+  }
+
+  cycleStartForm() {
+    const index = RUSH_FORMS.findIndex((form) => form.key === this.startForm);
+    const next = RUSH_FORMS[(index + 1) % RUSH_FORMS.length];
+    this.startForm = next.key;
+    this.save();
+    this.setStatus(`START AS ${next.label}`);
+    this.game.audio.tone({ freq: 420, endFreq: 720, duration: 0.08, volume: 0.14 });
   }
 
   newCourse() {
@@ -323,25 +356,25 @@ export class RushBuilderScene extends Scene {
   viewScale() {
     if (!this.fitMode) return this.zoom;
     const worldEnd = this.worldEnd();
-    const worldH = GROUND_Y - AREA_TOP;
-    const availH = VIEW_H - 120;
+    const worldH = GROUND_Y;
+    const availH = VIEW_H - VIEW_TOP - VIEW_BOTTOM;
     const scale = Math.min((VIEW_W * 0.97) / worldEnd, availH / worldH);
     return clamp(scale, 0.02, 1);
   }
 
   viewOffset() {
     const scale = this.viewScale();
-    const worldH = GROUND_Y - AREA_TOP;
+    const worldH = GROUND_Y;
+    const availH = VIEW_H - VIEW_TOP - VIEW_BOTTOM;
     if (!this.fitMode) {
       const visible = VIEW_W / scale;
       const cam = clamp(this.cursorX - visible * 0.35, 0, Math.max(0, this.worldEnd() - visible));
-      return { x: -cam * scale, y: 60 + (VIEW_H - 120 - worldH * scale) / 2 - AREA_TOP * scale };
+      return { x: -cam * scale, y: VIEW_TOP + (availH - worldH * scale) / 2 };
     }
     const worldEnd = this.worldEnd();
-    const availH = VIEW_H - 120;
     return {
       x: (VIEW_W - worldEnd * scale) / 2,
-      y: 60 + (availH - worldH * scale) / 2 - AREA_TOP * scale,
+      y: VIEW_TOP + (availH - worldH * scale) / 2,
     };
   }
 
@@ -380,7 +413,7 @@ export class RushBuilderScene extends Scene {
   itemAt(x, y) {
     for (let i = this.items.length - 1; i >= 0; i -= 1) {
       const item = this.items[i];
-      const rect = rushItemRect(item, GROUND_Y, AREA_TOP);
+      const rect = rushItemRect(item, GROUND_Y, 0);
       if (x >= rect.x - 8 && x <= rect.x + rect.w + 8 && y >= rect.y - 8 && y <= rect.y + rect.h + 8) {
         return item;
       }
@@ -393,18 +426,18 @@ export class RushBuilderScene extends Scene {
     if (kind === 'rock') {
       const fake = near('fakerock') ?? near('ceilfakerock');
       if (!fake) return 0;
-      return Math.max(0, Math.round(GROUND_Y - rushItemRect(fake, GROUND_Y, AREA_TOP).y));
+      return Math.max(0, Math.round(GROUND_Y - rushItemRect(fake, GROUND_Y, 0).y));
     }
     if (kind === 'ceilrock') {
       const fake = near('ceilfakerock');
       if (fake) {
-        const rect = rushItemRect(fake, GROUND_Y, AREA_TOP);
-        return Math.max(0, Math.round(rect.y + rect.h - AREA_TOP));
+        const rect = rushItemRect(fake, GROUND_Y, 0);
+        return Math.max(0, Math.round(rect.y + rect.h));
       }
       const groundFake = near('fakerock');
       if (groundFake) {
-        const top = rushItemRect(groundFake, GROUND_Y, AREA_TOP).y;
-        return Math.max(0, Math.round(top - AREA_TOP - this.height() * 0.85));
+        const top = rushItemRect(groundFake, GROUND_Y, 0).y;
+        return Math.max(0, Math.round(top - this.height() * 0.85));
       }
       return 0;
     }
@@ -414,6 +447,17 @@ export class RushBuilderScene extends Scene {
       const rockBase = rock ? (rock.base || 0) + (rock.count || 1) * rock.h * 0.85 : 0;
       const ledgeBase = ledge ? ledge.h : 0;
       return Math.max(rockBase, ledgeBase);
+    }
+    if (kind === 'ceilpad' || kind === 'ceilgravpad') {
+      const ledge = this.items.find((it) => {
+        if (it.kind !== 'ledge') return false;
+        const r = rushItemRect(it, GROUND_Y, 0);
+        return x >= r.x && x <= r.x + r.w;
+      });
+      if (ledge) {
+        const r = rushItemRect(ledge, GROUND_Y, 0);
+        return Math.max(0, Math.round(r.y + r.h));
+      }
     }
     if (kind === 'ceilshell' || kind === 'ceilweed' || kind === 'ceilpad' || kind === 'ceilgravpad' || kind === 'ceilfakerock') {
       const rock = near('ceilrock');
@@ -475,10 +519,45 @@ export class RushBuilderScene extends Scene {
   }
 
   clear() {
+    this.snapshotUndo('CLEAR');
     this.items = [];
     this.save();
-    this.setStatus('COURSE CLEARED');
+    this.setStatus('COURSE CLEARED — UNDO TO RESTORE');
     this.game.audio.tone({ freq: 220, endFreq: 120, type: 'square', duration: 0.2, volume: 0.16 });
+  }
+
+  snapshotUndo(label) {
+    this.undo = { label, state: JSON.parse(JSON.stringify(loadRushCourses())) };
+  }
+
+  undoLast() {
+    if (!this.undo) {
+      this.setStatus('NOTHING TO UNDO');
+      return;
+    }
+    saveRushCourses(this.undo.state);
+    const state = loadRushCourses();
+    this.courses = state.courses;
+    const course = state.courses.find((entry) => entry.id === state.activeId) ?? state.courses[0];
+    if (course) this.loadCourse(course);
+    this.setStatus(`UNDID ${this.undo.label}`);
+    this.undo = null;
+    this.game.audio.tone({ freq: 520, endFreq: 780, type: 'triangle', duration: 0.12, volume: 0.16 });
+  }
+
+  deleteCourse() {
+    if (this.courses.length <= 1) {
+      this.setStatus('CANNOT DELETE YOUR ONLY COURSE');
+      return;
+    }
+    this.snapshotUndo('DELETE');
+    deleteRushCourse(this.courseId);
+    const state = loadRushCourses();
+    this.courses = state.courses;
+    const course = state.courses.find((entry) => entry.id === state.activeId) ?? state.courses[0];
+    if (course) this.loadCourse(course);
+    this.setStatus('COURSE DELETED — UNDO TO RESTORE');
+    this.game.audio.tone({ freq: 200, endFreq: 110, type: 'square', duration: 0.2, volume: 0.16 });
   }
 
   setGoal(value) {
@@ -498,7 +577,7 @@ export class RushBuilderScene extends Scene {
     const natural = rushItemRect(
       { kind, x, h: this.height(), count: 1, base: this.baseFor(kind, x), lift: 0 },
       GROUND_Y,
-      AREA_TOP,
+      0,
     );
     let lift;
     if (meta.ceiling) lift = natural.y - y;
@@ -571,6 +650,9 @@ export class RushBuilderScene extends Scene {
       else if (name === 'rename') this.startRename();
       else if (name === 'new') this.newCourse();
       else if (name === 'zoom') this.toggleZoom();
+      else if (name === 'start') this.cycleStartForm();
+      else if (name === 'undo') this.undoLast();
+      else if (name === 'del') this.deleteCourse();
       return;
     }
     if (this.sliderHit(x, y)) {
@@ -724,7 +806,7 @@ export class RushBuilderScene extends Scene {
   }
 
   drawItem(ctx, item, ghost = false) {
-    const rect = rushItemRect(item, GROUND_Y, AREA_TOP);
+    const rect = rushItemRect(item, GROUND_Y, 0);
     if (this.overview) {
       this.drawItemSimple(ctx, item, rect, ghost);
       if (this.drag && this.drag.item === item) {
@@ -882,6 +964,35 @@ export class RushBuilderScene extends Scene {
         ctx.beginPath();
         ctx.moveTo(x0, y);
         ctx.lineTo(x0 + w * 0.85, y);
+        ctx.stroke();
+      }
+    } else if (item.kind === 'launchcurrent' || item.kind === 'ceillaunchcurrent') {
+      const ceiling = item.kind === 'ceillaunchcurrent';
+      const cx = rect.x + rect.w / 2;
+      const baseY = ceiling ? rect.y : rect.y + rect.h;
+      const r = rect.w * 0.5;
+      const half = ceiling ? [0, Math.PI] : [Math.PI, TAU];
+      const dir = ceiling ? 1 : -1;
+      ctx.fillStyle = 'rgba(150, 120, 255, 0.22)';
+      ctx.beginPath();
+      ctx.arc(cx, baseY, r, half[0], half[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(210, 190, 255, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, baseY, r, half[0], half[1]);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(235, 225, 255, 0.95)';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k += 1) {
+        const off = ((this.time * 70 + k * 16) % (r * 0.9)) + r * 0.1;
+        const y = baseY + dir * off;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.45, y + dir * 7);
+        ctx.lineTo(cx, y);
+        ctx.lineTo(cx + r * 0.45, y + dir * 7);
         ctx.stroke();
       }
     } else if (item.kind === 'bubble') {
@@ -1113,6 +1224,8 @@ export class RushBuilderScene extends Scene {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#b07bff');
     } else if (kind === 'current') {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#4fd0c0');
+    } else if (kind === 'launchcurrent' || kind === 'ceillaunchcurrent') {
+      fillCircle(ctx, rect.x + rect.w / 2, rect.y + (kind === 'ceillaunchcurrent' ? 0 : rect.h), Math.max(2, rect.w / 2), '#9a7bff');
     } else if (kind === 'portal') {
       ctx.fillStyle = PORTAL_COLORS[item.form] ?? COLORS.bubble;
       ctx.fillRect(rect.x, rect.y, Math.max(rect.w, 1), Math.max(rect.h, 1));
@@ -1134,6 +1247,8 @@ export class RushBuilderScene extends Scene {
         slopeup: '#55697a',
         slopedown: '#55697a',
         current: '#4fd0c0',
+        launchcurrent: '#9a7bff',
+        ceillaunchcurrent: '#9a7bff',
         calmwater: '#5a9be0',
         choppywater: '#4fd0c0',
         frenzywater: '#ffd166',
@@ -1231,6 +1346,9 @@ export class RushBuilderScene extends Scene {
     this.renderSmallButton(ctx, COURSE_ACTIONS.rename, 'RENAME', this.renaming);
     this.renderSmallButton(ctx, COURSE_ACTIONS.new, 'NEW');
     this.renderSmallButton(ctx, COURSE_ACTIONS.zoom, this.fitMode ? 'FIT' : `${Math.round(this.zoom * 100)}%`, this.fitMode);
+    this.renderSmallButton(ctx, COURSE_ACTIONS.start, `START ${START_FORM_LABELS[this.startForm] ?? 'FISH'}`, this.startForm !== 'fish');
+    this.renderSmallButton(ctx, COURSE_ACTIONS.undo, 'UNDO', this.undo != null);
+    this.renderSmallButton(ctx, COURSE_ACTIONS.del, 'DELETE');
   }
 
   renderList(ctx) {
@@ -1332,7 +1450,7 @@ export class RushBuilderScene extends Scene {
     ctx.lineTo(worldRight, GROUND_Y);
     ctx.stroke();
     for (const item of this.items) {
-      const rect = rushItemRect(item, GROUND_Y, AREA_TOP);
+      const rect = rushItemRect(item, GROUND_Y, 0);
       if (rect.x + rect.w < worldLeft - 60 || rect.x > worldRight + 60) continue;
       this.drawItem(ctx, item);
     }
@@ -1342,7 +1460,7 @@ export class RushBuilderScene extends Scene {
     ctx.lineWidth = 1.5 / scale;
     ctx.setLineDash([6 / scale, 6 / scale]);
     ctx.beginPath();
-    ctx.moveTo(this.cursorX, AREA_TOP);
+    ctx.moveTo(this.cursorX, 0);
     ctx.lineTo(this.cursorX, GROUND_Y + 10);
     ctx.stroke();
     ctx.setLineDash([]);

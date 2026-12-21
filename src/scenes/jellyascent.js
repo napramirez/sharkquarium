@@ -20,6 +20,7 @@ export class JellyAscentScene extends MinigameScene {
       vy: 0,
       pulseTimer: 0,
       pulsePhase: 0,
+      age: 0,
       radius: 20,
     };
     this.rings = [];
@@ -89,6 +90,7 @@ export class JellyAscentScene extends MinigameScene {
     jelly.vy += JELLY_ASCENT.gravity * dt;
     jelly.pulseTimer = Math.max(0, jelly.pulseTimer - dt);
     jelly.pulsePhase += dt * 2.4;
+    jelly.age += dt;
     if (input.wasPressed('up1') || input.wasPressed('confirm')) this.pulse();
     if (input.isDown('up1') && jelly.pulseTimer <= 0) this.pulse();
     if (input.pointer.down) this.pulse();

@@ -25,6 +25,20 @@ const noop = () => {};
 const windowTarget = makeEventTarget();
 const canvasTarget = makeEventTarget();
 
+const badNum = (label, ...vals) => {
+  for (const v of vals) {
+    if (typeof v === 'number' && !Number.isFinite(v)) {
+      throw new Error(`non-finite argument to ${label}: ${vals.join(', ')}`);
+    }
+  }
+};
+const badRadius = (label, ...vals) => {
+  for (const v of vals) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
+      throw new Error(`invalid radius for ${label}: ${vals.join(', ')}`);
+    }
+  }
+};
 const drawingContext = new Proxy(
   {},
   {
@@ -33,7 +47,33 @@ const drawingContext = new Proxy(
       if (property === 'canvas') return canvas;
       if (property === 'measureText') return () => ({ width: 0 });
       if (property === 'createLinearGradient' || property === 'createRadialGradient') {
-        return () => ({ addColorStop: noop });
+        return (...a) => {
+          badNum(property, ...a);
+          return { addColorStop: noop };
+        };
+      }
+      if (property === 'arc') {
+        return (x, y, r, ...rest) => {
+          badNum('arc', x, y, ...rest);
+          badRadius('arc', r);
+        };
+      }
+      if (property === 'arcTo') {
+        return (x1, y1, x2, y2, r) => {
+          badNum('arcTo', x1, y1, x2, y2);
+          badRadius('arcTo', r);
+        };
+      }
+      if (property === 'ellipse') {
+        return (x, y, rx, ry, ...rest) => {
+          badNum('ellipse', x, y, ...rest);
+          badRadius('ellipse', rx, ry);
+        };
+      }
+      if (property === 'roundRect') {
+        return (x, y, w, h, ...r) => {
+          badNum('roundRect', x, y, w, h);
+        };
       }
       return noop;
     },
@@ -1059,10 +1099,11 @@ async function main() {
   assert.equal(game.scene.menu.items[37].label, 'THE SUNFISH DRIFT', 'the sunfish tank should join the list');
   assert.equal(game.scene.menu.items[38].label, 'THE BLACK SWALLOWER', 'the black swallower tank should join the list');
   assert.equal(game.scene.menu.items[39].label, 'THE EVOLUTION TANK', 'the evolution tank should join the list');
-  assert.equal(game.scene.menu.items[40].label, 'MUTANT HORRORS', 'the mutant horrors submenu should join the tank list');
-  assert.equal(game.scene.menu.items[40].action, 'mutants', 'the mutant horrors row should open the submenu, not a normal run');
-  assert.equal(game.scene.menu.items[41].label, 'EMPTY TANK', 'the tank list should include every tank');
-  game.scene.menu.setIndex(40, false);
+  assert.equal(game.scene.menu.items[40].label, 'THE FLOODED SCHOOL', 'the flooded school tank should join the list');
+  assert.equal(game.scene.menu.items[41].label, 'MUTANT HORRORS', 'the mutant horrors submenu should join the tank list');
+  assert.equal(game.scene.menu.items[41].action, 'mutants', 'the mutant horrors row should open the submenu, not a normal run');
+  assert.equal(game.scene.menu.items[42].label, 'EMPTY TANK', 'the tank list should include every tank');
+  game.scene.menu.setIndex(41, false);
   await tapKey('Enter');
   await frames(3);
   assert.equal(game.currentSceneName, 'mutantselect', 'the mutant horrors row should open its submenu');
@@ -1076,14 +1117,14 @@ async function main() {
     game.scene.menu.bounds.some((b) => b.index === 1),
     'the REEF tank should be reachable without scrolling',
   );
-  game.scene.menu.setIndex(41, false);
+  game.scene.menu.setIndex(42, false);
   await frames(1);
   assert.ok(game.scene.menu.scroll > 0, 'reaching EMPTY TANK should scroll the list');
-  const emptyRow = game.scene.menu.bounds.find((b) => b.index === 41);
+  const emptyRow = game.scene.menu.bounds.find((b) => b.index === 42);
   assert.ok(emptyRow, 'the EMPTY TANK row should be in the window');
   movePointer(emptyRow.x + emptyRow.width / 2, emptyRow.y + emptyRow.height / 2);
   await frames(2);
-  assert.equal(game.scene.menu.index, 41, 'pointer hover should select EMPTY TANK in the list');
+  assert.equal(game.scene.menu.index, 42, 'pointer hover should select EMPTY TANK in the list');
   await clickAt(emptyRow.x + emptyRow.width / 2, emptyRow.y + emptyRow.height / 2);
   await frames(5);
   assert.equal(game.currentSceneName, 'play', 'clicking EMPTY TANK should start the play scene');
@@ -1560,6 +1601,308 @@ async function main() {
   await tapKey('Escape');
   await frames(5);
   assert.equal(game.currentSceneName, 'tanks', 'escape should leave the flood tank');
+
+  game.changeScene('school');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'school', 'the flooded school tank should open');
+  const schoolTank = game.scene;
+  assert.equal(schoolTank.phase, 'cutscene', 'the flooded school should open on its cutscene');
+  assert.ok(schoolTank.worldW > 1500 && schoolTank.worldH > 800, 'the school should build a labyrinth world');
+  assert.ok(schoolTank.walls.length > 20, 'the school should build corridor walls');
+  assert.equal(schoolTank.lockers.length, 12, 'the school should line the halls with lockers');
+  assert.equal(schoolTank.doors.length, 6, 'the school should hold six classrooms');
+  assert.equal(schoolTank.shards, 0, 'the school should start with no keyshards');
+  await frames(30);
+  await tapKey('Enter');
+  await frames(3);
+  assert.equal(schoolTank.phase, 'play', 'skipping the cutscene should begin the search');
+  assert.equal(schoolTank.view, 'hall', 'the search should start in the halls');
+
+  const locker = schoolTank.lockers.find((entry) => entry.items.some((item) => item.kind === 'plate'));
+  schoolTank.player.x = locker.x;
+  schoolTank.player.y = locker.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolTank.view, 'locker', 'pressing E at a locker should open it');
+  const plate = schoolTank.interior.items.find((item) => item.kind === 'plate' && !item.taken);
+  await clickAt(plate.x, plate.y);
+  await frames(3);
+  assert.equal(schoolTank.platesHeld, 1, 'clicking a plate should stash it');
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolTank.view, 'hall', 'E should close the locker');
+
+  const shardDoor = schoolTank.doors.find((entry) => entry.items.some((item) => item.kind === 'shard'));
+  schoolTank.player.x = shardDoor.x;
+  schoolTank.player.y = shardDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolTank.view, 'classroom', 'E at a classroom should enter it');
+  const shard = schoolTank.interior.items.find((item) => item.kind === 'shard' && !item.taken);
+  await clickAt(shard.x, shard.y);
+  await frames(3);
+  assert.equal(schoolTank.shards, 1, 'clicking a keyshard should collect it');
+  assert.equal(schoolTank.pendingHunt, true, 'a keyshard should draw the monster');
+  schoolTank.player.x = 480;
+  schoolTank.player.y = 360;
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolTank.view, 'hall', 'leaving the classroom should return to the halls');
+  assert.equal(schoolTank.monster.state, 'hunt', 'taking a keyshard should start the hunt');
+  assert.equal(schoolTank.monsterActive, true, 'carrying a keyshard out should wake the halls monster');
+
+  schoolTank.platesHeld = 2;
+  await clickAt(schoolTank.player.x, schoolTank.player.y);
+  await frames(3);
+  assert.ok(schoolTank.lure, 'a click with a plate should drop a distraction');
+  assert.equal(schoolTank.platesHeld, 1, 'dropping a plate should spend it');
+  assert.equal(schoolTank.monster.state, 'lure', 'a dropped plate should lure the monster');
+
+  schoolTank.player.x = schoolTank.exitDoor.x + 20;
+  schoolTank.player.y = schoolTank.exitDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.ok(!schoolTank.keyBuilt, 'the exit should stay chained without the full key');
+
+  schoolTank.shards = 3;
+  schoolTank.keyBuilt = true;
+  schoolTank.player.x = schoolTank.exitDoor.x + 20;
+  schoolTank.player.y = schoolTank.exitDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolTank.phase, 'escape', 'the built key should open the exit');
+  for (let i = 0; i < 600 && schoolTank.phase === 'escape'; i += 1) await frames(1);
+  assert.equal(schoolTank.phase, 'results', 'escaping should reach the results screen');
+  assert.equal(schoolTank.won, true, 'escaping the school should count as a win');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the school should return to the tanks');
+
+  game.changeScene('school');
+  await frames(5);
+  const schoolRooms = game.scene;
+  await frames(30);
+  await tapKey('Enter');
+  await frames(3);
+  assert.equal(schoolRooms.monsterActive, false, 'the halls monster should stay hidden until a keyshard is carried out');
+  assert.ok(schoolRooms.doors.some((d) => d.kind === 'bathroom'), 'the school should hold a washroom');
+  assert.ok(schoolRooms.doors.some((d) => d.kind === 'office'), 'the school should hold a principal office');
+  assert.ok(schoolRooms.doors.some((d) => d.kind === 'cafeteria'), 'the school should hold a cafeteria');
+
+  const bathDoor = schoolRooms.doors.find((d) => d.kind === 'bathroom');
+  schoolRooms.player.x = bathDoor.x;
+  schoolRooms.player.y = bathDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'bathroom', 'E at the washroom should enter it');
+  assert.equal(schoolRooms.interior.kind, 'bathroom', 'the washroom interior should be a bathroom');
+  schoolRooms.noise = 0;
+  await frames(6);
+  assert.ok(!schoolRooms.interiorActive(), 'the clog should stay down while the water is still');
+  schoolRooms.noise = 1;
+  await frames(6);
+  assert.ok(schoolRooms.interiorActive(), 'the clog should rise when the water is loud');
+  schoolRooms.player.x = schoolRooms.interior.hide.x;
+  schoolRooms.player.y = schoolRooms.interior.hide.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(2);
+  assert.equal(schoolRooms.hiding, true, 'E at the stall should hide you');
+  assert.ok(!schoolRooms.interiorActive(), 'hiding should quiet the washroom');
+  schoolRooms.hiding = false;
+  schoolRooms.player.x = 480;
+  schoolRooms.player.y = 430;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'hall', 'E away from the stall should leave the washroom');
+
+  const officeDoor = schoolRooms.doors.find((d) => d.kind === 'office');
+  schoolRooms.player.x = officeDoor.x;
+  schoolRooms.player.y = officeDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'office', "E at the office should enter it");
+  assert.equal(schoolRooms.interior.kind, 'office', 'the office interior should be an office');
+  await frames(4);
+  assert.ok(schoolRooms.interiorActive(), 'the principal watches you out in the open');
+  schoolRooms.hiding = true;
+  await frames(4);
+  assert.ok(!schoolRooms.interiorActive(), 'hiding under the desk should break the principal gaze');
+  schoolRooms.hiding = false;
+  schoolRooms.player.x = 200;
+  schoolRooms.player.y = 430;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'hall', 'E away from the desk should leave the office');
+
+  const cafeDoor = schoolRooms.doors.find((d) => d.kind === 'cafeteria');
+  schoolRooms.player.x = cafeDoor.x;
+  schoolRooms.player.y = cafeDoor.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'cafeteria', 'E at the cafeteria should enter it');
+  assert.equal(schoolRooms.interior.kind, 'cafeteria', 'the cafeteria interior should be a cafeteria');
+  await frames(6);
+  assert.ok(schoolRooms.interiorActive(), 'the lunchlady should stalk the cafeteria');
+  assert.ok(schoolRooms.interiorMonster.present, 'the lunchlady should rise in the cafeteria');
+  schoolRooms.interiorMonster.mode = 1;
+  schoolRooms.interiorMonster.wind = 0;
+  schoolRooms.interiorMonster.modeTimer = 0.01;
+  await frames(4);
+  assert.equal(schoolRooms.interiorMonster.mode, 2, 'the lunchlady should wind up and lunge');
+  schoolRooms.interiorMonster.mode = 0;
+  schoolRooms.interiorMonster.modeTimer = 5;
+  schoolRooms.player.x = schoolRooms.interior.hide.x;
+  schoolRooms.player.y = schoolRooms.interior.hide.y;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(2);
+  assert.equal(schoolRooms.hiding, true, 'E at the freezer should hide you');
+  assert.ok(!schoolRooms.interiorActive(), 'hiding should stop the lunchlady');
+  schoolRooms.hiding = false;
+  schoolRooms.player.x = 200;
+  schoolRooms.player.y = 430;
+  await frames(2);
+  await tapKey('KeyE');
+  await frames(3);
+  assert.equal(schoolRooms.view, 'hall', 'E away from the freezer should leave the cafeteria');
+
+  schoolRooms.lure = null;
+  schoolRooms.hiding = false;
+  schoolRooms.monsterActive = true;
+  schoolRooms.firstAggro = true;
+  schoolRooms.aggro = false;
+  schoolRooms.rumble = 0.9;
+  await frames(2);
+  assert.ok(schoolRooms.nearMiss > 0, 'the first time it locks on it should only lunge past you');
+  schoolRooms.monster.reveal = 0;
+  schoolRooms.glimpseTimer = 0;
+  schoolRooms.glimpses = [];
+  await frames(3);
+  assert.ok(schoolRooms.glimpses.length >= 1, 'the halls should conjure false glimpses');
+  schoolRooms.respawn();
+  assert.equal(schoolRooms.monsterActive, false, 'a catch should send the halls monster back into hiding until the next keyshard');
+
+  const loreTexts = new Set();
+  for (const locker of schoolRooms.lockers) {
+    for (const item of locker.items) if (item.kind === 'lore') loreTexts.add(item.text);
+  }
+  for (const door of schoolRooms.doors) {
+    for (const item of door.items) if (item.kind === 'lore') loreTexts.add(item.text);
+  }
+  assert.equal(loreTexts.size, 4, 'every lore entry should be reachable in the flooded school');
+
+  schoolRooms.chooseResult('tanks');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the flooded school TANKS result button should return to the tanks');
+
+  game.changeScene('thermocline');
+  await frames(4);
+  const thermo = game.scene;
+  assert.equal(thermo.phase, 'intro', 'the thermocline should open on a cutscene');
+  await tapKey('Enter');
+  await frames(2);
+  assert.equal(thermo.phase, 'play', 'skipping should begin the thermocline dive');
+  thermo.heat = 1;
+  thermo.hunter.x = thermo.player.x;
+  thermo.hunter.y = thermo.player.y;
+  await frames(2);
+  assert.equal(thermo.phase, 'scare', 'running hot should let the thermal-hunter take the diver');
+  for (let i = 0; i < 200 && thermo.phase === 'scare'; i += 1) await frames(1);
+  assert.equal(thermo.phase, 'play', 'a catch should respawn the thermocline dive');
+  thermo.player.x = thermo.exitX;
+  await frames(2);
+  assert.equal(thermo.phase, 'outro', 'reaching the hatch should play the thermocline ending');
+  for (let i = 0; i < 600 && thermo.phase === 'outro'; i += 1) await frames(1);
+  assert.equal(thermo.won, true, 'surviving the thermocline should win');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the thermocline should return to the tanks');
+
+  game.changeScene('whiteout');
+  await frames(4);
+  const white = game.scene;
+  assert.equal(white.phase, 'intro', 'whiteout should open on a cutscene');
+  await tapKey('Enter');
+  await frames(2);
+  assert.equal(white.phase, 'play', 'skipping should begin the whiteout dive');
+  white.storm = 2;
+  white.player.x = white.exitX - 200;
+  white.player.y = 110;
+  white.hunter.x = white.player.x;
+  white.hunter.y = white.player.y;
+  await frames(2);
+  assert.equal(white.phase, 'scare', 'the thing should take an exposed diver in a whiteout');
+  for (let i = 0; i < 200 && white.phase === 'scare'; i += 1) await frames(1);
+  assert.equal(white.phase, 'play', 'a catch should respawn the whiteout dive');
+  white.storm = 0;
+  white.player.x = white.exitX;
+  await frames(2);
+  assert.equal(white.phase, 'outro', 'reaching the exit should play the whiteout ending');
+  for (let i = 0; i < 600 && white.phase === 'outro'; i += 1) await frames(1);
+  assert.equal(white.won, true, 'reaching the exit should win the whiteout');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'whiteout should return to the tanks');
+
+  game.changeScene('ballast');
+  await frames(4);
+  const ballast = game.scene;
+  assert.equal(ballast.phase, 'intro', 'the ballast should open on a cutscene');
+  await tapKey('Enter');
+  await frames(2);
+  assert.equal(ballast.phase, 'play', 'skipping should begin the ballast dive');
+  ballast.noise = 1;
+  ballast.hunter.x = ballast.player.x;
+  ballast.hunter.y = ballast.player.y;
+  await frames(2);
+  assert.equal(ballast.phase, 'scare', 'thrusting should let the pressure-hunter find the diver');
+  for (let i = 0; i < 200 && ballast.phase === 'scare'; i += 1) await frames(1);
+  assert.equal(ballast.phase, 'play', 'a catch should respawn the ballast dive');
+  ballast.noise = 0;
+  ballast.player.x = ballast.exitX;
+  await frames(2);
+  assert.equal(ballast.phase, 'outro', 'ascending should play the ballast ending');
+  for (let i = 0; i < 600 && ballast.phase === 'outro'; i += 1) await frames(1);
+  assert.equal(ballast.won, true, 'reaching the ascent line should win');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the ballast should return to the tanks');
+
+  game.changeScene('seconddive');
+  await frames(4);
+  const dive = game.scene;
+  assert.equal(dive.phase, 'intro', 'the second dive should open on its tape cutscene');
+  await tapKey('Enter');
+  await frames(2);
+  assert.equal(dive.phase, 'play', 'skipping should begin the second dive');
+  const loopBefore = dive.loop;
+  dive.patrollers[0].dir = 0;
+  dive.patrollers[0].phase = 0;
+  dive.player.x = dive.patrollers[0].x;
+  dive.player.y = 270;
+  await frames(2);
+  assert.equal(dive.phase, 'scare', 'a sweeping thing should end the loop');
+  for (let i = 0; i < 200 && dive.phase === 'scare'; i += 1) await frames(1);
+  assert.equal(dive.phase, 'play', 'death should restart the loop');
+  assert.equal(dive.loop, loopBefore + 1, 'each death should bump the loop counter');
+  dive.player.x = dive.exitX;
+  await frames(2);
+  assert.equal(dive.phase, 'outro', 'reaching the exit should break the loop');
+  for (let i = 0; i < 600 && dive.phase === 'outro'; i += 1) await frames(1);
+  assert.equal(dive.won, true, 'escaping the loop should win');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the second dive should return to the tanks');
 
   game.changeScene('watcher');
   await frames(5);
@@ -3289,9 +3632,9 @@ async function main() {
   await tapKey('Enter');
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'settings should open the theatre');
-  assert.equal(game.scene.menu.items.length, 26, 'the theatre should list every cutscene plus back');
+  assert.equal(game.scene.menu.items.length, 38, 'the theatre should list every cutscene plus back');
   assert.deepEqual(
-    game.scene.menu.items.slice(0, 25).map((item) => item.label),
+    game.scene.menu.items.slice(0, 37).map((item) => item.label),
     [
       'GAME TRAILER',
       'SHARKQUARIUM: THE MOVIE',
@@ -3312,12 +3655,24 @@ async function main() {
       'DESCENT: JELLY',
       'DESCENT: NAUTILUS',
       'DESCENT: FRESHWATER',
+      'DESCENT: THE THERMOCLINE',
+      'DESCENT: WHITEOUT',
+      'DESCENT: THE BALLAST',
+      'DESCENT: THE SECOND DIVE',
       'DAWN BREAKS',
       'LABYRINTH TRAILER',
       'WRECK ARRIVAL',
       'MEGASQUID ENDING',
       'THE ESCAPE',
       'THE RISING',
+      'THE THERMOCLINE',
+      'THE THERMOCLINE — ENDING',
+      'WHITEOUT',
+      'WHITEOUT — ENDING',
+      'THE BALLAST',
+      'THE BALLAST — ENDING',
+      'THE SECOND DIVE',
+      'THE SECOND DIVE — ENDING',
     ],
     'the theatre should name every cutscene',
   );
@@ -3359,6 +3714,18 @@ async function main() {
     'theatre',
     'skipping the rising cutscene should return to the theatre',
   );
+
+  const thEndIdx = game.scene.menu.items.findIndex((item) => item.label === 'THE THERMOCLINE — ENDING');
+  assert.ok(thEndIdx >= 0, 'the theatre should offer the thermocline ending');
+  game.scene.menu.setIndex(thEndIdx);
+  await tapKey('Enter');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'thermocline', 'the thermocline ending should play from the theatre');
+  assert.equal(game.scene.phase, 'outro', 'the thermocline ending should open on the outro');
+  await frames(70);
+  await tapKey('Escape');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'theatre', 'skipping the thermocline ending should return to the theatre');
 
   await tapKey('ArrowDown');
   assert.equal(
@@ -3696,17 +4063,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'the intro should return to the theatre');
 
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
-  await tapKey('ArrowDown');
+  game.scene.menu.setIndex(game.scene.menu.items.findIndex((item) => item.label === 'DESCENT: REEF'));
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'DESCENT: REEF',
@@ -3721,7 +4078,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'a theatre descent should return to the theatre');
 
-  for (let i = 0; i < 19; i += 1) await tapKey('ArrowDown');
+  game.scene.menu.setIndex(game.scene.menu.items.findIndex((item) => item.label === 'DAWN BREAKS'));
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'DAWN BREAKS',
@@ -3735,7 +4092,7 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'the dawn cutscene should return to the theatre');
 
-  for (let i = 0; i < 20; i += 1) await tapKey('ArrowDown');
+  game.scene.menu.setIndex(game.scene.menu.items.findIndex((item) => item.label === 'LABYRINTH TRAILER'));
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'LABYRINTH TRAILER',
@@ -3759,7 +4116,7 @@ async function main() {
     'a theatre trailer should not count as a minigame round',
   );
 
-  for (let i = 0; i < 21; i += 1) await tapKey('ArrowDown');
+  game.scene.menu.setIndex(game.scene.menu.items.findIndex((item) => item.label === 'WRECK ARRIVAL'));
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'WRECK ARRIVAL',
@@ -3787,7 +4144,7 @@ async function main() {
     'a theatre arrival should not count as a minigame round',
   );
 
-  for (let i = 0; i < 22; i += 1) await tapKey('ArrowDown');
+  game.scene.menu.setIndex(game.scene.menu.items.findIndex((item) => item.label === 'MEGASQUID ENDING'));
   assert.equal(
     game.scene.menu.items[game.scene.menu.index].label,
     'MEGASQUID ENDING',
@@ -10185,6 +10542,48 @@ async function main() {
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.subSpin.mid > 0, 'the hydroswing middle propeller should always spin');
+  courseRun.subVel = { top: 0, bot: 0 };
+  courseRun.player.vy = -1000;
+  courseRun.update(1 / 60);
+  const botVel = courseRun.subVel.bot;
+  assert.ok(botVel > 0, 'the hydroswing bottom propeller should spin while rising');
+  courseRun.player.vy = 1000;
+  courseRun.update(1 / 60);
+  assert.ok(
+    courseRun.subVel.bot > 0 && courseRun.subVel.bot < botVel,
+    'the hydroswing propeller should ease down before stopping',
+  );
+
+  courseRun.clicks = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('PointerPrimary');
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.clicks >= 1, 'reef rush should count the player clicks');
+  courseRun.game.input.pressed.clear();
+
+  assert.ok(courseRun.attempts >= 1, 'reef rush should number the current attempt');
+  const attemptsBefore = courseRun.attempts;
+  courseRun.buildRound();
+  assert.equal(courseRun.attempts, attemptsBefore + 1, 'a retry should bump the attempt counter');
+
+  courseRun.fromBuilder = true;
+  const savedScrollX = courseRun.scrollX;
+  courseRun.scrollX = 0;
+  const seededTrail = [];
+  for (let i = 0; i < 1300; i += 1) seededTrail.push({ x: -100000 + i, y: 100 });
+  courseRun.telemetry = { trail: seededTrail, jumps: [], landings: [], death: null };
+  const firstTrailX = courseRun.telemetry.trail[0].x;
+  courseRun.dying = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(
+    courseRun.telemetry.trail[0].x,
+    firstTrailX,
+    'a long builder trajectory should keep its starting point',
+  );
+  courseRun.telemetry = null;
+  courseRun.fromBuilder = false;
+  courseRun.scrollX = savedScrollX;
 
   courseRun.form = 'fish';
   courseRun.sacaSkin = { key: 'boxfish', body: '#3c424a', accent: '#151515' };
@@ -10197,7 +10596,7 @@ async function main() {
   courseRun.jumpBuffer = 0.2;
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
-  assert.ok(courseRun.boxPropVel > 0, 'the boxfish propeller should kick when the fish jumps');
+  assert.ok(courseRun.boxPropVel > 0, 'the AUV propeller should kick when the fish jumps');
 
   courseRun.items = [];
   courseRun.obstacles = courseRun.items;

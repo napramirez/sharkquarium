@@ -76,6 +76,54 @@ const CUTSCENES = [
     scene: 'trenchexplore',
     params: { rising: true, from: 'theatre' },
   },
+  {
+    label: 'THE THERMOCLINE',
+    blurb: 'A VENT-FIELD DESCENT — STAY IN THE COLD',
+    scene: 'thermocline',
+    params: { introOnly: true, from: 'theatre' },
+  },
+  {
+    label: 'THE THERMOCLINE — ENDING',
+    blurb: 'THE SUIT VENTS — THE THERMOCLINE TAKES IT',
+    scene: 'thermocline',
+    params: { outro: true, from: 'theatre' },
+  },
+  {
+    label: 'WHITEOUT',
+    blurb: 'REACH A SHELTER LAMP BEFORE THE BLOW',
+    scene: 'whiteout',
+    params: { introOnly: true, from: 'theatre' },
+  },
+  {
+    label: 'WHITEOUT — ENDING',
+    blurb: 'THE STORM BREAKS — THE ICE IS EMPTY',
+    scene: 'whiteout',
+    params: { outro: true, from: 'theatre' },
+  },
+  {
+    label: 'THE BALLAST',
+    blurb: 'THRUST, AND THE WATER TELLS IT WHERE YOU ARE',
+    scene: 'ballast',
+    params: { introOnly: true, from: 'theatre' },
+  },
+  {
+    label: 'THE BALLAST — ENDING',
+    blurb: 'YOU VENT BALLAST — THE WATER GOES QUIET',
+    scene: 'ballast',
+    params: { outro: true, from: 'theatre' },
+  },
+  {
+    label: 'THE SECOND DIVE',
+    blurb: 'IT ENDS AT 01:30 — EVERY TIME',
+    scene: 'seconddive',
+    params: { introOnly: true, from: 'theatre' },
+  },
+  {
+    label: 'THE SECOND DIVE — ENDING',
+    blurb: 'THE TAPE RECORDS YOU SURFACING',
+    scene: 'seconddive',
+    params: { outro: true, from: 'theatre' },
+  },
 ];
 
 const GAUNTLET_ROW = {

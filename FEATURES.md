@@ -140,15 +140,19 @@ Requirements:
   pufferfish dodgeball, and labyrinth. A **SHOP TRAILER** stages the shop itself in
   motion: nine shots that cycle the thirteen colors, head and body trinkets, the six
   trails and forty-eight dive buddies, and the twelve auras live across a seven-creature
-  lineup, bracketed by sea-coin, playpass, and play-now cards. A **WRECK ARRIVAL**
-  reel plays the labyrinth's opening: the eight divers swim in to the sunken liner and
+  lineup, bracketed by sea-coin, playpass, and play-now cards. The theatre also lists the three
+  seasonal greeting trailers, the COGNITO HAZARDS intro page, the twelve DESCENT cards, and an
+  intro plus an ending cutscene for each of the four cutscene horror tanks (THE THERMOCLINE,
+  WHITEOUT, THE BALLAST, THE SECOND DIVE). A **WRECK ARRIVAL**
+  reel plays the labyrinth's opening: the ten divers swim in to the sunken liner and
   the MEGASQUID rises out of the dark behind it.
 - SHOP (always on the menu) sells character colors, accessories, and the playpasses:
   `Left`/`Right` browses the color and pass catalogs, and `Enter` buys with enough sea
   coins.
 - MINIGAMES appears on the menu once PLAYPASS 1 is owned; it hosts the local races,
   tag, dodgeball, labyrinth, puffer ball, roundup, stealth, jelly, cleanup, and trench
-  games (§10). The six arcade games charge sea-coin tickets at the door.
+  games (§10). The ticketed games (the arcade games, REEF RUSH and BOSS RUSH) charge
+  sea-coin tickets at the door.
 - PETS TANK appears on the menu — and in the tank select — once PLAYPASS 3 is owned: the
   special-play tank where you feed the sea creatures (§5.40).
 - ENDLESS DIVE appears with PLAYPASS 4: the full gauntlet opens from the menu with **no
@@ -195,12 +199,12 @@ Requirements:
 | LORE          | THE WRECK, THE TANKS, THE DIVERS, THE HAZARDS, THE MUTANT HORRORS, THE DEEP & THE REEF, THE MINIGAMES, THE MODES, THE MIRROREALM, THE COGNITO       | The story codex: every character, level, and mode name with its lore and a picture of the creature beside it; the **groups sit in a scroll list on the left** (Left/Right switches group, and the **mouse wheel scrolls whichever list it is over**), Up/Down steps entries (with an n/m counter), long entries split onto extra pages you turn with Enter, and Esc returns to the menu |
 | Shop          | COLOR picker, CREATURE, HEAD, BODY, TRAIL, DIVE BUDDIES, AURA, EMOTES, PLAYPASS, PLAYER, COSTUMES, BACK | Left/Right browses the selected shelf and Enter buys/wears with sea coins (pass cosmetics equip for free); EMOTES is a set of cheap (≤15 coin) performances — equip one and press **V** in a dive to play it (CHAIN-FIN TRANSFORM yanks the belly rip cord to slide the chainsaw visor on, then off after three seconds); the playpass adds MINIGAMES to the menu |
 | Minigames     | COMPETITIONS (2P RACE), RACE (1P), TAG (2P + 5 CPU), TAG SOLO (1P + 5 CPU), PUFFERFISH DODGEBALL (2P), DODGEBALL SOLO (1P), LABYRINTH (2P), LABYRINTH SOLO (1P), PUFFER BALL (2P), PUFFER BALL VS CPU (1P), SCHOOL ROUNDUP (1P), JELLY ASCENT (1P), STEALTH DIVE (2P), STEALTH DIVE SOLO (1P), REEF CLEANUP (2P), REEF CLEANUP SOLO (1P), DRESS UP BATTLE (2P), TRENCH DIVE (1P), TRENCH EXPLORE (1P), THE POD (1P), REEF RUSH — LEVELS, REEF RUSH (1P), REEF RUSH — ENDLESS (1P), REEF RUSH — MY TRACK (1P), REEF RUSH — MY COURSE (1P), REEF RUSH — START MODE, REEF RUSH — COURSE BUILDER, BOSS RUSH (1P), WRAP THE PRESENTS (1P)†, SANTA'S NET (1P)†, JACK-O'-LANTERN HUNT (1P)‡, SPECTRE SWEEP (1P)‡, MIDNIGHT FIREWORKS (1P)§, CONFETTI RUSH (1P)§, BLOSSOM DRIFT (1P)¶, SUNSET SURF (1P)‖, AI CHAT (CPU), MUTATOR: OFF/ON, RECORDS, BACK | Listed when the competitions playpass is owned; every game has a singleplayer variant beside its two-player mode. The arcade games charge a sea-coin ticket on every entry from this menu (the bank and each price are shown); the free games never charge. REEF RUSH is the original rhythm-runner (one-click jump, cone-shell spikes, cube-rock blocks, an original hand-authored course in the classic rhythm-runner pacing), REEF RUSH — MY TRACK runs it on a course built from the player's saved composer song, REEF RUSH — LEVELS is a sideways-scrolling shelf with eleven demonstration levels (one per portal mode, plus BUBBLES, BUBBLE PADS and PORTALS) plus five original hand-built levels (each level opens a paged briefing before the run, and a first clear plays an end cutscene and unlocks a free skin), REEF RUSH — MY COURSE runs a hand-built course and COURSE BUILDER is its editor, REEF RUSH — ENDLESS runs a procedurally generated, never-ending course with ramping speed and periodic boss waves, REEF RUSH — START MODE opens a picker (`src/scenes/rushstart.js`) that sets which portal mode every run starts as — saved to SETTINGS and applied to the classic, endless, MY TRACK and MY COURSE runs, while the demonstration levels keep their own starting swimmer — BOSS RUSH chains every horror boss into one gauntlet (also ticketed), MUTATOR opens the modifier picker, RECORDS opens the best-time board, and TAG LEADERBOARD opens the tag taggers/runners board. †WRAP THE PRESENTS and SANTA'S NET are CHRISTMAS-mode exclusives; ‡JACK-O'-LANTERN HUNT and SPECTRE SWEEP are HALLOWEEN-mode exclusives; §MIDNIGHT FIREWORKS and CONFETTI RUSH are NEW YEAR-mode exclusives; ¶BLOSSOM DRIFT is a SPRING-mode exclusive and ‖SUNSET SURF a SUMMER-mode exclusive. Each only appears while its mode is on. THE POD is a coastal hide-and-seek where a pod of five dolphins sweeps the water and you must duck inside the coral clumps to survive every sweep. AI CHAT (CPU) opens a chat with FINN, the CPU you dive with — its bubbles are yellow with black text and yours are light blue with gray text; FINN answers real questions about tanks, minigames, the shop, difficulty and more, and now remembers your name, does math, tells jokes and riddles, reacts to your mood, recommends a game, and follows up on the last topic. The SELECT list scrolls with the arrow keys and the mouse wheel. |
-| Tank select   | CO-OP: OFF/ON, REEF TANK, STINGRAY TANK, DEEP SEA TANK, ARCTIC TANK, KELP FOREST TANK, JELLY TANK, NAUTILUS TANK, FRESHWATER TANK, ABYSS TRENCH TANK, REEF SWARM QUEEN, RAYCAST TANK, MYSTERIOUSLY QUIET TANK, THE ESCAPE, THE WATCHER, THE TRENCH MOUTH, PREHISTORIC TANK, PLAYTOY EXPLORATION, MANTA RAY GLIDE, COASTAL TANK, HERMIT CRAB HOLD, THE LIGHTHOUSE, THE PRESSURE, THE CLEANER STATION, THE MIGRATION, DEAD CALM, THE TWILIGHT TANK, THE HAGFISH BLOOM, THE OARFISH, THE WHALE FALL, THE GOBLIN DEEP, THE MIRROREALM, THE ARCHER'S MANGROVE, THE THRESHER'S LAGOON, THE SAWFISH FLATS, THE TIDE-POOL WALKER, THE FROGFISH GARDEN, THE SUNFISH DRIFT, THE BLACK SWALLOWER, THE EVOLUTION TANK, MUTANT HORRORS (a submenu of ten original flesh-horror tanks), COGNITO HAZARDS (a submenu of six looking-horrors), PETS TANK (with playpass 3), EMPTY TANK, MUTATOR: OFF/ON, BACK | ESC or BACK returns to the menu; choosing a tank starts it immediately. ABYSS TRENCH and REEF SWARM QUEEN run boss arenas (the leviathan and the swarm queen), RAYCAST runs the first-person wreck maze, MYSTERIOUSLY QUIET is the horror stealth tank, THE ESCAPE is its standalone escape chase, THE WATCHER is the look-away horror tank, THE TRENCH MOUTH is the anchor-against-the-gulp horror tank, PREHISTORIC TANK is the playable-lungfish chase, PLAYTOY EXPLORATION is the sunken toy-liner exploration tank (Anchor-Pack tool), MANTA RAY GLIDE is a flap-to-glide ring run, COASTAL TANK is a camouflage stealth dive where the cuttlefish grabs sea slugs with its feeding tentacles while turtles drift through the brightest blue water, HERMIT CRAB HOLD is a shell-swapping seabed crawl, THE LIGHTHOUSE is a shadow-stealth tower climb under a sweeping beam, THE PRESSURE is a vent-to-vent depth descent, THE CLEANER STATION is a clean-the-clients symbiosis run past parasites and a lurker, THE MIGRATION is a stay-in-the-school current ride, DEAD CALM is a pistol-shrimp platformer over a mutagenic seabed stalked by an eyeless vibration-hunter, THE TWILIGHT TANK is a glow-stealth swim where a hatchetfish baits a light-hunting stoplight loosejaw with bioluminescent decoys, THE HAGFISH BLOOM is a scent-stealth swim where a gray Caridean shrimp hides its fear-scent from a blind slime-knot and washes in clean currents, THE OARFISH is a minimalist crossing where you must swim slowly to keep a colossal ribbon's lateral line calm, THE WHALE FALL is a scavenger stealth run where you play a Japanese juvenile spider crab picking a carcass clean while a sixgill shark circles, THE GOBLIN DEEP is a pitch-black hunt where you play the stoplight loosejaw, eating shrimp to charge a stoplight meter you toggle with E to cast a red ray that reveals swarms of squids, while a slow goblin shark shoots its jaws out at short range, THE MIRROREALM is the creepy tank \u2014 a spectral shard shows a reflection that is not yours (press and hold E to close your eyes), then you wake in a dark mirror of home where you shine your stoplight (E) to burn REFLECTRES into flakes and glass shards, pass a checkpoint cutscene with the anglerfish friend, and fight twisted white versions of your friends (shark, stingray, cuttlefish) and last of all yourself before the GRIMSHARD shatters, THE ARCHER'S MANGROVE has you spit water jets to knock insects off mangroves past a needlefish, THE THRESHER'S LAGOON pits a sardine against a tail-whipping thresher shark, THE SAWFISH FLATS has you sweep a toothed rostrum through the sand past a bull shark, THE TIDE-POOL WALKER is a mudskipper that hops onto the mud and dives back to shake a crab, THE FROGFISH GARDEN is a camouflaged angler that lures prey to its mouth past a moray, THE SUNFISH DRIFT is a great sinking ocean sunfish that must surface for air between jellyfish while dodging a sea lion, THE BLACK SWALLOWER is a baiting dodge run where you play a sardine and steer the lunging swallower through schools of fish and squid to defeat it, THE EVOLUTION TANK lets you pick a depth region and a lineage and eat your way up a real evolution chain (cookiecutter shark to ray to shark; copepod to krill to shrimp; jelly to octopus to squid; plankton to hatchetfish to loosejaw to dragonfish), and MUTANT HORRORS opens a submenu of ten original flesh-horror tanks (THE GRAFT, THE BROODMOTHER, THE SPINE, THE EYESWARM, THE MOULT, THE PUPIL, THE MUTAGEN, THE HARVEST, THE SOMATIC, and THE TERATOMA), each with its own monster and gimmick. **COGNITO HAZARDS** opens a submenu of six original **gaze-monsters** — THE LID, THE AUDIENCE, THE UNDERSTUDY, THE FRAME, THE WITNESS and THE GALLERY — things that **kill, stun, or drag you into a dark dimension merely by being looked at**: cross each hall to the EXIT while a **GAZE meter** fills when a hazard sits in your view, and manage it by **holding `E` to close your eyes**, **tapping Space to blink**, or turning away (THE AUDIENCE and THE FRAME drag you into a short shard-hunt when the meter fills). Every one of the **twenty-one deep-sea and reef codex creatures** also has a **playable tank of its own** — VAMPIRE SQUID TANK, BARRELEYE TANK, … up to BOBBIT QUEEN TANK — where you free-swim as that creature, collect bubbles and dodge jellyfish. The list is long, so it **scrolls in a fixed window** (with up/down caret hints) as you move the selection, keeping the highlighted tank always on screen. MUTATOR opens the modifier picker; each tank card shows your best time/score |
+| Tank select   | CO-OP: OFF/ON, REEF TANK, STINGRAY TANK, DEEP SEA TANK, ARCTIC TANK, KELP FOREST TANK, JELLY TANK, NAUTILUS TANK, FRESHWATER TANK, ABYSS TRENCH TANK, REEF SWARM QUEEN, RAYCAST TANK, MYSTERIOUSLY QUIET TANK, THE ESCAPE, THE WATCHER, THE TRENCH MOUTH, PREHISTORIC TANK, PLAYTOY EXPLORATION, MANTA RAY GLIDE, COASTAL TANK, HERMIT CRAB HOLD, THE LIGHTHOUSE, THE PRESSURE, THE CLEANER STATION, THE MIGRATION, DEAD CALM, THE TWILIGHT TANK, THE HAGFISH BLOOM, THE OARFISH, THE WHALE FALL, THE GOBLIN DEEP, THE MIRROREALM, THE ARCHER'S MANGROVE, THE THRESHER'S LAGOON, THE SAWFISH FLATS, THE TIDE-POOL WALKER, THE FROGFISH GARDEN, THE SUNFISH DRIFT, THE BLACK SWALLOWER, THE EVOLUTION TANK, THE FLOODED SCHOOL, THE THERMOCLINE, WHITEOUT, THE BALLAST, THE SECOND DIVE, MUTANT HORRORS (a submenu of ten original flesh-horror tanks), COGNITO HAZARDS (a submenu of six looking-horrors), PETS TANK (with playpass 3), EMPTY TANK, MUTATOR: OFF/ON, BACK | ESC or BACK returns to the menu; choosing a tank starts it immediately. ABYSS TRENCH and REEF SWARM QUEEN run boss arenas (the leviathan and the swarm queen), RAYCAST runs the first-person wreck maze, MYSTERIOUSLY QUIET is the horror stealth tank, THE ESCAPE is its standalone escape chase, THE WATCHER is the look-away horror tank, THE TRENCH MOUTH is the anchor-against-the-gulp horror tank, PREHISTORIC TANK is the playable-lungfish chase, PLAYTOY EXPLORATION is the sunken toy-liner exploration tank (Anchor-Pack tool), THE FLOODED SCHOOL is a blind-monster school-survey where a freshwater stingray forges a key from keyshards while a mega, eyeless thing hunts by the scent of rust, THE THERMOCLINE, WHITEOUT, THE BALLAST and THE SECOND DIVE are four cutscene horror story tanks (heat, weather, pressure and a time loop), MANTA RAY GLIDE is a flap-to-glide ring run, COASTAL TANK is a camouflage stealth dive where the cuttlefish grabs sea slugs with its feeding tentacles while turtles drift through the brightest blue water, HERMIT CRAB HOLD is a shell-swapping seabed crawl, THE LIGHTHOUSE is a shadow-stealth tower climb under a sweeping beam, THE PRESSURE is a vent-to-vent depth descent, THE CLEANER STATION is a clean-the-clients symbiosis run past parasites and a lurker, THE MIGRATION is a stay-in-the-school current ride, DEAD CALM is a pistol-shrimp platformer over a mutagenic seabed stalked by an eyeless vibration-hunter, THE TWILIGHT TANK is a glow-stealth swim where a hatchetfish baits a light-hunting stoplight loosejaw with bioluminescent decoys, THE HAGFISH BLOOM is a scent-stealth swim where a gray Caridean shrimp hides its fear-scent from a blind slime-knot and washes in clean currents, THE OARFISH is a minimalist crossing where you must swim slowly to keep a colossal ribbon's lateral line calm, THE WHALE FALL is a scavenger stealth run where you play a Japanese juvenile spider crab picking a carcass clean while a sixgill shark circles, THE GOBLIN DEEP is a pitch-black hunt where you play the stoplight loosejaw, eating shrimp to charge a stoplight meter you toggle with E to cast a red ray that reveals swarms of squids, while a slow goblin shark shoots its jaws out at short range, THE MIRROREALM is the creepy tank \u2014 a spectral shard shows a reflection that is not yours (press and hold E to close your eyes), then you wake in a dark mirror of home where you shine your stoplight (E) to burn REFLECTRES into flakes and glass shards, pass a checkpoint cutscene with the anglerfish friend, and fight twisted white versions of your friends (shark, stingray, cuttlefish) and last of all yourself before the GRIMSHARD shatters, THE ARCHER'S MANGROVE has you spit water jets to knock insects off mangroves past a needlefish, THE THRESHER'S LAGOON pits a sardine against a tail-whipping thresher shark, THE SAWFISH FLATS has you sweep a toothed rostrum through the sand past a bull shark, THE TIDE-POOL WALKER is a mudskipper that hops onto the mud and dives back to shake a crab, THE FROGFISH GARDEN is a camouflaged angler that lures prey to its mouth past a moray, THE SUNFISH DRIFT is a great sinking ocean sunfish that must surface for air between jellyfish while dodging a sea lion, THE BLACK SWALLOWER is a baiting dodge run where you play a sardine and steer the lunging swallower through schools of fish and squid to defeat it, THE EVOLUTION TANK lets you pick a depth region and a lineage and eat your way up a real evolution chain (cookiecutter shark to ray to shark; copepod to krill to shrimp; jelly to octopus to squid; plankton to hatchetfish to loosejaw to dragonfish), and MUTANT HORRORS opens a submenu of ten original flesh-horror tanks (THE GRAFT, THE BROODMOTHER, THE SPINE, THE EYESWARM, THE MOULT, THE PUPIL, THE MUTAGEN, THE HARVEST, THE SOMATIC, and THE TERATOMA), each with its own monster and gimmick. **COGNITO HAZARDS** opens a submenu of six original **gaze-monsters** — THE LID, THE AUDIENCE, THE UNDERSTUDY, THE FRAME, THE WITNESS and THE GALLERY — things that **kill, stun, or drag you into a dark dimension merely by being looked at**: cross each hall to the EXIT while a **GAZE meter** fills when a hazard sits in your view, and manage it by **holding `E` to close your eyes**, **tapping Space to blink**, or turning away (THE AUDIENCE and THE FRAME drag you into a short shard-hunt when the meter fills). Every one of the **twenty-one deep-sea and reef codex creatures** also has a **playable tank of its own** — VAMPIRE SQUID TANK, BARRELEYE TANK, … up to BOBBIT QUEEN TANK — where you free-swim as that creature, collect bubbles and dodge jellyfish. The list is long, so it **scrolls in a fixed window** (with up/down caret hints) as you move the selection, keeping the highlighted tank always on screen. MUTATOR opens the modifier picker; each tank card shows your best time/score |
 | Settings      | CO-OP TANK SELECT switch, DIFFICULTY selector, VOLUME slider, SFX switch, 3D MODE switch, FIRST PERSON MODE switch, CUTE MODE switch, SCREEN SHAKE switch, SCREEN FLASH switch, REDUCE MOTION switch, CHRISTMAS MODE switch, HALLOWEEN MODE switch, NEW YEAR MODE switch, SPRING MODE switch, SUMMER MODE switch, 8-BIT MODE switch, MEME MODE switch, MOBILITE MODE switch, MOBILITE RIGHT THUMB switch, MOBILITE BIG BUTTONS switch, COLORBLIND HAZARDS switch, TRACK PLAYER, CUTSCENE THEATRE, BACK | Toggles co-op tank select, picks EASY/NORMAL/HARD/APOCALYPTIC WIPEOUT/FRANTIC FRENZY (Left/Right or click), adjusts master volume plus SFX, renders every object and background in 3D (extruded volumes, sphere bubbles, a perspective floor) and tilts the canvas, and switches every dive and minigame to a fullscreen, pointer-locked first-person raycast view from the selected creature (diver hidden, cursor hidden, mouse looks endlessly, WASD steers, a corner minimap); CUTE MODE gives every creature blush and a floating heart, gives every enemy model a big-eyed smiling cartoon face that blinks, drifts pink glow over the water, and replaces the horror tanks' jump scares with a pastel big-eyed card while damping shake, zoom, and flash (it does the job of the old REDUCE MOTION switch); the seasonal modes (SPRING, SUMMER, CHRISTMAS, HALLOWEEN, NEW YEAR) swap the soundtrack, menu particles, enemy hats, cosmetics, and theatre trailers; COLORBLIND HAZARDS swaps the red/green danger cues for a high-contrast palette and stamps shape-coded chevrons on hazards; 8-BIT MODE renders everything to a tiny blocky pixel buffer with chiptune audio; MEME MODE sprinkles original comic pop-up words, speed lines and goofy captions over every screen and renames every creature in the codex and shop (shark SHIRCK, stingray WATER PANCAKE, squid SQUITT, shrimp SHROMP, crab CROMB, jelly JIGGLE BLUB BLUB, nautilus VERY OLD SQUITT, cuttlefish THAT ONE TOY LOOKIN SQUITT, dolphin AIR BREATHING FIH, turtle TURDLE, everything else FEH); MOBILITE MODE adds large on-screen WASD, SPACE, E and ESC buttons (W up, A left, S down, D right) and **hides the on-screen joystick** (the pad is the movement) and forces 3D, first person, 8-bit and the course builder off, with MOBILITE RIGHT THUMB moving the pad to the right side (A stays on the left and D on the right) and MOBILITE BIG BUTTONS enlarging it; SCREEN SHAKE, SCREEN FLASH and REDUCE MOTION independently damp camera shake, full-screen flashes and fast camera motion; opens the track player or the cutscene theatre (a **scrollable list** of every replayable cutscene, with wheel/arrow paging like the main menu); the list scrolls with the arrow keys or the mouse wheel; preferences persist |
 | Track player  | MENU TRACK, REEF TRACK, STINGRAY TRACK, DEEP SEA TRACK, ARCTIC TRACK, KELP TRACK, PETS TRACK, JELLY TRACK, FRESHWATER TRACK, NAUTILUS TRACK, LABYRINTH TRACK, QUIET TRACK, REEF RUSH TRACK, MY TRACK, RUSH MY TRACK, EDIT MY TRACK, BACK | Plays or stops any level theme through the shared sequencer; the selected track shows its mood and BPM, the playing one shows a live equalizer; MY TRACK plays (or stops) the saved composition, RUSH MY TRACK runs REEF RUSH on a course built from it, and EDIT MY TRACK opens the builder; ESC returns to settings and the chosen track keeps playing |
-| Cutscene theatre | GAME TRAILER, SHARKQUARIUM: THE MOVIE, ALL-TANK GAMEPLAY, TANK TRAILERS, MINIGAME TRAILERS, SHOP TRAILER, INTRO SPLASH, DESCENT: REEF, DESCENT: STINGRAY, DESCENT: DEEP SEA, DESCENT: ARCTIC, DESCENT: KELP FOREST, DESCENT: JELLY, DESCENT: NAUTILUS, DESCENT: FRESHWATER, DAWN BREAKS, LABYRINTH TRAILER, WRECK ARRIVAL, MEGASQUID ENDING, THE ESCAPE, THE RISING, BACK | Replays any cutscene on demand without reaching it in play; each cutscene returns to the theatre when skipped or finished; SHARKQUARIUM: THE MOVIE is the longest cut — every tank and minigame in one ~55 s feature — ALL-TANK GAMEPLAY cuts the whole gauntlet into one run, TANK TRAILERS opens a nested nine-tank page of three-shot cut-downs, MINIGAME TRAILERS does the same for race, tag, dodgeball, and labyrinth, SHOP TRAILER tours the shop shelves with live-cycling colors, trinkets, trails, buddies, and auras, WRECK ARRIVAL stages the divers' arrival before the MEGASQUID appears on cue, THE ESCAPE replays the flooded-lab glass-shatter finale, and THE RISING replays the megasquid tearing a wreck apart |
+| Cutscene theatre | GAME TRAILER, SHARKQUARIUM: THE MOVIE, ALL-TANK GAMEPLAY, TANK TRAILERS, MINIGAME TRAILERS, COGNITO HAZARDS, SHOP TRAILER, MERRY CHRISTMAS, HAPPY HALLOWEEN, HAPPY NEW YEAR, INTRO SPLASH, DESCENT: REEF, DESCENT: STINGRAY, DESCENT: DEEP SEA, DESCENT: ARCTIC, DESCENT: KELP FOREST, DESCENT: JELLY, DESCENT: NAUTILUS, DESCENT: FRESHWATER, DESCENT: THE THERMOCLINE, DESCENT: WHITEOUT, DESCENT: THE BALLAST, DESCENT: THE SECOND DIVE, DAWN BREAKS, LABYRINTH TRAILER, WRECK ARRIVAL, MEGASQUID ENDING, THE ESCAPE, THE RISING, THE THERMOCLINE, THE THERMOCLINE — ENDING, WHITEOUT, WHITEOUT — ENDING, THE BALLAST, THE BALLAST — ENDING, THE SECOND DIVE, THE SECOND DIVE — ENDING, BACK | Replays any cutscene on demand without reaching it in play; each cutscene returns to the theatre when skipped or finished; SHARKQUARIUM: THE MOVIE is the longest cut — every tank and minigame in one ~55 s feature — ALL-TANK GAMEPLAY cuts the whole gauntlet into one run, TANK TRAILERS opens a nested nine-tank page of three-shot cut-downs, MINIGAME TRAILERS does the same for race, tag, dodgeball, and labyrinth, COGNITO HAZARDS opens a nested page of the six looking-horror intros, the three seasonal greeting trailers (MERRY CHRISTMAS, HAPPY HALLOWEEN, HAPPY NEW YEAR) play the holiday shorts, the twelve DESCENT rows play each tank's descent cutscene (the eight original tanks plus the four cutscene horror tanks), and each of the four cutscene horror tanks (THE THERMOCLINE, WHITEOUT, THE BALLAST, THE SECOND DIVE) also has an intro row and an — ENDING row, SHOP TRAILER tours the shop shelves with live-cycling colors, trinkets, trails, buddies, and auras, WRECK ARRIVAL stages the divers' arrival before the MEGASQUID appears on cue, THE ESCAPE replays the flooded-lab glass-shatter finale, and THE RISING replays the megasquid tearing a wreck apart |
 | Dawn cutscene | —                                    | Plays when the freshwater goal is met; ENTER returns to the menu |
-| Labyrinth arrival | —                                 | Plays once after the labyrinth picker and replays from the theatre: all eight playable creatures swim in to the sunken liner, then the MEGASQUID rises out of the dark and its glowing yellow eye locks onto them; ENTER skips straight into the part |
+| Labyrinth arrival | —                                 | Plays once after the labyrinth picker and replays from the theatre: all ten playable creatures swim in to the sunken liner, then the MEGASQUID rises out of the dark and its glowing yellow eye locks onto them; ENTER skips straight into the part |
 | Labyrinth ending | —                                 | Plays after escaping all seven labyrinth parts: the MEGASQUID tangles in the wreck and sinks into the trench as the eight creatures escape; ENTER skips to the results |
 | Aquarium builder | DIVE AS (character), CHILL MODE, ITEM, UNDO, CLEAR ALL, LABYRINTH MODE, BACK | Left/Right cycles the dive character on the DIVE AS row or the palette on the ITEM row; clicking the tank places the current item with no cap (habitats are single-instance); Enter on DIVE AS dives as the chosen creature (Esc surfaces); CHILL MODE turns residents peaceful and persists; LABYRINTH MODE raises a seeded wreck course (gates, tunnels, stubs, supports, cracks, beams) that blocks the diver in DIVE AS, and adds nine hand-placed wreck pieces to the palette — walls, stubs, supports, and two tentacle bursters that spear out and knock the diver back; every change saves immediately |
 | Play          | —                                    | HUD visible; Esc opens the pause overlay                              |
@@ -237,10 +241,10 @@ Two standalone tanks sit at the bottom of the tank select:
   research lab that the alien attacked**, laid out like the labyrinth in scrolling
   **sections with checkpoint masts**: metal bulkheads split by swim-through gaps, dead
   consoles and canisters strewn across the flooded decks, and flickering warning lights. It
-  opens with a **diver picker** (all eight playable creatures) and an **arrival cutscene**:
+  opens with a **diver picker** (all ten playable creatures) and an **arrival cutscene**:
   an **intergalactic atom rift tears open in the lab** and the **ECHOEEL comes through**
   it — driven here when its home planet ran out of prey — just as the
-  **eight divers arrive**. It
+  **ten divers arrive**. It
   is banked from **checkpoint masts**: pass one and it lights up, and if the ECHOEEL
   catches you the jumpscare plays and you **respawn at the last mast** instead of losing
   the run. A really dark-grey, finless, eyeless **ECHOEEL** — a long,
@@ -313,6 +317,61 @@ Two standalone tanks sit at the bottom of the tank select:
   masts** respawn you when the maw takes you, and picking up **sea coin bubbles** clears
   each stretch on the way to the exit (with the shared darkness, heartbeat, and
   **FIRST PERSON MODE** fogged raycast).
+- **THE FLOODED SCHOOL** — a standalone **exploration** tank (not a run) that opens on a
+  **cutscene**: a **small town floods in a flash flood**, and **years later the fish live in
+  the drowned town** — but they **keep clear of the town's school**, swearing something
+  roams its halls. You are a **curious FRESHWATER STINGRAY** (the same model as the
+  freshwater tank) who goes in to see. The school is a **labyrinth of halls** you swim **back
+  and forth like a platformer** (WASD or arrow keys), lined with an **interactive
+  background**: **lockers** (press **`E`** to look **inside one**, for **RUSTED PLATES** and
+  lore) and **doorways** (`E` to step **into a classroom, a washroom, or the principal's
+  office**), each room holding **LORE** or a **KEYSHARD**. Gather **three keyshards** (one
+  hidden in each of a classroom, a washroom, and the office) to forge the **key** and **open
+  the chained exit**. **Every room kind has its own different-looking, different-functioning
+  monster**: the **CLASSROOM** is stalked by the pale, mega **NAMELESS** — a blind moray
+  that **hunts by the rust-scent of keyshards** (and follows you whenever the **floor
+  rumbles**) and noses in as **head and neck**, and the halls **stay quiet until you carry a
+  keyshard out of a room** (it then **slips back into hiding once it catches you**, so the
+  only way it ever appears is a keyshard-room exit); the **WASHROOM** hides **THE CLOG**, a
+  bloated, tendriled drain-thing with a ring of tiny teeth that **hunts by sound** (keep
+  still or the splashing brings it); and the **PRINCIPAL'S OFFICE** holds **THE PRINCIPAL**,
+  a gaunt, towering column with a **vertical tooth-lined maw** and a long many-fingered arm
+  that **hunts by sight** — it watches the whole time you're in the open, so **hide under the
+  desk** to break its gaze; and the **CAFETERIA** is home to **THE LUNCHLADY**, a huge
+  many-armed cook with a **wide toothy grin** and two glowing eyes who **lunges on a hungry
+  rhythm** (she winds up, then dashes at where you were — keep moving, and duck into the
+  **freezer**). Every room has its own **hiding spot** (**cabinet**, shower
+  **stall**, **under-the-desk**, or **freezer**) that freezes you to break the hunt. The halls are
+  **MEGA-sized and blind**, **crammed** and **felt before they're seen**: the **screen
+  rumbles**, the **heartbeat quickens** (both **panned to where it is**), a low **ambient
+  dread** of creaks, drips and groans plays, and the dark sometimes conjures a **false
+  glimpse** of one of the four monsters — and the **first time it locks onto you it only
+  lunges past**. Progress **escalates** it: each keyshard **tightens your light**, quickens
+  the heartbeat and speeds it up, and **once the key is forged it is relentless**. Search the
+  **lockers for RUSTED PLATES** and **drop one with a LEFT CLICK** in the halls to **lure it
+  away**; **`E`** opens lockers, enters rooms and hides, and a **LEFT CLICK** also **picks
+  up** plates, keyshards, and lore. The walls carry **claw-scratches, missing-student
+  posters and rust-stains**. Escape the school to win.
+- **THE THERMOCLINE** — a cutscene horror story tank. It opens on a **dive-log briefing**
+  over a **vent field** and ends on a **steam-eruption outro**. The twist is **heat**: the
+  thing down here is **blind and reads body temperature, not light**, so your **HEAT meter**
+  (climbing as you swim and in hot **vents**) is the tell, and the **cold pockets** are your
+  only cover — cool down and it loses you. Reach the **exit hatch** to win (a catch sends you
+  back to the last checkpoint, cooler).
+- **WHITEOUT** — a cutscene horror story tank framed as an **ice-station log** (a briefing
+  intro, a "the storm breaks" outro). An **eleven-second weather cycle** brings a **whiteout**
+  that kills visibility; in the blow the thing **hunts**, and the only safe places are the
+  **shelter lamps** — be **under a lamp** when it hits or it takes you. Reach the far exit.
+- **THE BALLAST** — a cutscene horror story tank framed as a **survey-drone log** at crush
+  depth (a briefing intro, a "you vent ballast" outro). It senses **pressure, not sight or
+  sound**, so **thrusting makes a noise** on the **WATER PRESSURE** meter and **gliding
+  (neutral buoyancy) keeps you invisible** — tap to steer, then drift. Reach the **ascent
+  line**.
+- **THE SECOND DIVE** — a cutscene horror story tank told as a **recovered dive tape** (an
+  intro where **your own tape ends at 01:30**, an outro where the tape records you
+  **surfacing**). You **relive the same 90 seconds**: the same current, the same **five
+  sweeping things** on a **fixed, learnable pattern**. Dying **rewinds the tape and bumps the
+  LOOP counter**; learn the pattern and reach the exit before 01:30 to break the loop.
 - **PREHISTORIC TANK** — you play a **lungfish** fleeing through deep time in three
   thirds. The **first third** is the **Devonian sea**: swim from a **DUNKLEOSTEUS** while
   dodging floating **ammonites** — touching one knocks you back, but letting the armored
@@ -1746,10 +1805,10 @@ The SHOP (always on the menu) persists under `sharkquarium.shop` as
     equip for free).
   - PLAYPASS 6 unlocks PET PLAY: three rare pets (golden bubble-fish, baby shark, ghost
     jelly) and trained fetching — every snack a pet eats counts twice.
-  - PLAYPASS 7 unlocks TRAILS: the five swim wakes browsed on the shop's TRAIL row.
-  - PLAYPASS 8 unlocks DIVE BUDDIES: the twenty-five floating buddies browsed on the shop's
-    DIVE BUDDIES row, covering the five favourites plus mini versions of every playable
-    creature (wearing the playable shape and color) and every enemy, plus a mini cuttlefish.
+  - PLAYPASS 7 unlocks TRAILS: the six swim wakes browsed on the shop's TRAIL row.
+  - PLAYPASS 8 unlocks DIVE BUDDIES: the forty-eight floating buddies browsed on the shop's
+    DIVE BUDDIES row, covering the favourites plus mini versions of every playable
+    creature (wearing the playable shape and color), every enemy, and the deep-sea codex creatures, plus a mini cuttlefish and the MINI MEGASQUID.
   - PLAYPASS 9 unlocks the AQUARIUM BUILDER: decorate your own tank with decor, pets,
     enemies, and habitats, then dive in as any of the ten playable creatures.
   - PLAYPASS 10 unlocks the CUTTLEFISH PACK: the cuttlefish hat, plush cuttlefish, and
@@ -1917,9 +1976,9 @@ MINIGAMES hosts the unlocked passes. The COMPETITIONS pass unlocks the arcade:
   drag them under — **that ends the run for everyone**. Escaping every player is what
   opens the next part, and clearing the seventh with nobody caught wins the bonus — which
   plays the **ending cutscene** in two beats: first the wreck collapses around the
-  entangled MEGASQUID as all eight creatures (shark, stingray, squid, shrimp, crab, jelly,
-  nautilus, cuttlefish) race clear with the wreck's planks tumbling; then the scene cuts to a distance
-  view where the seven survivors float in the foreground and look back at the liner
+  entangled MEGASQUID as all ten creatures (shark, stingray, squid, shrimp, crab, jelly,
+  nautilus, cuttlefish, dolphin, sea turtle) race clear with the wreck's planks tumbling; then the scene cuts to a distance
+  view where the ten survivors float in the foreground and look back at the liner
   perched on a ledge, and the wreck and the MEGASQUID topple off the rim and sink into the
   dark trench. ENTER skips straight to
   the results. The floor is scarred with
@@ -1951,7 +2010,7 @@ MINIGAMES hosts the unlocked passes. The COMPETITIONS pass unlocks the arcade:
   blinking now and then. The results panel lists each
   player's fate and offers PLAY AGAIN or MINIGAMES.
 
-The six arcade games (tickets in the payouts note below):
+The arcade games (tickets in the payouts note below):
 
 - PUFFER BALL — puffer volleyball: bump the spiked seed through the tiny slot in the far
   goal wall, first to three. Both goals are walled pockets with front frames — only the
@@ -2016,7 +2075,7 @@ The six arcade games (tickets in the payouts note below):
 - REEF RUSH — an **original rhythm-runner** through a neon reef (not a Geometry Dash clone:
   its own name, art, music, and courses). The reef auto-scrolls and the fish auto-runs; **one
   left-click (or Space) jumps**. Its hazards and pickups are all original sea pieces, laid out
-  on the beat of its own driving theme: **SHELL** and low **SEAWEED** are ground spikes (with
+  on the beat of its own driving theme: **SHELL** (a proper **cone shell** — a pointed spire with whorl bands and a flared aperture lip) and low **SEAWEED** are ground spikes (with
   matching **CEILING SHELL** and **CEILING WEED** hanging down from the roof), **ROCK** is a
   floor block you land on and **CEILING ROCK** is a matching block that hangs from the roof
   (both stack), **PEARL** is a collectible, the **PRESSURE BUBBLE** is an air pickup — click
@@ -2031,7 +2090,8 @@ The six arcade games (tickets in the payouts note below):
   just above the floor to just under the roof, and the **SLOPE UP** / **SLOPE DOWN** ramps
   carry the swimmer smoothly uphill or downhill. **PORTAL** pieces transform you into one
   of eight swimmer **modes** — a plain **FISH** portal turns you back into the normal fish —
-  with their own movement — **STINGRAY** (spam the click to straight-fly), **DART
+  with their own movement — **STINGRAY** (a free-flying swimmer: hold to fly **up**, release to
+  **swim down** — it no longer sinks under gravity but eases into each direction), **DART
   EEL** (the Nautilus Tank's zip-eel head on a body that trails behind along the path it has
   swum, rendered with the moray eel's own trail; hold to climb, tap for a small zig, and it
   dives back down on its own — but a **rock or ceiling rock is fatal**), **CRAB** (each click flips
@@ -2042,7 +2102,8 @@ The six arcade games (tickets in the payouts note below):
   while touching a surface), **JELLY** (tap to hop; holding
   does nothing and it sinks back, so spam the click to hover; a **ceiling rock is safe to touch** —
   it rests under it instead of dying), **NAUTILUS** (a **swing**: each click
-  **swings a wave down**, the next click a **wave up**, so it travels in **wavy lines**; it **rests**
+  **swings a wave down**, the next click a **wave up**, so it travels in **wavy lines** — and it is
+  **floaty**, easing into each wave instead of snapping; it **rests**
   on the floor/ceiling and a **ceiling rock's underside**, and **lands on a floating ledge's top or
   bottom face** — but **the ends of a ledge**, the **side of any rock**, and shells/weeds are
   **fatal**; it puffs a water-and-bubble jet from its funnel, slanted up before a drop and
@@ -2054,7 +2115,9 @@ The six arcade games (tickets in the payouts note below):
   **GRAVITY PORTAL** pieces flip you upside-down and **NORMAL GRAVITY PORTAL** pieces set gravity
   back to normal, regardless of mode.
   The **STINGRAY** mode uses the game's own **spotted-ray model** and skin (drawn smaller) so
-  it matches the Stingray Tank, and the HUD shows your current mode. Reach the distance marker
+  it matches the Stingray Tank, and the HUD shows your current mode, a running **CLICKS**
+  counter that tallies every jump/click you have made that run, and an **ATTEMPT** counter
+  that numbers each try and bumps on every restart. Reach the distance marker
   to win. Difficulty renames the settings tiers **CALM / CHOPPY / RIPTIDE / MAELSTROM / FRANTIC FRENZY** and
   scales speed, gap spacing, and spike height. Costs 40 sea coins.
 - **REEF RUSH — LEVELS** is a **sideways-scrolling** shelf of original hand-built courses
@@ -2077,9 +2140,9 @@ The six arcade games (tickets in the payouts note below):
   are endless-only — the main SHOP lists them as **EARN IN REEF RUSH — ENDLESS** and will not sell them.
 - **REEF RUSH — SHOP — FORM TABS** — the REEF RUSH SHOP is split into a **tab per portal form** (FISH,
   STINGRAY, ZIP EEL, CRAB, URCHIN, JELLY, NAUTILUS, MANTIS SHRIMP, CUTTLEFISH; Up/Down switches form,
-  Left/Right picks a skin, Enter or click wears it). Besides the FISH tab's RUSH colors — and the **BOXFISH** (a **dark-grey square** fish with **black flecks**, two **white upswept horns**, a **glowing red eye**, a **periscope**, and a **down-angled propeller at the back that kicks on every jump** instead of a tail) — each form tab
+  Left/Right picks a skin, Enter or click wears it). Besides the FISH tab's RUSH colors — and the **AUV** (a **dark-grey square** hull with **black flecks**, a **black trapezoid on the top and bottom**, a **glowing red eye**, a **periscope**, and a **down-angled propeller at the back that kicks on every jump** in place of a tail) — each form tab
   can wear a **cross-over creature skin**: the **ZIP EEL** can become a **STOPLIGHT LOOSEJAW** (its body trails behind it like the zip eel, via the head-only `drawLoosejawHead` plus the trail), the
-  **NAUTILUS** an **AMMONITE** or a **HYDROSWING** (a dark-grey hull with a **glowing red eye** set high on its right, a **periscope**, a **three-slit bubble vent** with a **door** above it at the back, and **three spinning fans** — the middle one always turns, the bottom one spins while rising, the top one while diving), the **STINGRAY** a **DOLPHIN**, and the **URCHIN** a **PUFFERFISH** (each
+  **NAUTILUS** an **AMMONITE** or a **HYDROSWING** (a dark-grey hull with a **glowing red eye** set high on its right, a **periscope**, a **three-slit bubble vent** with a **door** above it at the back, and **three spinning fans** — the middle one always turns, the bottom one spins while rising, and the top one while diving, each of those two **spinning up and spooling down smoothly** when gravity flips instead of snapping on/off), the **STINGRAY** a **DOLPHIN**, and the **URCHIN** a **PUFFERFISH** (each
   tab also has the form's original look). Picks are saved per form and only change how that portal form
   looks in REEF RUSH — they never touch any other tank.
 - **REEF RUSH — MY TRACK** turns the composer's saved song into a course: **3 loops** of the
@@ -2147,7 +2210,7 @@ solo dodgeball survives its 45-second target, or labyrinth escapes all seven par
 `w/t MINIGAMES WON`. They never touch the best score or the dive stats.
 
 The arcade games charge a ticket at the door: **PUFFER BALL 25, SCHOOL ROUNDUP 30,
-JELLY ASCENT 30, STEALTH DIVE 35, REEF CLEANUP 40, TRENCH DIVE 45, TRENCH EXPLORE 50, REEF RUSH 40** sea coins
+JELLY ASCENT 30, STEALTH DIVE 35, REEF CLEANUP 40, TRENCH DIVE 45, TRENCH EXPLORE 50, REEF RUSH 40, BOSS RUSH 60** sea coins
 (`MINIGAME_FEES`). The ticket is charged by the MINIGAMES menu on **every entry** — exit
 to the menu and entering again pays again; `PLAY AGAIN` after a round stays inside the
 paid session. The menu shows the bank, each price (red when unaffordable), and quotes the

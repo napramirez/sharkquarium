@@ -40,12 +40,12 @@ const DIFFICULTY_NAMES = {
 
 const FORM_PHYSICS = {
   fish: { gravity: 1, jump: 1 },
-  stingray: { gravity: 0.22, thrust: 1500 },
+  stingray: { swim: 470, dive: 330, swimEase: 4 },
   eel: { dart: 320, tap: 0.09 },
   crab: { gravity: 1 },
   urchin: { drift: 900 },
   jelly: { gravity: 0.62, hop: 540, cooldown: 0.1 },
-  nautilus: { gravity: 0.42, drift: 380, noContact: true, waveSpeed: 3.2, waveEase: 9 },
+  nautilus: { gravity: 0.42, drift: 380, noContact: true, waveSpeed: 2.6, waveEase: 3.5 },
   shrimp: { gravity: 1, low: 0.55, high: 0.85, chargeTime: 0.45, lift: 3000 },
   cuttlefish: { gravity: 0.24, thrust: 1400, noContact: true },
 };
@@ -233,6 +233,19 @@ function drawBoxfish(ctx, radius, pose = {}) {
     ctx.arc(fx * s, fy * s, s * 0.1, 0, TAU);
     ctx.fill();
   }
+  ctx.fillStyle = fleck;
+  ctx.strokeStyle = '#181b1f';
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.54, dir * s);
+    ctx.lineTo(s * 0.54, dir * s);
+    ctx.lineTo(s * 0.34, dir * (s + s * 0.36));
+    ctx.lineTo(-s * 0.34, dir * (s + s * 0.36));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
   const pulse = 0.6 + 0.4 * Math.sin(age * 6);
   ctx.fillStyle = `rgba(255, 46, 46, ${0.18 * pulse})`;
   ctx.beginPath();
@@ -252,22 +265,6 @@ function drawBoxfish(ctx, radius, pose = {}) {
   ctx.strokeStyle = '#181b1f';
   ctx.lineWidth = Math.max(1, s * 0.05);
   ctx.strokeRect(-s * 0.32, -s * 1.38, s * 0.42, s * 0.16);
-  ctx.fillStyle = '#f7f7f2';
-  ctx.strokeStyle = '#c9c6ba';
-  ctx.lineWidth = Math.max(1, s * 0.05);
-  for (let i = 0; i < 2; i += 1) {
-    ctx.save();
-    ctx.translate(s * (0.12 + i * 0.42), -s);
-    ctx.rotate(0.32 - i * 0.16);
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.12, 0);
-    ctx.lineTo(s * 0.12, 0);
-    ctx.lineTo(0, -s * 0.8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
 }
 
 export class ReefRushScene extends MinigameScene {
@@ -281,6 +278,7 @@ export class ReefRushScene extends MinigameScene {
     this.endless = Boolean(params.endless);
     this.testStart = Number.isFinite(params.startX) ? Math.max(0, params.startX) : 0;
     this.level = params.level ? rushLevelById(params.level) : null;
+    this.attempts = 0;
     this.playTrack = this.custom ? buildCustomTrack(this.composer) : REEF_RUSH_TRACK;
     this.beat = this.playTrack.beat;
     if (this.game.music) {
@@ -335,6 +333,8 @@ export class ReefRushScene extends MinigameScene {
     this.obstacles = this.items;
     this.pearls = [];
     this.collected = 0;
+    this.clicks = 0;
+    this.attempts = (this.attempts ?? 0) + 1;
     this.dying = 0;
     this.jumpBuffer = 0;
     this.coyote = REEF_RUSH.coyote;
@@ -358,6 +358,7 @@ export class ReefRushScene extends MinigameScene {
     this.nautilusWaveSense = 0;
     this.nautilusWavePhase = 0;
     this.subSpin = { top: 0, mid: 0, bot: 0 };
+    this.subVel = { top: 0, bot: 0 };
     this.urchinSpin = 0;
     this.crabRun = 0;
     this.buildOffset = 0;
@@ -692,6 +693,7 @@ export class ReefRushScene extends MinigameScene {
 
     const jumpPressed = input.wasPressed('confirm');
     const jumpHeld = input.isDown('confirm');
+    if (jumpPressed) this.clicks = (this.clicks ?? 0) + 1;
     this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
     this.bubbleCooldown = Math.max(0, this.bubbleCooldown - dt);
     this.padCooldown = Math.max(0, this.padCooldown - dt);
@@ -746,9 +748,13 @@ export class ReefRushScene extends MinigameScene {
       if (this.formSkins.nautilus === 'hydroswing') {
         const spinSpeed = 16;
         this.subSpin = this.subSpin ?? { top: 0, mid: 0, bot: 0 };
+        this.subVel = this.subVel ?? { top: 0, bot: 0 };
         this.subSpin.mid += dt * spinSpeed;
-        if (player.vy < -8) this.subSpin.bot += dt * spinSpeed;
-        if (player.vy > 8) this.subSpin.top += dt * spinSpeed;
+        const k = 1 - Math.exp(-3.5 * dt);
+        this.subVel.bot = lerp(this.subVel.bot, player.vy < -8 ? spinSpeed : 0, k);
+        this.subVel.top = lerp(this.subVel.top, player.vy > 8 ? spinSpeed : 0, k);
+        this.subSpin.bot += dt * this.subVel.bot;
+        this.subSpin.top += dt * this.subVel.top;
       }
     } else if (this.form === 'shrimp') {
       const canJump = player.onGround || this.coyote > 0;
@@ -801,7 +807,11 @@ export class ReefRushScene extends MinigameScene {
         this.jumpCooldown = form.cooldown;
         this.game.audio.tone({ freq: 620, endFreq: 900, type: 'triangle', duration: 0.08, volume: 0.14 });
       }
-    } else if (this.form === 'stingray' || this.form === 'cuttlefish') {
+    } else if (this.form === 'stingray') {
+      const target = (jumpHeld ? -form.swim : form.dive) * dir;
+      player.vy = lerp(player.vy, target, 1 - Math.exp(-form.swimEase * dt));
+      player.vy = clamp(player.vy, -820, 760);
+    } else if (this.form === 'cuttlefish') {
       player.vy += cfg.gravity * form.gravity * dir * dt;
       if (jumpHeld) player.vy -= form.thrust * dir * dt;
       player.vy = clamp(player.vy, -820, 760);
@@ -1086,7 +1096,6 @@ export class ReefRushScene extends MinigameScene {
       const last = trail[trail.length - 1];
       if (!last || Math.abs(last.x - px) + Math.abs(last.y - player.y) > 8) {
         trail.push({ x: px, y: player.y });
-        if (trail.length > 1200) trail.shift();
       }
       if (player.onGround && !this.groundPrev) {
         this.telemetry.landings.push({ x: px, y: player.y + player.radius });
@@ -1227,6 +1236,7 @@ export class ReefRushScene extends MinigameScene {
     this.nautilusWaveSense = 0;
     this.nautilusWavePhase = 0;
     this.subSpin = { top: 0, mid: 0, bot: 0 };
+    this.subVel = { top: 0, bot: 0 };
     this.urchinSpin = 0;
     this.crabRun = 0;
     this.flash = 0.4;
@@ -1298,21 +1308,76 @@ export class ReefRushScene extends MinigameScene {
   }
 
   renderShell(ctx, rect) {
-    const tipX = rect.x + rect.w / 2;
-    const grad = ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
-    grad.addColorStop(0, '#ffb27a');
-    grad.addColorStop(0.5, '#ff8f5e');
-    grad.addColorStop(1, '#d9663c');
+    this.drawConeShell(ctx, rect, true);
+  }
+
+  drawConeShell(ctx, rect, up) {
+    const w = rect.w;
+    const h = rect.h;
+    const cx = rect.x + w / 2;
+    const baseY = up ? rect.y + h : rect.y;
+    const tipY = up ? rect.y : rect.y + h;
+    const dir = up ? 1 : -1;
+    const grad = ctx.createLinearGradient(rect.x, 0, rect.x + w, 0);
+    grad.addColorStop(0, '#ffe0b6');
+    grad.addColorStop(0.45, '#ffb27a');
+    grad.addColorStop(1, '#c85f36');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(rect.x, rect.y + rect.h);
-    ctx.quadraticCurveTo(tipX, rect.y + rect.h * 0.7, tipX, rect.y);
-    ctx.quadraticCurveTo(tipX, rect.y + rect.h * 0.7, rect.x + rect.w, rect.y + rect.h);
+    ctx.moveTo(rect.x, baseY);
+    ctx.quadraticCurveTo(rect.x + w * 0.16, lerp(baseY, tipY, 0.5), cx, tipY);
+    ctx.quadraticCurveTo(rect.x + w * 0.84, lerp(baseY, tipY, 0.5), rect.x + w, baseY);
+    ctx.quadraticCurveTo(cx, baseY - dir * Math.min(9, h * 0.14), rect.x, baseY);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(120, 50, 20, 0.6)';
+    ctx.strokeStyle = 'rgba(110, 45, 18, 0.7)';
     ctx.lineWidth = 2;
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(140, 60, 30, 0.5)';
+    ctx.lineWidth = Math.max(1.5, w * 0.035);
+    const bands = 4;
+    for (let i = 1; i <= bands; i += 1) {
+      const t = i / (bands + 1);
+      const by = lerp(baseY, tipY, t);
+      const half = (w / 2) * (0.92 - t * 0.86) + w * 0.03;
+      ctx.beginPath();
+      ctx.moveTo(cx - half, by);
+      ctx.quadraticCurveTo(cx, by + dir * h * 0.05, cx + half, by);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#e7a074';
+    ctx.beginPath();
+    ctx.ellipse(cx, lerp(baseY, tipY, 0.9), w * 0.1, h * 0.055, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#f6e2c4';
+    ctx.beginPath();
+    ctx.moveTo(rect.x + w * 0.16, baseY);
+    ctx.quadraticCurveTo(cx, baseY + dir * h * 0.12, rect.x + w * 0.84, baseY);
+    ctx.quadraticCurveTo(cx, baseY - dir * h * 0.03, rect.x + w * 0.16, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(110, 45, 18, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(70, 30, 14, 0.5)';
+    ctx.beginPath();
+    ctx.moveTo(rect.x + w * 0.3, baseY);
+    ctx.quadraticCurveTo(cx, baseY + dir * h * 0.08, rect.x + w * 0.7, baseY);
+    ctx.quadraticCurveTo(cx, baseY + dir * h * 0.015, rect.x + w * 0.3, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(90, 40, 20, 0.3)';
+    for (let i = 0; i < 3; i += 1) {
+      const t = 0.26 + i * 0.17;
+      const by = lerp(baseY, tipY, t);
+      const half = (w / 2) * (0.9 - t * 0.8) + w * 0.04;
+      ctx.beginPath();
+      ctx.arc(cx - half * 0.55, by, Math.max(1.2, w * 0.04), 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + half * 0.55, by, Math.max(1.2, w * 0.04), 0, TAU);
+      ctx.fill();
+    }
   }
 
   renderSeaweed(ctx, rect, time) {
@@ -1466,21 +1531,7 @@ export class ReefRushScene extends MinigameScene {
   }
 
   renderCeilingShell(ctx, rect) {
-    const tipX = rect.x + rect.w / 2;
-    const grad = ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
-    grad.addColorStop(0, '#ffb27a');
-    grad.addColorStop(0.5, '#ff8f5e');
-    grad.addColorStop(1, '#d9663c');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(rect.x, rect.y);
-    ctx.quadraticCurveTo(tipX, rect.y + rect.h * 0.3, tipX, rect.y + rect.h);
-    ctx.quadraticCurveTo(tipX, rect.y + rect.h * 0.3, rect.x + rect.w, rect.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(120, 50, 20, 0.6)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    this.drawConeShell(ctx, rect, false);
   }
 
   renderCeilingWeed(ctx, rect, time) {
@@ -2177,6 +2228,16 @@ export class ReefRushScene extends MinigameScene {
       color: COLORS.accent,
       align: 'right',
     });
+    drawText(ctx, `CLICKS ${this.clicks ?? 0}`, W - 40, 80, {
+      size: 13,
+      color: COLORS.bubble,
+      align: 'right',
+    });
+    drawText(ctx, `ATTEMPT ${this.attempts ?? 1}`, W - 40, 100, {
+      size: 13,
+      color: COLORS.accent,
+      align: 'right',
+    });
     const note = this.custom
       ? 'PLAYING YOUR SAVED SONG'
       : this.course
@@ -2225,10 +2286,11 @@ export class ReefRushScene extends MinigameScene {
   }
 
   resultsDetail() {
-    if (this.endless) return `${Math.round(this.distance)} M — ${this.bossesCleared} BOSS WAVES`;
-    if (this.custom) return `${Math.round(this.distance)} M — ${this.collected} PEARLS — YOUR SONG`;
-    if (this.course) return `${Math.round(this.distance)} M — ${this.collected} PEARLS — YOUR COURSE`;
-    return `${Math.round(this.distance)} M — ${this.collected} PEARLS — SEED ${this.seed}`;
+    const attempt = `ATTEMPT ${this.attempts ?? 1}`;
+    if (this.endless) return `${Math.round(this.distance)} M — ${this.bossesCleared} BOSS WAVES — ${attempt}`;
+    if (this.custom) return `${Math.round(this.distance)} M — ${this.collected} PEARLS — YOUR SONG — ${attempt}`;
+    if (this.course) return `${Math.round(this.distance)} M — ${this.collected} PEARLS — YOUR COURSE — ${attempt}`;
+    return `${Math.round(this.distance)} M — ${this.collected} PEARLS — SEED ${this.seed} — ${attempt}`;
   }
 
   finish(won) {

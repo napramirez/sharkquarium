@@ -47,8 +47,13 @@ const TANK_OPTIONS = [
   { label: 'THE SUNFISH DRIFT', params: { scene: 'sunfish' } },
   { label: 'THE BLACK SWALLOWER', params: { scene: 'swallower' } },
   { label: 'THE EVOLUTION TANK', params: { scene: 'evolution' } },
+  { label: 'THE FLOODED SCHOOL', params: { scene: 'school' } },
   { label: 'MUTANT HORRORS', action: 'mutants', highlight: true },
   { label: 'EMPTY TANK', params: { empty: true } },
+  { label: 'THE THERMOCLINE', params: { scene: 'thermocline' } },
+  { label: 'WHITEOUT', params: { scene: 'whiteout' } },
+  { label: 'THE BALLAST', params: { scene: 'ballast' } },
+  { label: 'THE SECOND DIVE', params: { scene: 'seconddive' } },
   ...CREATURE_TANKS.map((t) => ({
     label: `${t.name} TANK`,
     params: { scene: 'creaturetank', creature: t.name, key: t.key },

@@ -114,7 +114,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   to every dive and minigame, is independent of 3D MODE, and persists the same way.
 - `DawnScene` (`dawn`) is the freshwater goal cutscene: the sun rises outside the
   aquarium window, and ENTER returns to the menu.
-- `ShopScene` (`shop`) sells character colors, coin trinkets, and nine playpasses
+- `ShopScene` (`shop`) sells character colors, coin trinkets, and eleven playpasses
   (1200 each, browsed with Left/Right). Its menu rows are COLOR, CREATURE, HEAD, BODY,
   TRAIL, DIVE BUDDIES, AURA, PLAYPASS, PLAYER, COSTUMES, and BACK: HEAD/BODY split
   `ACCESSORIES` by their `slot` tag into two independent equip slots (a hat combines with
@@ -136,15 +136,16 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   EEL AURA trinket (`auraForShop()` feeds `skin.js` from the shop's `aura` key,
   defaulting legacy session saves that own pass 5 to the attached ring) — pass 6
   unlocks the rare pets and trained fetching, pass 7 grants the six TRAILS, pass 8
-  grants the twenty-one DIVE BUDDIES (the five favourites plus mini versions of every playable
-  creature and every enemy, and the MINI MEGASQUID boss buddy), and pass 9 unlocks the
-  aquarium builder.
+  grants the forty-eight DIVE BUDDIES (the favourites, mini versions of every playable
+  creature, enemy, and deep-sea codex creature, and the MINI MEGASQUID boss buddy), pass 9 unlocks the
+  aquarium builder, pass 10 grants the CUTTLEFISH PACK (hat, plushie, and aura), and pass 11
+  grants the DEEP CORAL color.
   `drawAccessory(ctx, radius, time, frame)` now carries an optional render frame
   (`{ entity, heading, flip }`) so `plushie.js` can read each wearer's velocity: every
   plushie keeps its appendage chains in a `WeakMap` of spring/damper joints
    (`STIFFNESS` 55, `DAMPING` 5.5) whose targets trail opposite `vx`/`vy` (mapped into the
    entity's mirrored render space), straighten under speed, and sway at rest,
-   with per-creature specs for the eight divers, the moray, and the three rare pets.
+   with per-creature specs for the ten divers, the moray, and the three rare pets.
    `src/engine/ripcord.js` (`drawRagdollRipcord()`) is a lighter verlet rope (position-based
    segments with gravity, damping, and velocity-driven inertia) used by the **RIP CORD** body
    trinket and CHAIN-FIN's starter pull-cord; it stores its rope state on the wearer under
@@ -154,8 +155,10 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   rotating to `heading`, so swimming left faces the sprite left rather than flipping it
   upside down; the nautilus already worked this way.
   `trail.js` samples each swimmer's recent positions in a per-entity `WeakMap` and draws
-  the five wakes; `companion.js` eases a floating dive buddy behind the entity along its
-  velocity or heading, and the seven buddies that mirror the playable creatures redraw
+  the six wakes; `companion.js` eases a floating dive buddy behind the entity along its
+  velocity or heading — both guard a missing `entity.age` (some scenes drive the diver as a
+  plain `{x, y, vx, vy}` object) with a synthesized fallback, and `drawChaosVolt` does the
+  same, so neither can feed `NaN` into a canvas arc — and the seven buddies that mirror the playable creatures redraw
   them through the divers' own exported `drawSharkBody`/`drawStingrayBody`/`drawSquidBody`/
   `drawArcticShrimpBody`/`drawKelpCrabBody`/`drawMoonJellyBody`/`drawNautilusBody`
   helpers at buddy scale, so they inherit every silhouette and the equipped color. Those
@@ -434,21 +437,25 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   builder course instead and records under `reefrushcourse`. The game ships only its own
   original levels; every other course is player-authored.
 - `TheatreScene` (`theatre`, opened from SETTINGS) lists every `CUTSCENES` entry — the
-  game trailer, the
-  intro splash, the eight `TANK_INTROS` descents, the dawn cutscene, the labyrinth
-  trailer, and the labyrinth
-  finale — and launches each with a `from: 'theatre'` param (`{ trailer: true }`,
-  `{ arrival: true }`, or
-  `{ ending: true }` for the labyrinth) so `IntroScene`, `TeleportScene`, `DawnScene`, and the labyrinth's trailer/arrival/ending
-  phases all return to the theatre instead of their normal destinations, with no minigame
-  rewards recorded. An `ALL-TANK GAMEPLAY` row launches the gauntlet trailer directly, a
-  `SHOP TRAILER` row runs the trailer in shop mode (`{ shop: true }`), a
-  `WRECK ARRIVAL` row replays the labyrinth's arrival cutscene, and
-  the `TANK TRAILERS` and `MINIGAME TRAILERS` rows swap the list for nested pages
-  (`createMenu('main' | 'tanks' | 'minigames')`) of `TANK_TRAILER_LIST` /
-  `MINIGAME_TRAILER_LIST` rows — launched as `trailer` with `{ tank }` or `{ minigame }` —
-  with `BACK`/Esc stepping out to the cutscene list while the main page keeps its denser
-  layout for nineteen rows.
+  game trailer, the three seasonal greeting trailers, the intro splash, the twelve
+  `TANK_INTROS` descents (the eight original tanks plus the four cutscene horror tanks),
+  the dawn cutscene, the labyrinth trailer/arrival/finale, the flooded-lab escape and the
+  trench rising, and an intro plus an `— ENDING` row for each of the four cutscene horror
+  tanks (THE THERMOCLINE, WHITEOUT, THE BALLAST, THE SECOND DIVE) — and launches each with
+  a `from: 'theatre'` param (`{ trailer: true }`, `{ arrival: true }`, or `{ ending: true }`
+  for the labyrinth; `{ introOnly: true }` / `{ outro: true }` for the cutscene horror
+  tanks; `{ outro: true }` / `{ rising: true }` for the escape and the rising) so
+  `IntroScene`, `TeleportScene`, `DawnScene`, the labyrinth's trailer/arrival/ending
+  phases, `FloodScene`, `TrenchExploreScene` and the four cutscene horror tanks all return
+  to the theatre instead of their normal destinations, with no minigame rewards recorded.
+  `ALL-TANK GAMEPLAY`, `SHARKQUARIUM: THE MOVIE`, `COGNITO HAZARDS`, `SHOP TRAILER` and
+  the seasonal rows sit between the trailer and the rest of the cutscene list, and the
+  `TANK TRAILERS`, `MINIGAME TRAILERS` and `COGNITO HAZARDS` rows swap the list for nested
+  pages (`createMenu('main' | 'tanks' | 'minigames' | 'horrors')`) of `TANK_TRAILER_LIST` /
+  `MINIGAME_TRAILER_LIST` / `COGNITO_VARIANTS` rows — launched as `trailer` with `{ tank }`
+  or `{ minigame }`, or `cognito` with `{ variant, introOnly: true }` — with `BACK`/Esc
+  stepping out to the cutscene list while the main page keeps its denser layout for
+  thirty-eight rows.
 - `TrailerScene` (`trailer`, the game trailer) is a self-contained nine-shot montage:
   `SHOTS` pairs a duration, title card, and palette per shot (`title`, `reef`, `deep`,
   `arctic`, `bosses`, `minigames`, `dress`, `labyrinth`, `finale`), `buildShot()` casts
@@ -489,7 +496,9 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   to `drawSkinAura` / `drawTrail` / `drawCompanion` for every performer, and the overlay
   header reads `SHARKQUARIUM — SHOP TRAILER`.
 - Six paid arcade games share `MinigameScene` (`src/engine/minigame.js`), which owns the
-  enter/reset/results scaffolding, the standard PLAY AGAIN / MINIGAMES menu, per-player
+  enter/reset/results scaffolding, the standard **PLAY AGAIN** results menu (its second
+  button — `TANKS` / `MINIGAMES` / `BACK` — and destination are derived from the scene's
+  `backLabel()`/`backScene()`, so the label always matches where it goes), per-player
   wardrobes via `applyWardrobe`, and `finish(won)` (which pays through `recordMinigame`):
   `PufferballScene` (`pufferball`) is first-to-three puffer volleyball against P2 or a
   CPU chaser; `RoundupScene` (`roundup`, solo) herds three fleeing sardine schools into
@@ -529,14 +538,19 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   ceiling **rocks** (`ceilrock`) are landed on (`count` stacks them) and the floating **ledge**
   (`ledge`, a thin slab at any `h`) is standable, and **slopes** (`slopeup`/`slopedown`, `w`=150)
   carry the swimmer up/down by snapping `player.y` to the sloped surface at the player's x; floor/ceiling shells
-  (`shell`/`ceilshell`) and weeds (`seaweed`/`ceilweed`) are lethal, pearls/bubbles/
+  (`shell`/`ceilshell`) and weeds (`seaweed`/`ceilweed`) are lethal — the shells are drawn as
+  **cone shells** by `drawConeShell(ctx, rect, up)` (a pointed spire, whorl bands, an apex
+  cap, a flared aperture lip with a dark aperture slot, and tent blotches; the ceiling
+  variant is the same shape hung point-down), pearls/bubbles/
   gravity-bubbles are click pickups, and the **gravity bubble pads** (`gravpad`/`ceilgravpad`)
   and **thrust bubble pads** (`pad`/`ceilpad`) trigger on **mere overlap**. Gravity is a single signed `dir`
   (`gravityUp`) that the fish/stingray/eel/jelly physics and the floor/ceiling landings all
   respect, so **any mode** flips cleanly.
   **Portal** pieces switch the player's mode: `FORM_PHYSICS` gives `fish` (run/jump, default —
   a **FISH** portal turns an transformed player back into it),
-  `stingray` (gravity + hold-to-thrust), `eel` (a 45°-ish dart at constant vertical `dart`;
+  `stingray` (a **swimmer**: holding flies it **up** and releasing **swims it down** — eased
+  toward `-swim`/`+dive` at `FORM_PHYSICS.stingray.swimEase`, so it **does not sink under
+  gravity**), `eel` (a 45°-ish dart at constant vertical `dart`;
   **hold** to climb, a **short click** sets `dartTap` (~0.09 s) for a small zig, and with no
   input it **automatically sinks back down** diagonally — it appends to
   `dartTrail` for the trailing body), `crab` (each click
@@ -544,7 +558,10 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   floating ledge, found by `nearestSurfaceY()`), `urchin` (`flipGravity(false)` + gravity toward `gravityUp`), `jelly`
   (gravity + press-only hop with a short cooldown), `nautilus` (a **swing**: each click toggles
   `nautilusWaveSense` (down, then up, then down…), and `vy` eases toward
-  `sense * drift * (0.5 + 0.5*sin(nautilusWavePhase))` so it travels in **wavy lines**, with
+  `sense * drift * (0.5 + 0.5*sin(nautilusWavePhase))` so it travels in **wavy lines** —
+  **floaty** (`waveEase` 3.5, `waveSpeed` 2.6, so it eases into each wave), the hydroswing
+  skin's top/bottom propellers carrying an eased `subVel` that **spools up and down** rather than
+  snapping — with
   `noContact` so touching the floor/ceiling or any obstacle calls
   `kill()` instead of landing), and `shrimp` (a **jumper** \u2014 no robot, it just leaps high \u2014: holding on the ground builds
   `robotCharge`, releasing launches `vy = -jump * (low + charge*(high-low))` — a tap is a low hop). `enterPortal()` sets `this.form` when the
@@ -557,7 +574,10 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   modes draw at **0.78 scale** so they sit comfortably inside the same hitbox.
   The **STINGRAY** portal icon and player mode both reuse `drawStingrayBody` from
   `src/entities/stingray.js` with the **spotted-ray** palette (`SKINS.spottedray`), so they
-  match the Stingray Tank. Air pickups are **pearls**, **pressure bubbles** — a `bubble`
+  match the Stingray Tank. The REEF RUSH HUD tallies the run's **`CLICKS n`**
+  (`this.clicks`, one per `confirm` press — every jump/flap on any mode) and
+  **`ATTEMPT n`** (`this.attempts`, reset in `enter()` and bumped in `buildRound()`, also
+  appended to the results detail). Air pickups are **pearls**, **pressure bubbles** — a `bubble`
   overlap with a fresh `jumpPressed` (gated by `bubbleCooldown`) sets `player.vy = -jump*dir`
   for a free boost that works even in mid-water — and **gravity bubbles**, whose overlap with a
   fresh `jumpPressed` calls `flipGravity(false)` to turn gravity upside-down **in whatever mode
@@ -661,8 +681,12 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   endless-distance reward screen, reached from a `kind: 'shop'` card in `RushLevelsScene`. It is split
   into **form tabs** (`RUSH_FORMS`, one per portal form: FISH, STINGRAY, ZIP EEL, CRAB, URCHIN, JELLY,
   NAUTILUS, MANTIS SHRIMP, CUTTLEFISH; Up/Down switch tabs, Left/Right pick a skin, Enter/click equips).
-  Eight `rushOnly` skins (`RUSH BLUE`…`RUSH VOID`, each with a `rushAt` distance) form
-  `rushShopLadder()` and live on the **FISH** tab (the meme-gated `SACABAMBASPIS` joins them).
+  Nine `rushOnly` skins (`RUSH BLUE`…`RUSH VOID`, plus the **AUV**, each with a `rushAt` distance) form
+  `rushShopLadder()` and live on the **FISH** tab (the meme-gated `SACABAMBASPIS` joins them
+  when MEME MODE is on; the `boxfish` skin is relabelled **AUV**, unlocked at 700 m, drawn by
+  `drawBoxfish` as a dark-grey square hull with black flecks, a black trapezoid top and
+  bottom, a glowing red eye, a periscope and a down-angled propeller that kicks on every
+  jump).
   `bankRushDistance(distance)` stores the best distance under `RUSH_SHOP_KEY` and pushes every newly
   reached `rushOnly` skin into the shop's `owned` list (`SHOP_KEY`); `ReefRushScene` calls it once a
   second while `endless` and shows an **UNLOCKED** callout. The FISH tab renders each skin's swatch and
@@ -812,10 +836,10 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   and **checkpoints** — passing a `checkpoints` mast banks it, and `respawn()` returns the
   diver there (resetting noise, the echoeel, seals and debris) after a scare instead of
   ending the run; the win is reaching `exitZone` at the end. It opens in a
-  `select` phase (a `SelectList` that cycles the seven `DIVE_CREATURES`, then START/BACK)
+  `select` phase (a `SelectList` that cycles the ten `DIVE_CREATURES`, then START/BACK)
   and plays a `phase: 'arrival'` cutscene before the dive: `startArrival()` opens an
   intergalactic atom `rift` in the lab, then `arrivalEchoeel` (a real `Echoeel`) passes
-  through it (`reveal`) as the seven `arrivalCrew` divers swim in; the chosen creature is
+  through it (`reveal`) as the ten `arrivalCrew` divers swim in; the chosen creature is
   spawned as
   the player in `buildRound()`. A really dark-grey, finless eyeless `Echoeel` (`echoeel.js`), a long eel body
   with a long undulating tail (`renderTail`) lined with tiny black spikes and tipped with a black shark caudal fin
@@ -901,6 +925,75 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   sections field stronger/longer gulps and fewer holds, `coinBubbles` clear a section, and
   reaching `exitZone` wins; it opts into `FIRST_PERSON_SCENES` with a tight fog and
   anchors/coins as billboards.
+- `SchoolScene` (`school`, "THE FLOODED SCHOOL") is a standalone **exploration** tank: it
+  opens on a `phase: 'cutscene'` (**the town flash-floods, the town drowns, the fish arrive
+  but shun the school, and the freshwater stingray goes in**), then hands off to
+  `phase: 'play'`. `buildRound()` lays a **labyrinth** from `SCHOOL` (`cols × rows` cells,
+  `cellW`/`cellH`/`wall` with a `door`-width gap in every shared edge) into `walls`
+  (`resolveCircleRect`), and scatters **lockers** (`SCHOOL.lockersPerRoom` per room) and one
+  **doorway per room** (`SCHOOL.roomKinds`), each carrying an `items` list (`makeLockerItems`
+  / `makeRoomItems`; `shardRooms` hold the `shardsNeeded` keyshards across a classroom, a
+  washroom and the office). The freshwater stingray player is a plain `{x,y,vx,vy}` body
+  drawn with the shared `drawStingrayBody(..., { freshwaterRay: true, raw: true })` model,
+  driven in `updateHall()` with a scrolled camera (`cameraX`/`cameraY`, `SCHOOL.cameraLag`).
+  `E` opens a **locker** (`view: 'locker'`) or a room (`view` = its `kind`); inside,
+  `updateInterior()` moves the ray, a `tryPickup()` click collects a
+  **plate**/**keyshard**/**lore**, and `E` at the room's themed hide spot (`hideSpot()`:
+  cabinet / stall / under-the-desk / freezer) toggles `hiding` (which freezes the ray and cuts noise).
+  **Three keyshards** set `keyBuilt`, which opens the chained `exitDoor`. The hall stalker is
+  the **pale, mega moray** (radius `SCHOOL.monsterRadius`): `drawMonster()` lays a
+  `moraySpine()` out in **world space** along the monster's `heading` so the **thin** body
+  **trails and undulates behind the head** (a travelling `sin(t − time)` wave) and **flips
+  freely**, while `drawSpineAt()` puts every spine on the **world-up normal** (so the dorsal
+  **spines stay on top** whichever way it flips) and four `drawTrailingTentacle()` tentacles
+  trail behind; a **hitbox matches its size** (`monsterRadius * 0.5 + player.radius`). The hall
+  stalker is **dormant** (`monsterActive` false) until the player **takes a keyshard and
+  `leaveInterior()` runs with `pendingHunt`**, at which point it **appears** (placed 320 px to
+  the side at `reveal: 1` with a roar, flash and a `nearMiss` grace) and is thereafter active —
+  and `respawn()` sets `monsterActive = keyBuilt`, so a catch **sends it back into hiding**
+  until the next keyshard (the key keeps it roaming for the finale).
+  `updateMonster()` navigates the room graph by greedy `nextRoomStep()` centre-to-centre hops
+  and sets an `aggro` latch whenever the **floor rumbles** (`rumble ≥ 0.12`, or `keyBuilt`) so
+  the monster **follows the player**; the **first** lock-on only plays a **near-miss**
+  (`nearMiss`, catch suppressed) and it is **lured** by a dropped **rusted plate** (`dropPlate()`
+  sets `lure`). Each room kind is guarded by its **own different monster with its own sense**
+  (`SCHOOL.roomMonsters`, `interiorActive()`): the **classroom** moray (**SCENT**,
+  `drawMonsterHead()` / hall `drawMonster()`), the washroom **CLOG** (**SOUND** — a `noise`
+  meter rises with movement/drip; `drawClog()`), and the office **PRINCIPAL** (**SIGHT** — active
+  unless `hiding`; `drawPrincipal()`, which anchors at its **head** so it looms down from the
+  office's **top-left** `interiorSpawn()` and moves **a third slower**), and the cafeteria
+  **LUNCHLADY** (**RHYTHM** — always active unless `hiding`; `drawCook()` and `moveCafeteria()`
+  run a `rest → wind → lunge` cycle: it drifts toward its counter, **grows and glows** as it
+  winds up, then **dashes at the player's position captured at the end of the wind-up**), each
+  rendered by `renderResidentMonster()` inside its
+  themed interior (`renderClassroomInterior` / `renderBathroomInterior` / `renderOfficeInterior`
+  / `renderCafeteriaInterior`)
+  and manifesting as the head/body that enters. `updateRumble()` shakes the screen (scaled by
+  distance, hunt state and `shards`), pans the **heartbeat** (`panFor`) and raises
+  `monster.reveal` so it is **felt before it is seen**; `updateAmbience()` plays panned
+  creaks/drips/groans and `updateGlimpses()` spawns false **glimpses** (`drawGlimpse()`) of the
+  four monsters. Progress **escalates** via `shards` (smaller light in `renderHallDarkness()`,
+  faster monster, quicker heartbeat) and a catch runs `catchPlayer()` (scare, then `respawn()`
+  at the entrance) while the exit runs `phase: 'escape'` into `finish(true)`. Config
+  `SCHOOL`/`SCHOOL_PALETTE`; smoke drives the cutscene skip, a locker pickup, the keyshard hunt,
+  the washroom **sound** and office **sight** senses, the stall/desk hides, the near-miss, a
+  plate lure, and the locked/opened exit.
+- `ThermoclineScene` (`thermocline`, "THE THERMOCLINE"), `WhiteoutScene` (`whiteout`,
+  "WHITEOUT"), `BallastScene` (`ballast`, "THE BALLAST") and `SecondDiveScene` (`seconddive`,
+  "THE SECOND DIVE") are a matching set of **cutscene horror story tanks**: each is a
+  `MinigameScene` that owns a `phase` machine `intro → play → (scare) → outro → results`, with
+  a skippable timed **intro cutscene** (cards + one-shot beats, `introOnly` to replay it from
+  the theatre) and a timed **ending cutscene** (`outro`, `outroOnly` for the theatre), and
+  `backScene()` returning `theatre` when replayed. The diver is a `Shark` on a scrolling
+  world; each rolls a blind, sensing monster that **locks on by a rising meter** and wanders
+  otherwise: the thermocline's hunter reads **heat** (`heat` climbs with speed and in
+  **vents**, drops in **colds**), whiteout's hunts only during a timed **storm** unless you
+  are inside a **beacon** radius, ballast's reads **pressure noise** (rises while any movement
+  key/pointer is held, decays otherwise), and the second dive fields five **patrollers** on a
+  `sin` path keyed to the loop clock, with `die()`/`beginLoop()` bumping the **loop** counter
+  each death. Each banks **checkpoints** and wins at the far **exit** (an `outro` → `finish(true)`).
+  Config `THERMOCLINE`/`WHITEOUT`/`BALLAST`/`SECOND_DIVE` (+ `*_PALETTE`); smoke covers intro
+  skip, the core catch + respawn, the ending win, and a theatre replay.
 - `PrehistoricScene` (`prehistoric`, "PREHISTORIC TANK") is the **playable-lungfish chase**:
   a horizontal corridor in **three zones** (`PREHISTORIC.zoneLength`): open **Devonian sea**,
   a **swamp** of ground with **water gaps**, and mixed **highlands**. `Lungfish`
@@ -927,14 +1020,14 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   outrun a tangle of octopus tentacles. Entry starts in `phase: 'select'`: a `SelectList`
   opens with a `PART: n/7` row (action `part`; `cyclePart()` drops into any stretch,
   defaulting to `savedPart` from `LABYRINTH_KEY` and never writing progress), then
-  cycles the seven `DIVE_CREATURES` classes (`Shark`, `Stingray`, `Squid`,
-  `ArcticShrimp`, `KelpCrab`, `MoonJelly`, and a `Nautilus` built with `vertical: true`
-  so it is not lane-locked) with live previews. Solo gets one `CREATURE` row; co-op gets
+  cycles the ten `DIVE_CREATURES` classes (`Shark`, `Stingray`, `Squid`,
+  `ArcticShrimp`, `KelpCrab`, `MoonJelly`, a `Nautilus` built with `vertical: true`
+  so it is not lane-locked, `Cuttlefish`, `Dolphin`, and `SeaTurtle`) with live previews. Solo gets one `CREATURE` row; co-op gets
   separate `P1 CREATURE`/`P2 CREATURE` rows (actions `creature1`/`creature2`) with one
   preview each, so both divers pick independently. `saveProgress()` stores the progress
   part and both picks under `LABYRINTH_KEY` (`{ part, creature, creature2 }`); confirming
   hands off to `startArrival()`, the skippable `LABYRINTH.arrivalDuration` opening
-  cutscene: it builds the course, swims all eight `DIVE_CREATURES` in from off-screen
+  cutscene: it builds the course, swims all ten `DIVE_CREATURES` in from off-screen
   (`arrivalCrew`, staggered speeds and lanes, a small recoil once the boss shows), then
   rises the MEGASQUID (`arrivalMegasquid`, `reveal` ramping over 1.1 s from
   `LABYRINTH.arrivalReveal`) before calling `resetRound()` — which builds the course and
@@ -989,8 +1082,8 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   with the background watcher, the arrival cutscene, and the MINI MEGASQUID buddy — all
   now drawn fully opaque, `alpha` only fading the arrival reveal)
   tangled in the collapsing wreck with tumbling
-  debris while all eight `DIVE_CREATURES` instances (`escapees`) swim clear; the rest
-  (`renderEndingTrench()`) cuts to a distance shot — the seven survivors float in the
+  debris while all ten `DIVE_CREATURES` instances (`escapees`) swim clear; the rest
+  (`renderEndingTrench()`) cuts to a distance shot — the ten survivors float in the
   foreground facing the liner (`heading = PI`, `facing = -1`) while a hand-drawn
   `drawDistantWreck()` dangling the MEGASQUID over a `drawEndingLedge()` rock shelf tips
   off the rim and sinks into the abyss as `endingSinkDelay`/`endingSinkTime` ease its
@@ -1084,7 +1177,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   the `squidBlinkMin`/`squidBlinkMax` cycle. The scene plays `LABYRINTH_TRACK` (a 138 BPM D-minor chase) with
   `music.hold` cleared on entry, and `exit()` restores the previously held theme so the
   menu family keeps its music after the wreck. The `{ trailer: true }` entry point skips
-  the picker: `startTrailer()` resets the course, casts all eight `DIVE_CREATURES` as
+  the picker: `startTrailer()` resets the course, casts all ten `DIVE_CREATURES` as
   `trailerCrew`, and runs `TRAILER_SHOTS` — seven scripted shots (`start`, `wall`,
   `support`, `ambush`, `checkpoint`, `chase`, `escape`) with per-shot cameras, push-in
   zoom, hard-cut flashes, stings, letterboxing, and title cards in `updateTrailer()` /
@@ -1095,7 +1188,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `completionPayload()` into the standard game-over panel (titled `OUT OF LIVES`). The
   flag rides along the teleport payload so the whole gauntlet stays endless.
 - `AquariumScene` (`aquarium`, PLAYPASS 9) is the decorator and dive tank: `ITEM`
-  browses the twenty-two-entry `AQUARIUM.kinds` palette (coral, rock, weed, ice, sardines,
+  browses the twenty-five-entry `AQUARIUM.kinds` palette (coral, rock, weed, ice, sardines,
   `PET:<kind>` residents, `ENEMY:<kind>` residents, and the `ARCHWAY`/`LEDGES`
   habitats) with Left/Right; clicking the tank places the current kind with **no
   placement cap** (habitats are single-instance), with `UNDO` and `CLEAR ALL`; the
@@ -1105,8 +1198,8 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   is a persisted toggle (saved beside the items) that makes the dive peaceful: enemy
   updates still run but receive no targets, placed pets receive no threats, and bump
   collisions are skipped, so residents wander and nothing can touch the diver. `DIVE AS` cycles the
-  eight playable creature classes (shark, stingray, squid, arctic shrimp, kelp crab, cuttlefish,
-  moon jelly, nautilus) with Left/Right and Enter switches to `phase: 'dive'`: the
+  ten playable creature classes (shark, stingray, squid, arctic shrimp, kelp crab, cuttlefish,
+  moon jelly, nautilus, dolphin, and sea turtle) with Left/Right and Enter switches to `phase: 'dive'`: the
   player is a normal player entity (solo controls, pointer steering) with no clock or
   scoring, placed pets flee placed enemies, and an enemy overlap only knocks the diver
   back (impulse, `invulnerable`, particle burst). The nautilus dive entry passes
@@ -1542,7 +1635,7 @@ penalties, squid interception with paralysis, dodge-fed shark distraction, shark
 the depth ramp, and the 120-bubble goal opening the freshwater chase),
 the menu theme carrying from the intro through the menu family, the endless dive (no
 clock, lives pips, hit penalties, teleport carry, and the out-of-lives panel), the
-aquarium builder (the twenty-two-item palette, pet/enemy/habitat placement, unlimited
+aquarium builder (the twenty-five-item palette, pet/enemy/habitat placement, unlimited
 placements, single-instance habitats, diving as every character, bump knockbacks, the
 persisted chill toggle, moray jaw proximity, the moray bite chomp, and saved layouts), the tank
 select with
@@ -1554,7 +1647,7 @@ covers the shop (coin banking with difficulty scaling, failed and successful pur
 the SHADOW/RAINBOW specials with the attachable and removable aura rings, the ragdoll
 plushie pack and the per-creature RGB neon jacket, HEAD/BODY slot trinkets with legacy
 accessory
-migration, the five trails, twenty-one companions, and the nine-aura slot, buying/wearing/removal
+migration, the six trails, forty-eight companions, and the twelve-aura slot, buying/wearing/removal
 per slot, and all three
 playpasses with their pass-granted cosmetics), the six paid arcade games (tickets charged
 on every entry, refused when the purse is short, and kept out of the free games), the
@@ -1598,7 +1691,14 @@ player (listing, playing, stopping, and holding every level theme across scene c
 the reef
 tank's decorative coral bed, its two corner boulders, and the cosmetic
 colorful school swimming past, asserting that the school cannot be collected and never
-touches the score.
+touches the score. The stub canvas also **validates geometry** — non-finite coordinates
+and negative/NaN radii throw — so a rendering crash fails the suite. It covers THE
+FLOODED SCHOOL (cutscene skip, locker plate pickup, keyshard hunt, the washroom **sound**
+and office **sight** senses, the stall/desk hides, the first-lock-on near-miss, a plate
+lure, and the locked/opened exit), the four cutscene horror tanks (intro skip, the core
+catch + respawn, the ending win, and a theatre replay), the REEF RUSH changes (cone-shell
+drawing, the AUV skin, click/attempt counters, the stingray's swim-down, the floatier
+nautilus and the hydroswing spool-down), and the results-menu label routing.
 
 ## 13. Documentation Map
 

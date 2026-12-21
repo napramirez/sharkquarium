@@ -157,7 +157,7 @@ export const SKINS = [
   { key: 'rushcrimson', label: 'RUSH CRIMSON', cost: 0, rushOnly: true, rushAt: 3300, body: '#ff3b4e', accent: '#ff8a97', belly: '#ffd6da' },
   { key: 'rushvoid', label: 'RUSH VOID', cost: 0, rushOnly: true, rushAt: 4400, body: '#2a2f52', accent: '#7a86ff', belly: '#c8ccff' },
   { key: 'sacabamba', label: 'SACABAMBASPIS', cost: 0, rushOnly: true, meme: true, rushScope: true, rushAt: 2000, body: '#cbb98a', accent: '#e8dcb0', belly: '#f4eeda', tail: '#b3a071' },
-  { key: 'boxfish', label: 'BOXFISH', cost: 0, rushOnly: true, rushScope: true, rushAt: 700, body: '#3c424a', accent: '#151515', belly: '#5a626b' },
+  { key: 'boxfish', label: 'AUV', cost: 0, rushOnly: true, rushScope: true, rushAt: 700, body: '#3c424a', accent: '#151515', belly: '#5a626b' },
   { key: 'shadow', label: 'SHADOW', cost: 2500, special: 'shadow' },
   { key: 'rainbow', label: 'RAINBOW', cost: 2500, special: 'rainbow' },
   {
@@ -716,6 +716,10 @@ export const TANK_INTROS = {
   jelly: { label: 'JELLY TANK', blurb: 'TANGLE THE MINNOWS — STUN THE TURTLE' },
   nautilus: { label: 'NAUTILUS TANK', blurb: 'DODGE THE BONES — FEED THE SHARK' },
   freshwater: { label: 'FRESHWATER TANK', blurb: 'OUTRUN THE CATFISH' },
+  thermocline: { label: 'THE THERMOCLINE', blurb: 'IT READS YOUR HEAT' },
+  whiteout: { label: 'WHITEOUT', blurb: 'IT ONLY HUNTS IN THE STORM' },
+  ballast: { label: 'THE BALLAST', blurb: 'MOVEMENT IS NOISE DOWN HERE' },
+  seconddive: { label: 'THE SECOND DIVE', blurb: 'YOU HAVE BEEN HERE BEFORE' },
 };
 
 export const ABYSS = {
@@ -794,6 +798,11 @@ export const MODE_LABELS = {
   watcher: 'THE WATCHER',
   mouth: 'THE TRENCH MOUTH',
   prehistoric: 'PREHISTORIC TANK',
+  school: 'THE FLOODED SCHOOL',
+  thermocline: 'THE THERMOCLINE',
+  whiteout: 'WHITEOUT',
+  ballast: 'THE BALLAST',
+  seconddive: 'THE SECOND DIVE',
   playtoy: 'PLAYTOY EXPLORATION',
   endless: 'ENDLESS DIVE',
   bossrush: 'BOSS RUSH',
@@ -899,7 +908,7 @@ export const RECORD_GROUPS = [
   },
   {
     title: 'BOSS ARENAS',
-    modes: ['abyss', 'reefqueen', 'raycast', 'quiet', 'flood', 'watcher', 'mouth', 'prehistoric', 'playtoy'],
+    modes: ['abyss', 'reefqueen', 'raycast', 'quiet', 'flood', 'watcher', 'mouth', 'prehistoric', 'school', 'thermocline', 'whiteout', 'ballast', 'seconddive', 'playtoy'],
   },
   {
     title: 'MINIGAMES',
@@ -1089,6 +1098,54 @@ export const QUIET_PALETTE = {
   ray: 'rgba(120, 200, 210, 0.04)',
 };
 
+export const SCHOOL = {
+  title: 'THE FLOODED SCHOOL',
+  cols: 3,
+  rows: 2,
+  cellW: 760,
+  cellH: 480,
+  wall: 44,
+  door: 150,
+  playerRadius: 22,
+  playerSpeed: 300,
+  playerResponse: 6,
+  reach: 100,
+  cameraLag: 7,
+  shardsNeeded: 3,
+  shardRooms: [0, 2, 4],
+  roomKinds: ['classroom', 'classroom', 'bathroom', 'classroom', 'office', 'cafeteria'],
+  roomMonsters: {
+    classroom: { name: 'THE NAMELESS', sense: 'SCENT', clue: 'IT SMELLS THE RUST ON YOU' },
+    bathroom: { name: 'THE CLOG', sense: 'SOUND', clue: 'IT HEARS THE WATER MOVE' },
+    office: { name: 'THE PRINCIPAL', sense: 'SIGHT', clue: 'IT WATCHES, BLINK FOR BLINK' },
+    cafeteria: { name: 'THE LUNCHLADY', sense: 'RHYTHM', clue: 'IT LUNGES ON A HUNGRY RHYTHM' },
+  },
+  glimpseMin: 6,
+  glimpseMax: 15,
+  ambientMin: 4,
+  ambientMax: 10,
+  noiseRise: 0.55,
+  noiseDecay: 0.4,
+  noiseTrip: 0.3,
+  lockersPerRoom: 2,
+  monsterRadius: 180,
+  monsterWander: 118,
+  monsterHunt: 344,
+  monsterRumble: 900,
+  monsterReveal: 520,
+  monsterLinger: 5.2,
+  huntDuration: 15,
+  catchRange: 46,
+  loreTotal: 4,
+  cutsceneDuration: 21,
+};
+
+export const SCHOOL_PALETTE = {
+  top: '#173238',
+  bottom: '#04100f',
+  ray: 'rgba(150, 220, 205, 0.05)',
+};
+
 export const WATCHER = {
   sectors: 4,
   sectionLength: 1100,
@@ -1117,6 +1174,91 @@ export const WATCHER_PALETTE = {
   top: '#08101c',
   bottom: '#010206',
   ray: 'rgba(150, 190, 225, 0.04)',
+};
+
+export const THERMOCLINE = {
+  title: 'THE THERMOCLINE',
+  worldLength: 5400,
+  startPad: 340,
+  exitLength: 260,
+  playerRadius: 22,
+  maxSpeed: 320,
+  response: 6,
+  heatRise: 0.05,
+  heatIdle: -0.04,
+  ventHeat: 0.26,
+  coldCool: 0.55,
+  hunter: { radius: 34, baseSpeed: 96, heatSpeed: 470, lockHeat: 0.55, revealRange: 760, catch: 46 },
+  checkpoints: 2,
+};
+
+export const THERMOCLINE_PALETTE = {
+  top: '#2a1512',
+  bottom: '#0a0405',
+  ray: 'rgba(255, 150, 100, 0.05)',
+};
+
+export const WHITEOUT = {
+  title: 'WHITEOUT',
+  worldLength: 5200,
+  startPad: 340,
+  exitLength: 260,
+  playerRadius: 22,
+  maxSpeed: 300,
+  response: 6,
+  beacons: 4,
+  stormEvery: 11,
+  stormWarn: 2.6,
+  stormTime: 5.6,
+  hunter: { radius: 32, nearSpeed: 110, stormSpeed: 430, revealRange: 820, catch: 46 },
+  checkpoints: 2,
+};
+
+export const WHITEOUT_PALETTE = {
+  top: '#20313f',
+  bottom: '#05090d',
+  ray: 'rgba(210, 235, 255, 0.06)',
+};
+
+export const BALLAST = {
+  title: 'THE BALLAST',
+  worldLength: 5000,
+  startPad: 320,
+  exitLength: 260,
+  playerRadius: 22,
+  maxSpeed: 300,
+  response: 6,
+  thrustNoise: 0.55,
+  noiseDecay: 0.32,
+  hunter: { radius: 34, huntSpeed: 130, rushSpeed: 540, lockNoise: 0.5, revealRange: 780, catch: 46 },
+  checkpoints: 2,
+};
+
+export const BALLAST_PALETTE = {
+  top: '#0a1b2e',
+  bottom: '#010306',
+  ray: 'rgba(120, 180, 230, 0.04)',
+};
+
+export const SECOND_DIVE = {
+  title: 'THE SECOND DIVE',
+  worldLength: 6000,
+  startPad: 280,
+  exitLength: 220,
+  loopTime: 90,
+  playerRadius: 22,
+  maxSpeed: 360,
+  response: 7,
+  patrollers: 5,
+  patrollerSpeed: 210,
+  hazardEvery: 620,
+  checkpoints: 2,
+};
+
+export const SECOND_DIVE_PALETTE = {
+  top: '#0c1826',
+  bottom: '#010208',
+  ray: 'rgba(150, 210, 255, 0.05)',
 };
 
 export const MOUTH = {
@@ -2220,7 +2362,7 @@ export const LORE = [  {
       },
       {
         name: 'REEF RUSH',
-        text: 'An original rhythm-runner through a neon reef. One left-click jumps; the reef scrolls itself and the course is laid out on the beat of its own driving theme. Cone-shaped SHELLS and low SEAWEED are ground spikes, with matching CEILING SHELLS and CEILING WEEDS hanging from the roof; cube-shaped ROCKS are blocks you land on and can stack, and CEILING ROCKS hang from the roof the same way. PEARLS are collectibles, PRESSURE BUBBLES are air pickups \u2014 click while touching one for a free jump-boost even in mid-water \u2014 GRAVITY BUBBLES turn gravity upside-down whatever mode you are in (a second one sends you back down), GRAVITY BUBBLE PADS and CEILING GRAVITY BUBBLE PADS flip gravity just by touching them (and hold it until you touch another), and THRUST BUBBLE PADS and CEILING THRUST BUBBLE PADS fire an automatic extra jump away from their surface the moment you touch them, like a rhythm-runner jump pad. FLOATING LEDGES are thin platforms you can stand on at any height from just above the floor to just under the roof, and SLOPE UP / SLOPE DOWN ramps carry you smoothly up and down. PORTALS transform you into one of eight swimmer modes \u2014 FISH (a plain portal that turns you back into the normal fish), STINGRAY (spam the click to straight-fly), ZIP EEL (the zip-eel head from the Nautilus Tank on a body that trails behind it like the moray eel, following the path it has swum; hold to climb, a short click makes a small zig, and it dives back down on its own), CRAB (each click flips gravity, snapping it to the ceiling or the floor), URCHIN (like the crab but it drifts up instead of snapping, and it can only flip gravity while touching a surface, not in mid-air), JELLY (tap to hop up, no holding \u2014 it sinks back, so spam the click to hover), NAUTILUS (a swing: each click swings a wave down, the next click a wave up, so it travels in wavy lines; shells and weeds are fatal, and it puffs a visible water-and-bubble jet from its funnel, slanted up before it drops and slanted down before it rises), and MANTIS SHRIMP (a bright lime-and-cyan jumper \u2014 no robot, it just leaps as high as one \u2014 with clubbed forelimbs, pink eyestalk eyes, and a long segmented tail: pressing hops at once, then holding adds a brief swimmeret boost so it jumps higher the longer you hold \u2014 a jump, not flight) \u2014 each with its own movement, and the non-fish forms are modes only, never hazards. REEF RUSH \u2014 MY TRACK turns your saved composer song into a lively course built to stay clearable \u2014 chords become one spike or block, nothing is taller than a jump, ground obstacles are kept a jump apart, hanging hazards ride the synth, and the gaps rotate through portals, floating ledges, thrust bubble pads, and gravity bubbles. REEF RUSH \u2014 LEVELS is a sideways-scrolling shelf that opens with eleven demonstration levels \u2014 eight teaching each portal mode (FISH BASICS, STINGRAY FLIGHT, ZIP EEL WAVE, CRAB HOP, URCHIN DRIFT, JELLY HOVER, NAUTILUS SWING and SHRIMP SUPER-JUMP) plus BUBBLES, BUBBLE PADS and PORTALS for the bubbles, pads and portals \u2014 then five original hand-built courses: SUNLIT REEF (fish shell jumps), KELP CROSSING (zip eel through tight gates), STINGRAY ALLEY and JELLY BLOOM (pillars with holes to thread), and DEEP CURRENT (urchin pillars then a crab slalom). Choosing any level opens a paged briefing before the run \u2014 turn pages with Left or Right and press Enter or click to advance, and the last page starts the level; clear one and an original cutscene plays, and each first clear unlocks a free skin. Costs 40 sea coins at the door.',
+        text: 'An original rhythm-runner through a neon reef. One left-click jumps; the reef scrolls itself and the course is laid out on the beat of its own driving theme. Cone-shaped SHELLS and low SEAWEED are ground spikes, with matching CEILING SHELLS and CEILING WEEDS hanging from the roof; cube-shaped ROCKS are blocks you land on and can stack, and CEILING ROCKS hang from the roof the same way. PEARLS are collectibles, PRESSURE BUBBLES are air pickups \u2014 click while touching one for a free jump-boost even in mid-water \u2014 GRAVITY BUBBLES turn gravity upside-down whatever mode you are in (a second one sends you back down), GRAVITY BUBBLE PADS and CEILING GRAVITY BUBBLE PADS flip gravity just by touching them (and hold it until you touch another), and THRUST BUBBLE PADS and CEILING THRUST BUBBLE PADS fire an automatic extra jump away from their surface the moment you touch them, like a rhythm-runner jump pad. FLOATING LEDGES are thin platforms you can stand on at any height from just above the floor to just under the roof, and SLOPE UP / SLOPE DOWN ramps carry you smoothly up and down. PORTALS transform you into one of eight swimmer modes \u2014 FISH (a plain portal that turns you back into the normal fish), STINGRAY (a free-flying swimmer \u2014 hold to fly up, release to swim down), ZIP EEL (the zip-eel head from the Nautilus Tank on a body that trails behind it like the moray eel, following the path it has swum; hold to climb, a short click makes a small zig, and it dives back down on its own), CRAB (each click flips gravity, snapping it to the ceiling or the floor), URCHIN (like the crab but it drifts up instead of snapping, and it can only flip gravity while touching a surface, not in mid-air), JELLY (tap to hop up, no holding \u2014 it sinks back, so spam the click to hover), NAUTILUS (a swing: each click swings a wave down, the next click a wave up, so it travels in wavy lines; shells and weeds are fatal, and it puffs a visible water-and-bubble jet from its funnel, slanted up before it drops and slanted down before it rises), and MANTIS SHRIMP (a bright lime-and-cyan jumper \u2014 no robot, it just leaps as high as one \u2014 with clubbed forelimbs, pink eyestalk eyes, and a long segmented tail: pressing hops at once, then holding adds a brief swimmeret boost so it jumps higher the longer you hold \u2014 a jump, not flight) \u2014 each with its own movement, and the non-fish forms are modes only, never hazards. REEF RUSH \u2014 MY TRACK turns your saved composer song into a lively course built to stay clearable \u2014 chords become one spike or block, nothing is taller than a jump, ground obstacles are kept a jump apart, hanging hazards ride the synth, and the gaps rotate through portals, floating ledges, thrust bubble pads, and gravity bubbles. REEF RUSH \u2014 LEVELS is a sideways-scrolling shelf that opens with eleven demonstration levels \u2014 eight teaching each portal mode (FISH BASICS, STINGRAY FLIGHT, ZIP EEL WAVE, CRAB HOP, URCHIN DRIFT, JELLY HOVER, NAUTILUS SWING and SHRIMP SUPER-JUMP) plus BUBBLES, BUBBLE PADS and PORTALS for the bubbles, pads and portals \u2014 then five original hand-built courses: SUNLIT REEF (fish shell jumps), KELP CROSSING (zip eel through tight gates), STINGRAY ALLEY and JELLY BLOOM (pillars with holes to thread), and DEEP CURRENT (urchin pillars then a crab slalom). Choosing any level opens a paged briefing before the run \u2014 turn pages with Left or Right and press Enter or click to advance, and the last page starts the level; clear one and an original cutscene plays, and each first clear unlocks a free skin. Costs 40 sea coins at the door.',
       },
     ],
   },

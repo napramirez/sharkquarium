@@ -40,7 +40,7 @@ export class MinigameScene extends Scene {
     this.resultsMenu = new SelectList(
       [
         { label: 'PLAY AGAIN', action: 'again' },
-        { label: 'MINIGAMES', action: 'minigames' },
+        { label: this.backLabel(), action: 'back' },
       ],
       {
         glowColor: COLORS.bubble,
@@ -53,6 +53,15 @@ export class MinigameScene extends Scene {
       },
     );
     this.resetRound();
+  }
+
+  backLabel() {
+    const back = this.backScene();
+    if (back === 'tanks') return 'TANKS';
+    if (back === 'rushbuilder') return 'BACK TO BUILDING';
+    if (back === 'theatre') return 'THEATRE';
+    if (back === 'minigames') return 'MINIGAMES';
+    return 'BACK';
   }
 
   resetRound() {
@@ -130,7 +139,9 @@ export class MinigameScene extends Scene {
   chooseResult(action) {
     this.game.audio.tone({ freq: 300, endFreq: 620, duration: 0.16, volume: 0.2 });
     if (action === 'again') this.resetRound();
-    else this.game.changeScene('minigames');
+    else if (action === 'minigames') this.game.changeScene('minigames');
+    else if (action === 'tanks') this.game.changeScene('tanks');
+    else this.game.changeScene(this.backScene());
   }
 
   backScene() {

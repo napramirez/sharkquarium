@@ -1088,19 +1088,25 @@ export function drawCompanion(ctx, entity) {
   if (!active || active.key === 'none') return;
   let state = states.get(entity);
   if (!state) {
-    state = { x: entity.x, y: entity.y, phase: (entity.radius ?? 16) * 0.37, lastAge: entity.age };
+    state = {
+      x: entity.x,
+      y: entity.y,
+      phase: (entity.radius ?? 16) * 0.37,
+      lastAge: Number.isFinite(entity.age) ? entity.age : 0,
+    };
     states.set(entity, state);
   }
-  let dt = entity.age - state.lastAge;
+  const age = Number.isFinite(entity.age) ? entity.age : state.lastAge + 1 / 60;
+  let dt = age - state.lastAge;
   if (!(dt > 0.0001 && dt < 0.1)) dt = 1 / 60;
-  state.lastAge = entity.age;
+  state.lastAge = age;
   const radius = entity.radius ?? 16;
   const speed = Math.hypot(entity.vx ?? 0, entity.vy ?? 0);
   const heading = entity.heading ?? 0;
   const dirX = speed > 20 ? entity.vx / speed : Math.cos(heading);
   const dirY = speed > 20 ? entity.vy / speed : Math.sin(heading);
   const behind = radius * 2.4 * (1 - Math.exp(-speed / 300));
-  const bob = Math.sin(entity.age * 2.4 + state.phase) * radius * 0.45;
+  const bob = Math.sin(age * 2.4 + state.phase) * radius * 0.45;
   const targetX = entity.x - dirX * (radius * 1.6 + behind);
   const targetY = entity.y - dirY * (radius * 1.1 + behind * 0.7) - radius * 0.9 + bob;
   const ease = 1 - Math.exp(-4 * dt);
@@ -1114,9 +1120,9 @@ export function drawCompanion(ctx, entity) {
   ctx.scale(facing, 1);
   ctx.globalAlpha = 0.95;
   if (active.key === 'hybrid' && active.parents) {
-    drawHybrid(ctx, r, entity.age, state.phase, active.parents);
+    drawHybrid(ctx, r, age, state.phase, active.parents);
   } else {
-    drawBuddyByKey(ctx, active.key, r, entity.age, state.phase);
+    drawBuddyByKey(ctx, active.key, r, age, state.phase);
   }
   ctx.restore();
 }

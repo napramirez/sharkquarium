@@ -30,7 +30,7 @@ index.html           dev entry that loads the ES modules
 styles/main.css      page shell styles
 src/engine/          reusable engine (loop, scenes, input, audio, rendering, UI widgets)
 src/ui/              game HUD
-src/scenes/          boot, intro, menu, tank select, settings, shop, minigames, tag, AI chat (FINN the CPU), dodgeball, dress up battle, labyrinth, puffer ball, school roundup, stealth dive, trench dive, trench explore, jelly ascent, reef cleanup, abyss boss, reef swarm queen, raycast maze, mysteriously quiet horror tank, the escape chase, the watcher look-away horror tank, the trench mouth anchor-against-the-gulp horror tank, the prehistoric lungfish chase tank, the playtoy toy-liner exploration tank, mutators screen, boss rush gauntlet, records board, REEF RUSH levels, paged briefings and course builder, track player, cutscene theatre, game trailer, movie and shop trailers, lore codex, aquarium builder and dive, play, game over, descent, dawn cutscene, the twilight and goblin-deep loosejaw tanks, the whale fall, the hagfish bloom, the oarfish, the six real-fish tanks (archer's mangrove, thresher's lagoon, sawfish flats, tide-pool walker, frogfish garden, sunfish drift), the evolution tank, the reef rush shop, and the account screen
+src/scenes/          boot, intro, menu, tank select, settings, shop, minigames, tag, AI chat (FINN the CPU), dodgeball, dress up battle, labyrinth, puffer ball, school roundup, stealth dive, trench dive, trench explore, jelly ascent, reef cleanup, abyss boss, reef swarm queen, raycast maze, mysteriously quiet horror tank, the escape chase, the watcher look-away horror tank, the trench mouth anchor-against-the-gulp horror tank, the prehistoric lungfish chase tank, the playtoy toy-liner exploration tank, mutators screen, boss rush gauntlet, records board, REEF RUSH levels, paged briefings and course builder, track player, cutscene theatre, game trailer, movie and shop trailers, lore codex, aquarium builder and dive, play, game over, descent, dawn cutscene, the twilight and goblin-deep loosejaw tanks, the whale fall, the hagfish bloom, the oarfish, the six real-fish tanks (archer's mangrove, thresher's lagoon, sawfish flats, tide-pool walker, frogfish garden, sunfish drift), the evolution tank, the flooded school exploration tank, the four cutscene horror tanks (the thermocline, whiteout, the ballast, the second dive), the horror binge feed, the reef rush shop, the sea facts board, the animation center, the hatchery, the favourite-creature picker, and the account screen
 src/entities/        each tank's player creatures, hazards, and collectibles
 src/config.js        all game tuning and palette
 src/assets/          image manifest (data URIs) + tank music tracks
@@ -126,13 +126,13 @@ playpasses), the minigames
 menu, the two-player competition race and its 1P target chase, the tag minigame with
 named players, CPU
 swimmers, random CPU targeting, and tag-separation pushes, solo tag and solo dodgeball
-survival, difficulty-scaled minigame rules, the seven paid arcade games (puffer ball
+survival, difficulty-scaled minigame rules, the paid arcade games (puffer ball
 against the CPU, school roundup, stealth dive, trench dive with its always-reachable ice
 gaps, trench explore — the timeless buoyancy dive (cosmetic morays, crabs, seaweed, octopus/squid corals, and a rainbow of twenty-one catchable stingrays (spotted, gray, tiger, blue, green, violet, crimson, red, sunset, mint, gold, silver, pink, cyan, copper, night, and baby rays) that unlock free color skins, and floor crabs that burrow under the sand when cornered) where you sink under the surface net and
 out to the megasquid boss, jelly ascent, and the
-no-clock reef cleanup whose morays peek, bite, and retreat), dress up battle (a 2P cosmetics brawl — dress in an in-game shop, then lunge and deploy your aura, with each cosmetic acting as a weapon), the nine playpasses with their
-pass-granted cosmetics (ragdoll plushies, the RGB neon jacket, eel aura rings, five swim
-trails, twenty-one companion pals covering every playable creature and enemy —
+no-clock reef cleanup whose morays peek, bite, and retreat), dress up battle (a 2P cosmetics brawl — dress in an in-game shop, then lunge and deploy your aura, with each cosmetic acting as a weapon), the eleven playpasses with their
+pass-granted cosmetics (ragdoll plushies, the RGB neon jacket, eel aura rings, six swim
+trails, forty-eight companion pals covering every playable creature, enemy and deep-sea creature —
 including the MINI MEGASQUID — and
 head/body trinket slots plus the COSTUMES row and cheap EMOTES (equip one, press V in a dive on any creature —
 CHAIN-FIN TRANSFORM reaches a fin/tentacle to the tummy rip cord to slide the chainsaw visor on and off, plus SPIN BARREL ROLL, BOOP, TAIL WIGGLE, and BUBBLE BLOW), the 2P

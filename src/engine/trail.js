@@ -280,10 +280,10 @@ function drawChaosVolt(ctx, points, radius, state, entity, dt) {
     state.sparkTimer -= dt;
     if (state.sparkTimer <= 0) {
       state.sparkTimer = 0.16 + Math.random() * 0.1;
-      spawnChaosBurst(state, points, radius, entity.age);
+      spawnChaosBurst(state, points, radius, state.lastAge);
     }
   }
-  const age = entity.age;
+  const age = state.lastAge;
   const sparks = state.sparks;
   const children = state.children ?? (state.children = []);
   children.length = 0;
@@ -335,16 +335,17 @@ export function drawTrail(ctx, entity) {
   if (!active || active.key === 'none') return;
   let state = states.get(entity);
   if (!state) {
-    state = { points: [], lastAge: entity.age };
+    state = { points: [], lastAge: Number.isFinite(entity.age) ? entity.age : 0 };
     states.set(entity, state);
   }
-  let dt = entity.age - state.lastAge;
+  const age = Number.isFinite(entity.age) ? entity.age : state.lastAge + 1 / 60;
+  let dt = age - state.lastAge;
   if (!(dt > 0.0001 && dt < 0.1)) dt = 1 / 60;
-  state.lastAge = entity.age;
+  state.lastAge = age;
   const points = state.points;
   const last = points[points.length - 1];
   if (!last || Math.hypot(entity.x - last.x, entity.y - last.y) > 90) points.length = 0;
-  points.push({ x: entity.x, y: entity.y, a: entity.age });
+  points.push({ x: entity.x, y: entity.y, a: age });
   const cap = active.key === 'ribbon' ? 16 : 12;
   while (points.length > cap) points.shift();
   if (points.length < 2) return;

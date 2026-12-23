@@ -12,9 +12,19 @@ import { clamp, rand, TAU } from '../engine/math.js';
 import { circleOverlap } from '../engine/collision.js';
 import { Shark } from '../entities/shark.js';
 import { applyWardrobe, wardrobeFor } from '../engine/wardrobe.js';
-import { setActiveSkin, skinByKey } from '../engine/skin.js';
+import { setActiveSkin, skinByKey, drawSkinAura } from '../engine/skin.js';
+import { drawTrail } from '../engine/trail.js';
 import { drawKarambitShape } from '../engine/aura.js';
-import { drawMiniShark, drawMiniStingray, drawMiniOctopus, drawBabyMoray } from '../engine/companion.js';
+import {
+  drawMiniShark,
+  drawMiniStingray,
+  drawMiniOctopus,
+  drawBabyMoray,
+  companionByKey,
+  drawBuddyByKey,
+  drawHybrid,
+  setActiveCompanion,
+} from '../engine/companion.js';
 import {
   CONTROLS,
   DIFFICULTY,
@@ -92,6 +102,31 @@ export class DressBattleScene extends MinigameScene {
       this.makeFighter(1, ARENA.right - 120, LOGICAL_HEIGHT * 0.5, CONTROLS.p2, 'lunge2', 'aura2'),
     ];
     this.players = this.fighters.map((fighter) => fighter.entity);
+    for (const fighter of this.fighters) {
+      fighter.buddy = this.makeBuddy(fighter);
+    }
+  }
+
+  makeBuddy(fighter) {
+    const companion = companionByKey(fighter.companionKey);
+    if (!companion || companion.key === 'none') return null;
+    const e = fighter.entity;
+    return {
+      key: companion.key,
+      companion,
+      owner: fighter.index,
+      x: e.x - fighter.facing * 34,
+      y: e.y - 30,
+      phase: rand(0, TAU),
+      facing: fighter.facing,
+      attackCooldown: 0,
+      lungeTimer: 0,
+      lungeCooldown: rand(1.2, 2.2),
+      downTimer: 0,
+      hitFlash: 0,
+      vx: 0,
+      vy: 0,
+    };
   }
 
   makeFighter(index, x, y, controls, lungeKey, auraKey) {
@@ -126,6 +161,8 @@ export class DressBattleScene extends MinigameScene {
       auraKey: wardrobe.aura ?? 'none',
       costumeKey: wardrobe.costume ?? 'none',
       trailKey: wardrobe.trail ?? 'none',
+      companionKey: wardrobe.companion ?? 'none',
+      buddy: null,
       wardrobe,
     };
   }
@@ -292,6 +329,7 @@ export class DressBattleScene extends MinigameScene {
     for (const fighter of this.fighters) this.updateFighter(dt, input, fighter);
     this.updateProjectiles(dt);
     this.updateCreatures(dt);
+    this.updateBuddies(dt);
     this.updateTrailStuns(dt);
     this.checkContact(dt);
   }
@@ -377,6 +415,12 @@ export class DressBattleScene extends MinigameScene {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.x < ARENA.left - 60 || p.x > ARENA.right + 60 || p.y < ARENA.top - 60 || p.y > ARENA.bottom + 60) p.dead = true;
+      if (!p.dead && p.hitCooldown <= 0) {
+        const buddy = target.buddy;
+        if (buddy && buddy.downTimer <= 0 && circleOverlap({ x: p.x, y: p.y, radius: 12 }, { x: buddy.x, y: buddy.y, radius: 18 })) {
+          if (this.hurtBuddy(buddy, 2.2)) p.hitCooldown = 0.4;
+        }
+      }
       if (!p.dead && p.hitCooldown <= 0 && circleOverlap({ x: p.x, y: p.y, radius: 12 }, target.entity)) {
         p.hitCooldown = 0.5;
         this.damage(target, p.damage, { colors: [p.color, '#ffffff'], flash: 0.3, shake: 0.22 });
@@ -431,6 +475,79 @@ export class DressBattleScene extends MinigameScene {
     this.creatures = this.creatures.filter((c) => !c.dead);
   }
 
+  updateBuddies(dt) {
+    for (const fighter of this.fighters) {
+      const buddy = fighter.buddy;
+      if (!buddy) continue;
+      buddy.attackCooldown = Math.max(0, buddy.attackCooldown - dt);
+      buddy.lungeCooldown = Math.max(0, buddy.lungeCooldown - dt);
+      buddy.hitFlash = Math.max(0, buddy.hitFlash - dt);
+      const owner = fighter.entity;
+      if (buddy.downTimer > 0) {
+        buddy.downTimer = Math.max(0, buddy.downTimer - dt);
+        if (buddy.downTimer <= 0) {
+          buddy.x = owner.x - fighter.facing * 30;
+          buddy.y = owner.y - 24;
+        }
+        continue;
+      }
+      const opponent = this.opponentOf(fighter);
+      const target = opponent.entity;
+      buddy.phase += dt;
+      if (buddy.lungeTimer > 0) {
+        buddy.lungeTimer -= dt;
+      } else if (buddy.lungeCooldown <= 0) {
+        const dx = target.x - buddy.x;
+        const dy = target.y - buddy.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 260) {
+          buddy.lungeTimer = 0.32;
+          buddy.lungeCooldown = rand(1.6, 2.4);
+          buddy.vx = (dx / d) * 640;
+          buddy.vy = (dy / d) * 640;
+          this.game.audio.tone({ freq: 420, endFreq: 280, type: 'triangle', duration: 0.08, volume: 0.12 });
+        }
+      }
+      if (buddy.lungeTimer > 0) {
+        buddy.x += buddy.vx * dt;
+        buddy.y += buddy.vy * dt;
+      } else {
+        const goalX = target.x + Math.cos(buddy.phase * 1.7) * 44;
+        const goalY = target.y + Math.sin(buddy.phase * 1.3) * 32;
+        const gd = Math.hypot(goalX - buddy.x, goalY - buddy.y) || 1;
+        const speed = Math.min(220, gd * 5);
+        buddy.x += ((goalX - buddy.x) / gd) * speed * dt;
+        buddy.y += ((goalY - buddy.y) / gd) * speed * dt;
+      }
+      buddy.x = clamp(buddy.x, ARENA.left, ARENA.right);
+      buddy.y = clamp(buddy.y, ARENA.top, ARENA.bottom);
+      buddy.facing = target.x >= buddy.x ? 1 : -1;
+      if (buddy.attackCooldown <= 0 && circleOverlap({ x: buddy.x, y: buddy.y, radius: 18 }, target)) {
+        buddy.attackCooldown = 1.0;
+        this.damage(opponent, 3, {
+          colors: ['#ffd166', '#ffffff'],
+          flash: 0.24,
+          shake: 0.18,
+        });
+      }
+    }
+  }
+
+  hurtBuddy(buddy, delay = 2.2) {
+    if (!buddy || buddy.downTimer > 0) return false;
+    buddy.hitFlash = 0.25;
+    buddy.downTimer = delay;
+    buddy.lungeTimer = 0;
+    this.particles.burst(buddy.x, buddy.y, {
+      count: 10,
+      speed: 170,
+      life: 0.45,
+      colors: ['#ffd166', '#ffffff'],
+      buoyancy: -20,
+    });
+    return true;
+  }
+
   updateTrailStuns(dt) {
     for (const fighter of this.fighters) {
       if (fighter.trailKey === 'none' || fighter.trailStunCooldown > 0) continue;
@@ -449,8 +566,13 @@ export class DressBattleScene extends MinigameScene {
 
   checkContact(dt) {
     for (const fighter of this.fighters) {
-      if (fighter.lungeTimer <= 0 || fighter.lungeHit) continue;
+      if (fighter.lungeTimer <= 0) continue;
       const target = this.opponentOf(fighter);
+      const enemyBuddy = target.buddy;
+      if (enemyBuddy && enemyBuddy.downTimer <= 0 && circleOverlap(fighter.entity, { x: enemyBuddy.x, y: enemyBuddy.y, radius: 18 })) {
+        this.hurtBuddy(enemyBuddy, 2.4);
+      }
+      if (fighter.lungeHit) continue;
       if (circleOverlap(fighter.entity, target.entity)) {
         fighter.lungeHit = true;
         const saw = fighter.costumeKey === 'chainfin';
@@ -527,11 +649,49 @@ export class DressBattleScene extends MinigameScene {
     ctx.restore();
   }
 
+  renderBuddies(ctx) {
+    for (const fighter of this.fighters) {
+      const buddy = fighter.buddy;
+      if (!buddy || buddy.downTimer > 0) continue;
+      const bob = Math.sin(this.time * 3 + buddy.phase) * 3;
+      const age = this.time + buddy.phase;
+      ctx.save();
+      ctx.translate(buddy.x, buddy.y + bob);
+      ctx.scale(buddy.facing, 1);
+      if (buddy.hitFlash > 0) ctx.globalAlpha = 0.55;
+      setActiveCompanion(buddy.companion);
+      if (buddy.companion.key === 'hybrid' && buddy.companion.parents) {
+        drawHybrid(ctx, 18, age, buddy.phase, buddy.companion.parents);
+      } else {
+        drawBuddyByKey(ctx, buddy.companion.key, 18, age, buddy.phase);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = buddy.lungeTimer > 0 ? '#ffd166' : 'rgba(207, 239, 255, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(buddy.x, buddy.y + bob, 22, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  renderPlayers(ctx) {
+    for (let index = 0; index < this.players.length; index += 1) {
+      applyWardrobe(this.shop, index);
+      const player = this.players[index];
+      player.render(ctx);
+      drawSkinAura(ctx, player);
+      drawTrail(ctx, player);
+    }
+  }
+
   renderRound(ctx) {
     this.renderArena(ctx);
     for (const p of this.projectiles) this.renderProjectile(ctx, p);
     setActiveSkin(skinByKey('natural'));
     for (const c of this.creatures) this.renderCreature(ctx, c);
+    this.renderBuddies(ctx);
     this.renderPlayers(ctx);
     for (const fighter of this.fighters) {
       if (fighter.slowTimer > 0) this.renderIcyTail(ctx, fighter);
@@ -574,8 +734,9 @@ export class DressBattleScene extends MinigameScene {
       });
       const aura = fighter.auraKey === 'none' ? 'NO AURA' : fighter.auraKey.replace('aura', '').replace('karambit', 'KARAMBIT').toUpperCase();
       const ready = fighter.auraCooldown <= 0 && fighter.auraTimer <= 0;
-      drawText(ctx, `${aura}${ready ? '' : ' …'}`, right ? x + barW : x, y + 36, {
-        size: 11,
+      const buddyLabel = fighter.buddy ? ` · ${fighter.buddy.companion.label}` : '';
+      drawText(ctx, `${aura}${ready ? '' : ' …'}${buddyLabel}`, right ? x + barW : x, y + 36, {
+        size: 10,
         color: ready ? COLORS.foam : COLORS.textDim,
         align: right ? 'right' : 'left',
       });

@@ -626,10 +626,16 @@ async function main() {
   rushShop2.skinIndex = 0;
   rushShop2.equip();
   assert.equal(rushShop2.equippedFor('fish', rushShop2.ladder[0].key), true, 'an earned skin should equip from the shop');
+  const savedRush = JSON.parse(storage.get('sharkquarium.shop'));
   assert.equal(
-    JSON.parse(storage.get('sharkquarium.shop')).skin,
+    savedRush.rushFish,
     rushShop2.ladder[0].key,
-    'the equipped reef rush skin should be saved',
+    'the equipped reef rush skin should be saved for reef rush',
+  );
+  assert.equal(
+    savedRush.skin,
+    'natural',
+    'equipping a reef rush colour should not change the normal diver colour',
   );
 
   assert.equal(rushShop2.currentForm().key, 'fish', 'the shop should open on the fish tab');
@@ -650,9 +656,70 @@ async function main() {
     'loosejaw',
     'equipping a form skin should save it under rushForm',
   );
+  let stingrayTab = -1;
+  for (let i = 0; i < 12; i += 1) {
+    rushShop2.tabIndex = i;
+    if (rushShop2.currentForm().key === 'stingray') {
+      stingrayTab = i;
+      break;
+    }
+  }
+  assert.ok(stingrayTab >= 0, 'the shop should have a stingray tab');
+  rushShop2.tabIndex = stingrayTab;
+  const shiprayIndex = rushShop2.currentSkins().findIndex((entry) => entry.key === 'shipray' && entry.label === 'SHIPRAY');
+  assert.ok(shiprayIndex >= 0, 'the stingray tab should offer the SHIPRAY skin');
+  rushShop2.skinIndex = shiprayIndex;
+  rushShop2.equip();
+  assert.equal(
+    JSON.parse(storage.get('sharkquarium.shop')).rushForm.stingray,
+    'shipray',
+    'equipping the shipray skin should save it under rushForm',
+  );
+  for (let t = 0; t < 12; t += 1) {
+    rushShop2.tabIndex = t;
+    if (!rushShop2.currentForm()) break;
+    const skins = rushShop2.currentSkins();
+    for (let si = 0; si < skins.length; si += 1) {
+      rushShop2.skinIndex = si;
+      await frames(1);
+    }
+  }
+  rushShop2.tabIndex = 0;
   game.changeScene('reefrush');
   await frames(3);
   assert.equal(game.scene.formSkins.eel, 'loosejaw', 'reef rush should apply the zip eel skin');
+  assert.equal(game.scene.formSkins.stingray, 'shipray', 'reef rush should apply the shipray skin');
+  assert.equal(
+    game.scene.rushFishSkin && game.scene.rushFishSkin.key,
+    rushShop2.ladder[0].key,
+    'reef rush should colour its fish with the equipped rush skin',
+  );
+  const newFormSkins = [
+    ['stingray', 'sauceray'], ['stingray', 'ringray'], ['stingray', 'anchorray'],
+    ['eel', 'chevrongeel'], ['eel', 'zigzageel'], ['eel', 'magneteel'],
+    ['crab', 'spidercrab'], ['crab', 'rotorcrab'], ['crab', 'springcrab'],
+    ['urchin', 'sawblade'], ['urchin', 'starurchin'], ['urchin', 'mineurchin'],
+    ['jelly', 'balljelly'], ['jelly', 'domejelly'], ['jelly', 'orbjelly'],
+    ['nautilus', 'swingpolycopter'], ['nautilus', 'pendulum'], ['nautilus', 'pocketrocket'], ['nautilus', 'spool'],
+    ['shrimp', 'robotshrimp'], ['shrimp', 'pistonshrimp'], ['shrimp', 'wrenchshrimp'],
+    ['cuttlefish', 'cluster'], ['cuttlefish', 'tilecuttle'], ['cuttlefish', 'prismcuttle'],
+  ];
+  const skinRun = game.scene;
+  const savedFormSkins = { ...skinRun.formSkins };
+  for (const [form, key] of newFormSkins) {
+    skinRun.form = form;
+    skinRun.formSkins = { ...savedFormSkins, [form]: key };
+    await frames(1);
+  }
+  for (const key of ['dartfish', 'beadfish', 'checkerfish']) {
+    skinRun.form = 'fish';
+    skinRun.formSkins = savedFormSkins;
+    skinRun.sacaSkin = { key, body: '#8a8a8a', accent: '#cfcfcf', belly: '#f0f0f0' };
+    await frames(1);
+  }
+  skinRun.form = 'fish';
+  skinRun.formSkins = savedFormSkins;
+  skinRun.sacaSkin = null;
   game.changeScene('rushshop');
   await frames(2);
   const rsAfter = game.scene;
@@ -662,6 +729,9 @@ async function main() {
     await frames(1);
   }
   rsAfter.tabIndex = 0;
+  game.changeScene('menu');
+  await frames(2);
+  assert.equal(game.scene.skin.key, 'natural', 'a reef rush colour should not colour the menu shark');
 
   storage.set('sharkquarium.settings', JSON.stringify({ difficulty: 'normal', meme: true }));
   game.changeScene('settings');
@@ -680,6 +750,11 @@ async function main() {
     'meme mode should add the sacabambaspis skin to the reef rush ladder',
   );
   assert.ok(memeShop.owned('sacabamba'), 'reaching the distance in meme mode should grant the sacabambaspis skin');
+  assert.ok(
+    memeShop.ladder.some((entry) => entry.key === 'cubefish'),
+    'the reef rush ladder should list the cubefish skin',
+  );
+  assert.ok(memeShop.owned('cubefish'), 'reaching the distance should grant the cubefish skin');
 
   storage.set('sharkquarium.shop', JSON.stringify({ owned: ['natural', 'sacabamba'], skin: 'sacabamba', passes: [] }));
   game.changeScene('play');
@@ -691,6 +766,14 @@ async function main() {
     game.scene.sacaSkin && game.scene.sacaSkin.key,
     'sacabamba',
     'reef rush should use the sacabambaspis skin',
+  );
+  storage.set('sharkquarium.shop', JSON.stringify({ owned: ['natural', 'cubefish'], skin: 'natural', rushFish: 'cubefish', passes: [] }));
+  game.changeScene('reefrush');
+  await frames(3);
+  assert.equal(
+    game.scene.sacaSkin && game.scene.sacaSkin.key,
+    'cubefish',
+    'reef rush should draw the cubefish skin',
   );
 
   storage.set('sharkquarium.settings', JSON.stringify({ difficulty: 'normal', meme: false }));
@@ -9493,6 +9576,8 @@ async function main() {
     trail2: 'none',
     aura: 'swordaura',
     aura2: 'neonaura',
+    companion: 'minishark',
+    companion2: 'minioctopus',
     companions: [],
     trails: [],
     auras: [],
@@ -9505,6 +9590,7 @@ async function main() {
   assert.ok(dressShop.menu.items.some((item) => item.action === 'start'), 'the dresser should offer START BATTLE');
   assert.ok(!dressShop.menu.items.some((item) => item.action === 'pass'), 'the dresser should hide playpasses');
   assert.ok(!dressShop.menu.items.some((item) => item.action === 'emote'), 'the dresser should hide emotes');
+  assert.ok(dressShop.menu.items.some((item) => item.action === 'companion'), 'the dresser should offer dive buddies to battle with');
   const savedShopBefore = storage.get('sharkquarium.shop');
   dressShop.skinIndex = 1;
   dressShop.buyOrEquipSkin();
@@ -9522,6 +9608,22 @@ async function main() {
   assert.equal(b1.costumeKey, 'chainfin', 'P1 should fight with their equipped costume');
   assert.equal(b2.auraKey, 'neonaura', 'P2 should fight with their own equipped aura');
   assert.equal(b1.wardrobe.skin, 'pink', 'the battle should use the dresser choices, not the saved shop');
+  assert.equal(b1.companionKey, 'minishark', 'P1 should bring their equipped dive buddy');
+  assert.equal(b2.companionKey, 'minioctopus', 'P2 should bring their own equipped dive buddy');
+  assert.ok(b1.buddy && b2.buddy, 'both fighters should field an attacking dive buddy');
+  b2.hp = 100;
+  b2.invulnTimer = 0;
+  b1.buddy.lungeTimer = 0;
+  b1.buddy.lungeCooldown = 5;
+  b1.buddy.attackCooldown = 0;
+  b1.buddy.x = b2.entity.x;
+  b1.buddy.y = b2.entity.y;
+  battle.updateBuddies(1 / 60);
+  assert.ok(b2.hp < 100, 'a dive buddy should attack the opponent and deal damage');
+  b2.hp = 100;
+  b2.invulnTimer = 0;
+  battle.hurtBuddy(b2.buddy, 2);
+  assert.ok(b2.buddy.downTimer > 0, 'a dive buddy can be knocked down');
 
   b1.facing = 1;
   b1.lungeCooldown = 0;
@@ -10086,6 +10188,36 @@ async function main() {
   courseBuilder.cursorX = 3100;
   courseBuilder.place();
   assert.ok(courseBuilder.items.some((it) => it.kind === 'ceilpad'), 'the builder should offer a ceiling thrust bubble pad');
+  courseBuilder.selectItem(36);
+  assert.equal(courseBuilder.kind(), 'bubble', 'the builder should offer a red pressure bubble');
+  assert.equal(courseBuilder.tint(), 'red', 'the red pressure bubble row should carry its tint');
+  courseBuilder.cursorX = 3600;
+  courseBuilder.place();
+  const redBubble = courseBuilder.items.find((it) => it.kind === 'bubble' && it.tint === 'red');
+  assert.ok(redBubble, 'a placed red pressure bubble should keep its tint');
+  courseBuilder.removeNear();
+  courseBuilder.selectItem(42);
+  assert.equal(courseBuilder.kind(), 'ceilpad', 'the builder should offer a pink ceiling thrust bubble pad');
+  assert.equal(courseBuilder.tint(), 'pink', 'the pink ceiling thrust bubble pad row should carry its tint');
+  courseBuilder.selectItem(43);
+  assert.equal(courseBuilder.kind(), 'bobbit', 'the builder should offer a bobbit worm');
+  assert.equal(courseBuilder.entry().label, 'BOBBIT WORM', 'the bobbit row should be labelled');
+  courseBuilder.cursorX = 3800;
+  courseBuilder.heightIndex.bobbit = 5;
+  courseBuilder.place();
+  const bobbitItem = courseBuilder.items.find((it) => it.kind === 'bobbit' && it.x === 3800);
+  assert.ok(bobbitItem, 'the builder should place a bobbit worm on the ground');
+  assert.equal(bobbitItem.h, 140, 'a bobbit worm should emerge to the chosen height');
+  assert.equal(courseBuilder.heightRange('bobbit')[1], 240, 'a bobbit worm can emerge to any chosen height');
+  courseBuilder.removeNear();
+  let badPadColors = 0;
+  for (let i = 0; i < 44; i += 1) {
+    courseBuilder.selectItem(i);
+    const entry = courseBuilder.entry();
+    if ((entry.kind === 'pad' || entry.kind === 'ceilpad') && (entry.tint === 'green' || entry.tint === 'black')) badPadColors += 1;
+  }
+  assert.equal(badPadColors, 0, 'there should be no green or black pads');
+  courseBuilder.selectItem(0);
   courseBuilder.selectItem(13);
   courseBuilder.cursorX = 3300;
   courseBuilder.heightIndex.ledge = 5;
@@ -10105,6 +10237,11 @@ async function main() {
     ceilPadUnderLedge && ceilPadUnderLedge.base > 100,
     'a ceiling bubble pad should hang underneath a floating ledge',
   );
+  courseBuilder.selectItem(2);
+  courseBuilder.cursorX = 3300;
+  courseBuilder.place();
+  const ceilShellUnderLedge = courseBuilder.items.find((it) => it.kind === 'ceilshell' && it.x === 3300 && it.base > 100);
+  assert.ok(ceilShellUnderLedge, 'a ceiling shell should hang underneath a floating ledge');
   courseBuilder.selectItem(22);
   courseBuilder.cursorX = 3400;
   courseBuilder.place();
@@ -10554,6 +10691,38 @@ async function main() {
     'the hydroswing propeller should ease down before stopping',
   );
 
+  courseRun.formSkins = { ...courseRun.formSkins, nautilus: 'swingblockter' };
+  courseRun.subSpin = { top: 0, mid: 0, bot: 0 };
+  courseRun.subVel = { top: 0, bot: 0 };
+  courseRun.player.vy = 1000;
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.subSpin.mid > 0, 'the SWING BLOCK-TER middle thruster should always fire');
+  assert.ok(courseRun.subVel.top > 0, 'the SWING BLOCK-TER upper thruster should fire during a drop');
+  const blockterTop = courseRun.subVel.top;
+  courseRun.player.vy = -1000;
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.subVel.bot > 0, 'the SWING BLOCK-TER lower thruster should fire during a rise');
+  assert.ok(
+    courseRun.subVel.top > 0 && courseRun.subVel.top < blockterTop,
+    'the SWING BLOCK-TER upper thruster should ease off smoothly',
+  );
+  for (let i = 0; i < 12; i += 1) {
+    courseRun.player.vy = -1000;
+    courseRun.update(1 / 60);
+  }
+  assert.ok(courseRun.subVel.top < 0.5, 'the SWING BLOCK-TER upper thruster should cut off quickly');
+
+  courseRun.formSkins = { ...courseRun.formSkins, nautilus: 'swingpolycopter' };
+  courseRun.subSpin = { top: 0, mid: 0, bot: 0 };
+  courseRun.subVel = { top: 0, bot: 0 };
+  courseRun.player.vy = 1000;
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.subSpin.mid > 0, 'the SWING POLYCOPTER middle thruster should always fire');
+  assert.ok(courseRun.subVel.top > 0, 'the SWING POLYCOPTER upper thruster should fire during a drop');
+  courseRun.player.vy = -1000;
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.subVel.bot > 0, 'the SWING POLYCOPTER lower thruster should fire during a rise');
+
   courseRun.clicks = 0;
   courseRun.game.input.pressed.clear();
   courseRun.game.input.pressed.add('PointerPrimary');
@@ -10597,6 +10766,32 @@ async function main() {
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.boxPropVel > 0, 'the AUV propeller should kick when the fish jumps');
+
+  courseRun.items = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'fish';
+  courseRun.sacaSkin = { key: 'cubefish', body: '#ff9d3c', accent: '#ffd166', belly: '#ffe9b0' };
+  courseRun.cubefishSpin = 0;
+  courseRun.cubefishTarget = 0;
+  courseRun.cubeGroundPrev = true;
+  courseRun.gravityUp = false;
+  courseRun.player.onGround = true;
+  courseRun.coyote = 0.1;
+  courseRun.jumpBuffer = 0;
+  courseRun.player.y = courseRun.groundY - courseRun.player.radius;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.cubefishTarget > 0, 'jumping should start a cubefish flip');
+  for (let i = 0; i < 30; i += 1) courseRun.update(1 / 60);
+  const heldSpin = courseRun.cubefishSpin;
+  assert.ok(heldSpin > 0, 'the cubefish should settle into its flipped position');
+  courseRun.update(1 / 60);
+  assert.ok(
+    Math.abs(courseRun.cubefishSpin - heldSpin) < 0.01,
+    'the cubefish should hold its flipped pose until the next jump',
+  );
 
   courseRun.items = [];
   courseRun.obstacles = courseRun.items;
@@ -10699,6 +10894,98 @@ async function main() {
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.player.vy > 0, 'a ceiling thrust pad should launch the swimmer down on mere touch');
+  courseRun.items = [{ kind: 'bubble', tint: 'black', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.form = 'fish';
+  courseRun.gravityUp = false;
+  courseRun.coyote = 0;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 160;
+  courseRun.player.vy = -120;
+  courseRun.player.onGround = false;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.player.y, courseRun.groundY - courseRun.player.radius, 'a black pressure bubble should slam the player straight to the ground');
+  courseRun.items = [{ kind: 'bubble', tint: 'black', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.gravityUp = true;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 120;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.player.y, courseRun.player.radius, 'a black pressure bubble should slam an upside-down player to the ceiling');
+  courseRun.items = [{ kind: 'bubble', tint: 'red', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.gravityUp = false;
+  courseRun.form = 'fish';
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 0;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy < -1000, 'a red pressure bubble should launch the player higher than normal');
+  courseRun.items = [{ kind: 'bubble', tint: 'pink', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 0;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy < 0 && courseRun.player.vy > -600, 'a pink pressure bubble should give only a weak bounce');
+  courseRun.items = [{ kind: 'gravity', tint: 'green', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.gravityUp = false;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 0;
+  courseRun.player.onGround = false;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.gravityUp, true, 'a green gravity bubble should switch gravity');
+  assert.ok(courseRun.player.vy > 0, 'a green gravity bubble should curve the player instead of flipping instantly');
+  courseRun.items = [{ kind: 'gravity', tint: 'green', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 0;
+  courseRun.bubbleCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.game.input.pressed.add('Enter');
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.gravityUp, false, 'a green gravity bubble clicked while upside down should switch back to normal gravity');
+  assert.ok(courseRun.player.vy < 0, 'a green gravity bubble should curve back the other way');
+  courseRun.items = [{ kind: 'pad', tint: 'red', x: 600, h: 20, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.gravityUp = false;
+  courseRun.form = 'fish';
+  courseRun.coyote = 0;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - courseRun.player.radius;
+  courseRun.player.vy = 0;
+  courseRun.padCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy < -1000, 'a red thrust pad should launch the player higher');
+  courseRun.items = [{ kind: 'pad', tint: 'pink', x: 600, h: 20, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.player.y = courseRun.groundY - courseRun.player.radius;
+  courseRun.player.vy = 0;
+  courseRun.padCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy < 0 && courseRun.player.vy > -600, 'a pink thrust pad should give a weak bounce');
   courseRun.items = [{ kind: 'gravup', x: 600, h: 90, count: 1 }];
   courseRun.obstacles = courseRun.items;
   courseRun.form = 'fish';
@@ -10765,6 +11052,28 @@ async function main() {
   courseRun.update(1 / 60);
   assert.equal(courseRun.dying, 0, 'the swing nautilus should survive touching the ceiling');
   assert.equal(courseRun.player.onGround, true, 'the swing nautilus should land on the ceiling');
+
+  courseRun.items = [{ kind: 'gravup', x: 600, h: 120, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'nautilus';
+  courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = 1;
+  courseRun.nautilusWavePhase = 0;
+  courseRun.player.y = courseRun.groundY - 120;
+  courseRun.player.vy = 0;
+  courseRun.padCooldown = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.equal(courseRun.gravityUp, true, 'a gravity portal should flip gravity on the nautilus');
+  courseRun.items = [];
+  courseRun.obstacles = courseRun.items;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.player.vy < 0, 'an upside-down nautilus should swing the opposite way');
+  assert.equal(courseRun.nautilusJetDir, 1, 'an upside-down nautilus wave should jet the other way');
+  courseRun.gravityUp = false;
 
   courseRun.items = [{ kind: 'rock', x: 600, h: 120, count: 1 }];
   courseRun.obstacles = courseRun.items;
@@ -10853,6 +11162,18 @@ async function main() {
   courseRun.game.input.pressed.clear();
   courseRun.update(1 / 60);
   assert.ok(courseRun.dying > 0, 'the swing nautilus should still die on shells');
+
+  courseRun.items = [{ kind: 'bobbit', x: 600, h: 140, count: 1 }];
+  courseRun.obstacles = courseRun.items;
+  courseRun.scrollX = 600 - playerOffset;
+  courseRun.form = 'fish';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.player.y = courseRun.groundY - 70;
+  courseRun.player.vy = 0;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(courseRun.dying > 0, 'a bobbit worm should be lethal on contact');
 
   courseRun.items = [];
   courseRun.obstacles = courseRun.items;

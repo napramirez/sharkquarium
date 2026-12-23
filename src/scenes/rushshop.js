@@ -2,7 +2,6 @@ import { Scene } from '../engine/scene.js';
 import { drawWater, drawText, fillCircle, fillRoundRect, strokeRoundRect } from '../engine/render.js';
 import { clamp, TAU } from '../engine/math.js';
 import { loadJSON, saveJSON } from '../engine/storage.js';
-import { setActiveSkin } from '../engine/skin.js';
 import {
   loadRushShop,
   rushShopLadder,
@@ -11,6 +10,24 @@ import {
   equipFormSkin,
 } from '../engine/rushshop.js';
 import { drawStingrayBody } from '../entities/stingray.js';
+import {
+  drawSubmarine,
+  drawSwingBlockter,
+  drawSwingPolycopter,
+  drawPendulumNautilus,
+  drawPocketRocket,
+  drawSpoolNautilus,
+} from '../entities/nautilusskins.js';
+import { drawShipray } from '../entities/shipray.js';
+import { drawSaucerRay, drawRingRay, drawAnchorRay } from '../entities/rushrayskins.js';
+import { drawRushEel } from '../entities/rusheelskins.js';
+import { drawCrabSkin } from '../entities/rushcrabskins.js';
+import { drawUrchinSkin } from '../entities/rushurchinskins.js';
+import { drawJellySkin } from '../entities/rushjellyskins.js';
+import { drawShrimpSkin } from '../entities/rushshrimpskins.js';
+import { drawCuttleSkin } from '../entities/rushcuttleskins.js';
+import { drawMantisShrimpBody } from '../entities/mantisshrimp.js';
+import { drawCuttlefishBody } from '../entities/cuttlefish.js';
 import { drawDolphinBody } from '../entities/dolphin.js';
 import { drawZipEelHead } from '../entities/zipeel.js';
 import { drawNautilusBody } from '../entities/nautilus.js';
@@ -20,6 +37,7 @@ import { drawLoosejaw } from '../entities/deepfish.js';
 import {
   COLORS,
   SHOP_KEY,
+  SKINS,
   RUSH_FORMS,
   RUSH_FORM_SKINS,
   LOGICAL_WIDTH,
@@ -35,6 +53,12 @@ const CARD_H = 120;
 const CARD_GAP = 16;
 const GRID_LEFT = 290;
 const GRID_TOP = 124;
+const FISH_COLS = 4;
+const FISH_CARD_W = 150;
+const FISH_CARD_H = 82;
+const FISH_CARD_GAP = 8;
+const FISH_GRID_LEFT = 286;
+const FISH_GRID_TOP = 100;
 const TAB_X = 36;
 const TAB_Y = 104;
 const TAB_W = 210;
@@ -50,6 +74,12 @@ export class RushShopScene extends Scene {
     this.ladder = rushShopLadder();
     this.shop = loadJSON(SHOP_KEY, {});
     this.shop.owned = Array.isArray(this.shop.owned) ? this.shop.owned : ['natural'];
+    const legacyRush = SKINS.find((s) => s.key === this.shop.skin && s.rushOnly);
+    if (legacyRush) {
+      if (!this.shop.rushFish) this.shop.rushFish = legacyRush.key;
+      this.shop.skin = 'natural';
+      saveJSON(SHOP_KEY, this.shop);
+    }
     this.formSkins = equippedFormSkins();
     this.tabIndex = 0;
     this.skinIndex = 0;
@@ -74,8 +104,15 @@ export class RushShopScene extends Scene {
     return this.shop.owned.includes(key);
   }
 
+  fishSkinKey() {
+    const isRush = (key) => SKINS.some((s) => s.key === key && s.rushOnly);
+    if (isRush(this.shop.rushFish)) return this.shop.rushFish;
+    if (isRush(this.shop.skin)) return this.shop.skin;
+    return null;
+  }
+
   equippedFor(form, key) {
-    if (form === 'fish') return this.shop.skin === key;
+    if (form === 'fish') return this.fishSkinKey() === key;
     const active = this.formSkins[form] ?? 'default';
     return active === key;
   }
@@ -112,9 +149,9 @@ export class RushShopScene extends Scene {
         this.game.audio.tone({ freq: 180, endFreq: 90, duration: 0.2, volume: 0.2 });
         return;
       }
-      this.shop.skin = skin.key;
+      this.shop.rushFish = skin.key;
+      if (SKINS.some((s) => s.key === this.shop.skin && s.rushOnly)) this.shop.skin = 'natural';
       saveJSON(SHOP_KEY, this.shop);
-      setActiveSkin(skin);
       this.setStatus(`${skin.label} EQUIPPED`);
       this.game.audio.tone({ freq: 620, endFreq: 940, duration: 0.14, volume: 0.2 });
       return;
@@ -130,6 +167,16 @@ export class RushShopScene extends Scene {
   }
 
   cardRect(index) {
+    if (this.currentForm().key === 'fish') {
+      const col = index % FISH_COLS;
+      const row = Math.floor(index / FISH_COLS);
+      return {
+        x: FISH_GRID_LEFT + col * (FISH_CARD_W + FISH_CARD_GAP),
+        y: FISH_GRID_TOP + row * (FISH_CARD_H + FISH_CARD_GAP),
+        w: FISH_CARD_W,
+        h: FISH_CARD_H,
+      };
+    }
     const col = index % COLS;
     const row = Math.floor(index / COLS);
     return {
@@ -218,15 +265,38 @@ export class RushShopScene extends Scene {
     const r = size * 0.3;
     if (form === 'stingray') {
       if (key === 'dolphin') drawDolphinBody(ctx, r, { age: time });
+      else if (key === 'shipray') drawShipray(ctx, r * 1.05, { age: time });
+      else if (key === 'sauceray') drawSaucerRay(ctx, r * 1.05, { age: time });
+      else if (key === 'ringray') drawRingRay(ctx, r * 1.05, { age: time });
+      else if (key === 'anchorray') drawAnchorRay(ctx, r * 1.05, { age: time });
       else drawStingrayBody(ctx, r * 1.05, { raw: true, tailPhase: time * 6 });
     } else if (form === 'eel') {
       if (key === 'loosejaw') drawLoosejaw(ctx, r * 0.62, { age: time });
-      else drawZipEelHead(ctx, r * 0.9, 1);
+      else if (key === 'chevrongeel' || key === 'zigzageel' || key === 'magneteel') {
+        const trail = [
+          { x: r * 1.1, y: 0 },
+          { x: r * 0.35, y: -r * 0.18 },
+          { x: -r * 0.35, y: r * 0.14 },
+          { x: -r * 1.0, y: -r * 0.12 },
+          { x: -r * 1.65, y: 0 },
+        ];
+        drawRushEel(ctx, key, r * 0.4, trail, time);
+      } else drawZipEelHead(ctx, r * 0.9, 1);
     } else if (form === 'nautilus') {
       if (key === 'ammonite') drawAmmonite(ctx, r, { age: time });
+      else if (key === 'hydroswing') drawSubmarine(ctx, r, { top: time * 8, mid: time * 8, bot: time * 8 }, time);
+      else if (key === 'swingblockter') {
+        drawSwingBlockter(ctx, r, { top: 0, mid: time * 8, bot: 0 }, time, { mid: true, top: true, bottom: true });
+      } else if (key === 'swingpolycopter') {
+        drawSwingPolycopter(ctx, r, { top: 0, mid: time * 8, bot: 0 }, time, { mid: true, top: true, bottom: true });
+      } else if (key === 'pendulum') drawPendulumNautilus(ctx, r, 0, time);
+      else if (key === 'pocketrocket') drawPocketRocket(ctx, r, 0, time);
+      else if (key === 'spool') drawSpoolNautilus(ctx, r, 0, time);
       else drawNautilusBody(ctx, r, { age: time, natural: true });
     } else if (form === 'urchin') {
-      if (key === 'puffer') {
+      if (key === 'sawblade' || key === 'starurchin' || key === 'mineurchin') {
+        drawUrchinSkin(ctx, key, r, { age: time });
+      } else if (key === 'puffer') {
         drawPufferBody(ctx, r * 0.95, { age: time });
       } else {
         ctx.strokeStyle = '#3a2b46';
@@ -239,6 +309,30 @@ export class RushShopScene extends Scene {
           ctx.stroke();
         }
         fillCircle(ctx, 0, 0, r * 0.95, '#7a5b96');
+      }
+    } else if (form === 'crab') {
+      if (key === 'spidercrab' || key === 'rotorcrab' || key === 'springcrab') {
+        drawCrabSkin(ctx, key, r, { run: time * 2, tuck: 1 });
+      } else {
+        fillCircle(ctx, 0, 0, r * 0.95, '#d96448');
+      }
+    } else if (form === 'jelly') {
+      if (key === 'balljelly' || key === 'domejelly' || key === 'orbjelly') {
+        drawJellySkin(ctx, key, r, { age: time });
+      } else {
+        fillCircle(ctx, 0, 0, r * 0.95, '#c9a6ff');
+      }
+    } else if (form === 'shrimp') {
+      if (key === 'robotshrimp' || key === 'pistonshrimp' || key === 'wrenchshrimp') {
+        drawShrimpSkin(ctx, key, r, { age: time, swim: false });
+      } else {
+        drawMantisShrimpBody(ctx, r, { armPhase: time * 8 });
+      }
+    } else if (form === 'cuttlefish') {
+      if (key === 'cluster' || key === 'tilecuttle' || key === 'prismcuttle') {
+        drawCuttleSkin(ctx, key, r, { age: time });
+      } else {
+        drawCuttlefishBody(ctx, r * 0.95, { age: time, camo: 0, splay: 0.35, strike: 0 });
       }
     } else {
       fillCircle(ctx, 0, 0, r, '#63e6ff');
@@ -272,11 +366,11 @@ export class RushShopScene extends Scene {
     const active = index === this.skinIndex;
     const isOwned = this.owned(skin.key);
     const isEquipped = this.equippedFor('fish', skin.key);
-    fillRoundRect(ctx, b.x, b.y, b.w, b.h, 14, active ? 'rgba(18, 60, 82, 0.96)' : 'rgba(10, 34, 50, 0.9)');
-    strokeRoundRect(ctx, b.x, b.y, b.w, b.h, 14, active ? COLORS.accent : 'rgba(207, 239, 255, 0.22)', active ? 3 : 1.5);
-    this.renderSwatch(ctx, skin, b.x + 16, b.y + 14, 48, 36, active);
-    drawText(ctx, skin.label, b.x + 76, b.y + 26, {
-      size: skin.label.length > 10 ? 12 : 14,
+    fillRoundRect(ctx, b.x, b.y, b.w, b.h, 12, active ? 'rgba(18, 60, 82, 0.96)' : 'rgba(10, 34, 50, 0.9)');
+    strokeRoundRect(ctx, b.x, b.y, b.w, b.h, 12, active ? COLORS.accent : 'rgba(207, 239, 255, 0.22)', active ? 3 : 1.5);
+    this.renderSwatch(ctx, skin, b.x + 10, b.y + 9, 40, 28, active);
+    drawText(ctx, skin.label, b.x + 54, b.y + 21, {
+      size: skin.label.length > 9 ? 9 : 11,
       color: active ? COLORS.accent : COLORS.text,
       align: 'left',
     });
@@ -292,15 +386,15 @@ export class RushShopScene extends Scene {
       statusText = 'UNLOCKED';
       statusColor = COLORS.accent;
     }
-    drawText(ctx, statusText, b.x + 16, b.y + 70, { size: 11, color: statusColor, align: 'left' });
-    const barW = CARD_W - 32;
+    drawText(ctx, statusText, b.x + 10, b.y + 54, { size: 9, color: statusColor, align: 'left' });
+    const barW = FISH_CARD_W - 20;
     const frac = clamp(this.state.best / skin.rushAt, 0, 1);
-    fillRoundRect(ctx, b.x + 16, b.y + CARD_H - 22, barW, 8, 4, 'rgba(6, 20, 26, 0.8)');
-    fillRoundRect(ctx, b.x + 16, b.y + CARD_H - 22, barW * frac, 8, 4, isOwned ? COLORS.accent : '#8fd0ef');
+    fillRoundRect(ctx, b.x + 10, b.y + FISH_CARD_H - 12, barW, 6, 3, 'rgba(6, 20, 26, 0.8)');
+    fillRoundRect(ctx, b.x + 10, b.y + FISH_CARD_H - 12, barW * frac, 6, 3, isOwned ? COLORS.accent : '#8fd0ef');
     if (isEquipped) {
       ctx.fillStyle = COLORS.accent;
       ctx.beginPath();
-      ctx.arc(b.x + CARD_W - 16, b.y + 16, 8, 0, TAU);
+      ctx.arc(b.x + FISH_CARD_W - 12, b.y + 12, 5, 0, TAU);
       ctx.fill();
     }
   }

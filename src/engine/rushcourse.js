@@ -2,9 +2,21 @@ import { clamp } from './math.js';
 import { loadJSON, saveJSON } from './storage.js';
 import { RUSH_BUILDER_KEY, RUSH_COURSES_KEY, SETTINGS_KEY, RUSH_FORMS } from '../config.js';
 
-export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown', 'current', 'launchcurrent', 'ceillaunchcurrent', 'calmwater', 'choppywater', 'frenzywater'];
+export const RUSH_KINDS = ['shell', 'seaweed', 'rock', 'ceilrock', 'fakerock', 'ceilfakerock', 'ceilshell', 'ceilweed', 'pearl', 'bubble', 'gravity', 'gravpad', 'ceilgravpad', 'pad', 'ceilpad', 'ledge', 'slopeup', 'slopedown', 'portal', 'gravup', 'gravdown', 'current', 'launchcurrent', 'ceillaunchcurrent', 'calmwater', 'choppywater', 'frenzywater', 'bobbit'];
 
 export const RUSH_PORTAL_FORMS = ['fish', 'stingray', 'eel', 'crab', 'urchin', 'jelly', 'nautilus', 'shrimp', 'cuttlefish'];
+
+export const RUSH_TINTS = {
+  bubble: ['black', 'red', 'pink'],
+  gravity: ['green'],
+  pad: ['red', 'pink'],
+  ceilpad: ['red', 'pink'],
+};
+
+export function rushTintFor(kind, tint) {
+  const list = RUSH_TINTS[kind];
+  return list && list.includes(tint) ? tint : null;
+}
 
 export function savedRushForm() {
   const key = loadJSON(SETTINGS_KEY, {}).rushForm;
@@ -39,6 +51,7 @@ export const RUSH_KIND_LABELS = {
   calmwater: 'CALM WATER',
   choppywater: 'CHOPPY WATER',
   frenzywater: 'FRENZY WATER',
+  bobbit: 'BOBBIT WORM',
   fish: 'FISH',
   stingray: 'STINGRAY',
   eel: 'ZIP EEL',
@@ -77,6 +90,7 @@ export const RUSH_META = {
   calmwater: { w: 130, ground: false },
   choppywater: { w: 130, ground: false },
   frenzywater: { w: 130, ground: false },
+  bobbit: { w: 144, ground: true },
 };
 
 export const RUSH_HEIGHTS = {
@@ -107,6 +121,7 @@ export const RUSH_HEIGHTS = {
   calmwater: [0],
   choppywater: [0],
   frenzywater: [0],
+  bobbit: [40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240],
 };
 
 const REMOVED_KINDS = { stingray: 'stingray', jelly: 'jelly', eel: 'eel', urchin: 'urchin' };
@@ -168,7 +183,8 @@ function normalizeItem(item) {
       : item.form === 'wave'
         ? 'eel'
         : 'stingray';
-  return {
+  const tint = rushTintFor(kind, item.tint);
+  const out = {
     kind,
     x: clamp(Number(item.x) || 0, 0, RUSH_MAX_X),
     h: Math.max(12, Number(item.h) || 30),
@@ -177,6 +193,8 @@ function normalizeItem(item) {
     lift: clamp(Number(item.lift) || 0, -RUSH_MAX_LIFT, RUSH_MAX_LIFT),
     form,
   };
+  if (tint) out.tint = tint;
+  return out;
 }
 
 function normalizeItems(items) {
@@ -188,7 +206,8 @@ function normalizeGoal(value) {
 }
 
 function serializeItem(item) {
-  return {
+  const tint = rushTintFor(item.kind, item.tint);
+  const out = {
     kind: item.kind,
     x: item.x,
     h: item.h,
@@ -197,6 +216,8 @@ function serializeItem(item) {
     lift: item.lift || 0,
     form: item.form || 'stingray',
   };
+  if (tint) out.tint = tint;
+  return out;
 }
 
 function serializeItems(items) {

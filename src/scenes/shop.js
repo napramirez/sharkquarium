@@ -180,6 +180,7 @@ export class ShopScene extends Scene {
             { label: 'HEAD', action: 'head' },
             { label: 'BODY', action: 'body' },
             { label: 'TRAIL', action: 'trail' },
+            { label: 'DIVE BUDDIES', action: 'companion' },
             { label: 'AURA', action: 'aura' },
             { label: 'COSTUMES', action: 'costume' },
             { label: 'PLAYER', action: 'player' },
@@ -457,10 +458,12 @@ export class ShopScene extends Scene {
       this.game.audio.tone({ freq: 180, endFreq: 90, duration: 0.2, volume: 0.22 });
       return;
     }
-    if (skin.rushOnly && !this.owns(skin.key)) {
-      this.setStatus(skin.meme
-        ? 'EARN IT IN REEF RUSH — ENDLESS (MEME MODE), THEN VISIT THE REEF RUSH SHOP'
-        : 'EARN IT IN REEF RUSH — ENDLESS, THEN VISIT THE REEF RUSH SHOP');
+    if (skin.rushOnly) {
+      this.setStatus(this.owns(skin.key)
+        ? 'WEAR IT IN THE REEF RUSH SHOP — REEF RUSH ONLY'
+        : skin.meme
+          ? 'EARN IT IN REEF RUSH — ENDLESS (MEME MODE), THEN VISIT THE REEF RUSH SHOP'
+          : 'EARN IT IN REEF RUSH — ENDLESS, THEN VISIT THE REEF RUSH SHOP');
       this.game.audio.tone({ freq: 180, endFreq: 90, duration: 0.2, volume: 0.22 });
       return;
     }
@@ -716,26 +719,31 @@ export class ShopScene extends Scene {
     );
   }
 
-  renderRowValues(ctx) {
-    const rows = this.menu.items.length;
-    const top = 306 - ((rows - 1) * this.menu.spacing) / 2;
+  rowValue(action) {
     const bonus = this.payoutBonus(this.skin);
     const pass = this.pass;
     const pair = this.playerIndex === 1 ? '2' : '';
-    const values = [
-      bonus > 0 ? `${this.skin.label} +${bonus}%` : this.skin.label,
-      memeName(this.creature.label),
-      `HEAD: ${accessoryByKey(this.shop[`head${pair}`]).label}`,
-      `BODY: ${accessoryByKey(this.shop[`back${pair}`]).label}`,
-      `TRAIL: ${trailByKey(this.shop[`trail${pair}`]).label}`,
-      `DIVE BUDDIES: ${companionByKey(this.shop[`companion${pair}`]).label}`,
-      `AURA: ${auraByKey(this.shop[`aura${pair}`]).label}`,
-      `EMOTE: ${emoteByKey(this.shop.emote).label}`,
-      this.ownsPass(pass.key) ? `${pass.label} — OWNED` : `${pass.label} — ${pass.cost}`,
-      `EDITING P${this.playerIndex + 1}`,
-      `COSTUME: ${accessoryByKey(this.shop[`costume${pair}`]).label}`,
-    ];
-    values.forEach((value, index) => {
+    if (action === 'skin') return bonus > 0 ? `${this.skin.label} +${bonus}%` : this.skin.label;
+    if (action === 'creature') return memeName(this.creature.label);
+    if (action === 'head') return `HEAD: ${accessoryByKey(this.shop[`head${pair}`]).label}`;
+    if (action === 'body') return `BODY: ${accessoryByKey(this.shop[`back${pair}`]).label}`;
+    if (action === 'trail') return `TRAIL: ${trailByKey(this.shop[`trail${pair}`]).label}`;
+    if (action === 'companion') return `DIVE BUDDIES: ${companionByKey(this.shop[`companion${pair}`]).label}`;
+    if (action === 'aura') return `AURA: ${auraByKey(this.shop[`aura${pair}`]).label}`;
+    if (action === 'emote') return `EMOTE: ${emoteByKey(this.shop.emote).label}`;
+    if (action === 'pass') return this.ownsPass(pass.key) ? `${pass.label} — OWNED` : `${pass.label} — ${pass.cost}`;
+    if (action === 'player') return `EDITING P${this.playerIndex + 1}`;
+    if (action === 'costume') return `COSTUME: ${accessoryByKey(this.shop[`costume${pair}`]).label}`;
+    if (action === 'auraStack') return `AURA STACK: ${auraByKey(this.shop.aura2 ?? 'none').label}`;
+    return '';
+  }
+
+  renderRowValues(ctx) {
+    const rows = this.menu.items.length;
+    const top = 306 - ((rows - 1) * this.menu.spacing) / 2;
+    this.menu.items.forEach((item, index) => {
+      const value = this.rowValue(item.action);
+      if (!value) return;
       drawText(ctx, value, 620, top + this.menu.spacing * index, {
         size: 12,
         color: COLORS.textDim,

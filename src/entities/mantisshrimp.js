@@ -1,129 +1,204 @@
 import { TAU } from '../engine/math.js';
 
-const LIME = '#8fe14a';
-const LIME_DARK = '#4f8f2a';
-const LIME_LIGHT = '#c2f56a';
-const CYAN = '#3fe0d0';
-const CYAN_LIGHT = '#8ff4ea';
-const EYE_PINK = '#ff8ac2';
-const EYE_DARK = '#120a10';
+const TEAL = '#1fb3a8';
+const TEAL_MID = '#16968e';
+const TEAL_DARK = '#0c6b66';
+const TEAL_LIGHT = '#7fe6da';
+const RED = '#e0362c';
+const RED_DARK = '#8f1b16';
+const LIME = '#a6ff2e';
+const BLACK = '#12100c';
+
+function teardropPath(ctx, len, wid) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(wid * 0.5, len * 0.28, wid, len * 0.6, wid * 0.8, len * 0.86);
+  ctx.bezierCurveTo(wid * 0.5, len * 1.02, -wid * 0.5, len * 1.02, -wid * 0.8, len * 0.86);
+  ctx.bezierCurveTo(-wid, len * 0.6, -wid * 0.5, len * 0.28, 0, 0);
+  ctx.closePath();
+}
 
 export function drawMantisShrimpBody(ctx, radius, pose = {}) {
   const r = radius;
-  const armPhase = pose.armPhase ?? 0;
-  const swing = Math.sin(armPhase * 1.4) * 0.28;
+  const legPhase = pose.legPhase ?? pose.armPhase ?? 0;
+  const swim = Boolean(pose.swim ?? pose.boost ?? false);
+  const bodyRx = r * 0.86;
+  const bodyRy = r * 0.6;
 
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  ctx.fillStyle = CYAN;
-  for (let i = 0; i < 5; i += 1) {
-    const a = -0.7 + i * 0.35;
+  const tailSegs = 5;
+  for (let i = tailSegs - 1; i >= 0; i -= 1) {
+    const t = (i + 1) / tailSegs;
+    const sx = -bodyRx * 0.6 - t * r * 1.25;
+    const sy = Math.sin(legPhase * 0.5 + i * 0.55) * r * 0.05 * t + t * t * r * 0.34;
+    const rx = r * (0.46 - t * 0.2);
+    const ry = r * (0.52 - t * 0.22);
+    ctx.fillStyle = i % 2 === 0 ? TEAL : TEAL_MID;
+    ctx.strokeStyle = TEAL_DARK;
+    ctx.lineWidth = r * 0.055;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, rx, ry, 0.12 - t * 0.25, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const fanSway = Math.sin(legPhase * 0.5 + (tailSegs - 1) * 0.55) * r * 0.05;
+  const fanX = -bodyRx * 0.6 - r * 1.45;
+  const fanY = fanSway + r * 0.34;
+  for (const spread of [-0.55, 0, 0.55]) {
     ctx.save();
-    ctx.translate(-r * 1.42, 0);
-    ctx.rotate(a + 0.15);
+    ctx.translate(fanX, fanY);
+    ctx.rotate(Math.PI + spread);
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-r * 0.35, -r * 0.09, -r * 0.55, 0);
-    ctx.quadraticCurveTo(-r * 0.35, r * 0.09, 0, 0);
+    ctx.quadraticCurveTo(r * 0.45, -r * 0.22, r * 0.85, 0);
+    ctx.quadraticCurveTo(r * 0.45, r * 0.22, 0, 0);
     ctx.closePath();
+    ctx.fillStyle = spread === 0 ? TEAL : TEAL_MID;
+    ctx.fill();
+    ctx.strokeStyle = TEAL_DARK;
+    ctx.lineWidth = r * 0.05;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = TEAL;
+  ctx.strokeStyle = TEAL_DARK;
+  ctx.lineWidth = r * 0.07;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, bodyRx, bodyRy, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = TEAL_LIGHT;
+  ctx.globalAlpha = 0.35;
+  ctx.beginPath();
+  ctx.ellipse(0, -r * 0.3, bodyRx * 0.72, r * 0.2, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  const legR = r * 0.13;
+  const restHeadTop = r * 0.2;
+  const legLen = r * 1.05 - (restHeadTop + legR);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 2; i += 1) {
+      const baseX = side * r * (0.34 + i * 0.42);
+      const phase = legPhase + i * (side > 0 ? Math.PI : 0) + (side > 0 ? Math.PI * 0.5 : 0);
+      const dx = -Math.cos(phase) * r * 0.22;
+      const lift = Math.max(0, Math.sin(phase)) * r * 0.22;
+      const headX = baseX + dx;
+      const headY = restHeadTop + legR - lift;
+      const tipX = headX;
+      const tipY = headY + legLen;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(headX - legR, headY);
+      ctx.arc(headX, headY, legR, Math.PI, 0, false);
+      ctx.lineTo(tipX, tipY);
+      ctx.closePath();
+      ctx.fillStyle = RED;
+      ctx.fill();
+      ctx.strokeStyle = RED_DARK;
+      ctx.lineWidth = r * 0.05;
+      ctx.stroke();
+    }
+  }
+
+  for (let i = 0; i < 4; i += 1) {
+    const sx = -bodyRx * 0.9 - i * r * 0.26;
+    const paddle = swim ? Math.sin(legPhase * 4 + i * 1.6) : 0;
+    ctx.save();
+    ctx.translate(sx, r * (0.52 + i * 0.03));
+    ctx.rotate(paddle * 0.5);
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = r * 0.04;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, r * 0.2);
+    ctx.stroke();
+    ctx.fillStyle = RED;
+    ctx.strokeStyle = RED_DARK;
+    ctx.lineWidth = r * 0.03;
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.27, r * 0.055, r * 0.1, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const side of [-1, 1]) {
+    const bob = Math.sin(legPhase + (side > 0 ? 1 : 0)) * r * 0.08;
+    const baseX = side * r * 0.62;
+    const baseY = r * 0.1;
+    const cx = side * r * 1.35;
+    const cy = r * 0.42 + bob;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.lineTo(cx, cy);
+    ctx.strokeStyle = RED_DARK;
+    ctx.lineWidth = r * 0.18;
+    ctx.stroke();
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = r * 0.1;
+    ctx.stroke();
+    const ang = Math.atan2(cy - baseY, cx - baseX);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    ctx.fillStyle = RED;
+    ctx.strokeStyle = RED_DARK;
+    ctx.lineWidth = r * 0.06;
+    ctx.beginPath();
+    ctx.ellipse(r * 0.2, 0, r * 0.4, r * 0.24, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(side * r * 0.3, -r * 0.5);
+    ctx.rotate(Math.PI + side * 0.18);
+    teardropPath(ctx, r * 0.56, r * 0.24);
+    ctx.fillStyle = RED;
+    ctx.fill();
+    ctx.strokeStyle = RED_DARK;
+    ctx.lineWidth = r * 0.06;
+    ctx.stroke();
+    ctx.fillStyle = BLACK;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.4, r * 0.09, 0, TAU);
     ctx.fill();
     ctx.restore();
   }
 
-  for (let i = 0; i < 6; i += 1) {
-    const t = i / 5;
-    const x = -r * (0.35 + t * 1.0);
-    const h = r * (0.42 - t * 0.16);
-    ctx.beginPath();
-    ctx.ellipse(x, 0, r * 0.24, h, 0, 0, TAU);
-    ctx.fillStyle = i % 2 === 0 ? LIME : LIME_DARK;
-    ctx.fill();
-    ctx.strokeStyle = LIME_DARK;
-    ctx.lineWidth = r * 0.03;
-    ctx.stroke();
-  }
-
-  ctx.beginPath();
-  ctx.moveTo(r * 0.55, 0);
-  ctx.quadraticCurveTo(r * 0.3, -r * 0.6, -r * 0.45, -r * 0.42);
-  ctx.quadraticCurveTo(-r * 0.75, 0, -r * 0.45, r * 0.42);
-  ctx.quadraticCurveTo(r * 0.3, r * 0.6, r * 0.55, 0);
-  ctx.closePath();
-  ctx.fillStyle = LIME;
-  ctx.fill();
-  ctx.strokeStyle = LIME_DARK;
-  ctx.lineWidth = r * 0.04;
-  ctx.stroke();
-
-  ctx.strokeStyle = CYAN;
-  ctx.lineWidth = r * 0.06;
-  for (let i = 0; i < 3; i += 1) {
-    const x = -r * 0.2 + i * r * 0.26;
-    ctx.beginPath();
-    ctx.moveTo(x, -r * 0.44);
-    ctx.quadraticCurveTo(x + r * 0.08, 0, x, r * 0.44);
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = CYAN_LIGHT;
-  ctx.lineWidth = r * 0.03;
-  ctx.beginPath();
-  ctx.moveTo(r * 0.55, -r * 0.05);
-  ctx.quadraticCurveTo(r * 1.0, -r * 0.3, r * 1.3, -r * 0.18);
-  ctx.moveTo(r * 0.55, r * 0.05);
-  ctx.quadraticCurveTo(r * 1.0, r * 0.28, r * 1.3, r * 0.16);
-  ctx.stroke();
-
-  for (let i = 0; i < 2; i += 1) {
-    const spread = i === 0 ? -1 : -0.5;
-    const bx = r * 0.42;
-    const by = -r * 0.18 - i * r * 0.06;
-    const ex = bx + Math.cos(spread) * r * 0.5;
-    const ey = by + Math.sin(spread) * r * 0.5;
-    ctx.strokeStyle = LIME_LIGHT;
-    ctx.lineWidth = r * 0.07;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(bx + r * 0.12, ey, ex, ey);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(ex, ey, r * 0.15, 0, TAU);
-    ctx.fillStyle = EYE_PINK;
-    ctx.fill();
-    ctx.strokeStyle = LIME_DARK;
-    ctx.lineWidth = r * 0.025;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(ex + r * 0.03, ey, r * 0.07, 0, TAU);
-    ctx.fillStyle = EYE_DARK;
-    ctx.fill();
-  }
-
-  for (let i = 0; i < 2; i += 1) {
-    const dir = i === 0 ? -1 : 1;
+  for (const side of [-1, 1]) {
     ctx.save();
-    ctx.translate(r * 0.42, dir * r * 0.22);
-    ctx.rotate(dir * swing);
-    ctx.strokeStyle = LIME_DARK;
-    ctx.lineWidth = r * 0.16;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(r * 0.35, dir * r * 0.2, r * 0.7, dir * r * 0.1);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(r * 0.82, dir * r * 0.08, r * 0.26, r * 0.17, dir * 0.4, 0, TAU);
+    ctx.translate(side * r * 0.48, -r * 0.42);
+    ctx.rotate(-side * 0.4);
+    teardropPath(ctx, r * 0.64, r * 0.34);
     ctx.fillStyle = LIME;
     ctx.fill();
-    ctx.strokeStyle = LIME_DARK;
-    ctx.lineWidth = r * 0.035;
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = r * 0.1;
     ctx.stroke();
+    ctx.fillStyle = BLACK;
     ctx.beginPath();
-    ctx.ellipse(r * 0.78, dir * r * 0.02, r * 0.12, r * 0.06, dir * 0.4, 0, TAU);
-    ctx.fillStyle = CYAN;
+    ctx.arc(0, r * 0.46, r * 0.11, 0, TAU);
     ctx.fill();
     ctx.restore();
+  }
+
+  for (const side of [-1, 1]) {
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = r * 0.045;
+    ctx.beginPath();
+    ctx.moveTo(side * r * 0.46, -r * 0.46);
+    ctx.quadraticCurveTo(side * r * 0.92, -r * 0.82, side * r * 1.2, -r * 1.22);
+    ctx.stroke();
   }
 
   ctx.restore();

@@ -18,6 +18,7 @@ import {
   deleteRushCourse,
 } from '../engine/rushcourse.js';
 import { drawStingrayBody } from '../entities/stingray.js';
+import { drawBobbit } from '../entities/bobbit.js';
 import { REEF_RUSH, COLORS, SKINS, RUSH_FORMS, LOGICAL_WIDTH, LOGICAL_HEIGHT, WATER_PALETTE } from '../config.js';
 
 const H = LOGICAL_HEIGHT;
@@ -71,7 +72,23 @@ const ITEM_LIST = [
   { label: 'CALM WATER', kind: 'calmwater', group: 'piece', color: '#5a9be0' },
   { label: 'CHOPPY WATER', kind: 'choppywater', group: 'piece', color: '#4fd0c0' },
   { label: 'FRENZY WATER', kind: 'frenzywater', group: 'piece', color: '#ffd166' },
+  { label: 'BLACK PRESSURE BUBBLE', kind: 'bubble', tint: 'black', group: 'piece', color: '#1b1b20' },
+  { label: 'RED PRESSURE BUBBLE', kind: 'bubble', tint: 'red', group: 'piece', color: '#ff5347' },
+  { label: 'PINK PRESSURE BUBBLE', kind: 'bubble', tint: 'pink', group: 'piece', color: '#ff8ac2' },
+  { label: 'GREEN GRAVITY BUBBLE', kind: 'gravity', tint: 'green', group: 'piece', color: '#7cff6a' },
+  { label: 'RED THRUST BUBBLE PAD', kind: 'pad', tint: 'red', group: 'piece', color: '#ff5347' },
+  { label: 'PINK THRUST BUBBLE PAD', kind: 'pad', tint: 'pink', group: 'piece', color: '#ff8ac2' },
+  { label: 'RED CEILING THRUST BUBBLE PAD', kind: 'ceilpad', tint: 'red', group: 'piece', color: '#ff5347' },
+  { label: 'PINK CEILING THRUST BUBBLE PAD', kind: 'ceilpad', tint: 'pink', group: 'piece', color: '#ff8ac2' },
+  { label: 'BOBBIT WORM', kind: 'bobbit', group: 'piece', color: '#6e2c3b' },
 ];
+
+const BUBBLE_TINT_SCHEMES = {
+  black: { fill: 'rgba(24, 24, 30, 0.78)', stroke: '#b0b0c2', arrow: '#f2f2f8' },
+  red: { fill: 'rgba(255, 83, 71, 0.32)', stroke: '#ffb3ad', arrow: '#fff2f0' },
+  pink: { fill: 'rgba(255, 138, 194, 0.32)', stroke: '#ffd9ec', arrow: '#fff2f8' },
+  green: { fill: 'rgba(124, 255, 106, 0.32)', stroke: '#c8ffc0', arrow: '#f0fff0' },
+};
 
 const PLAY_W = PANEL_X;
 const VIEW_W = LOGICAL_WIDTH;
@@ -184,6 +201,10 @@ export class RushBuilderScene extends Scene {
 
   form() {
     return this.entry().form ?? 'stingray';
+  }
+
+  tint() {
+    return this.entry().tint ?? null;
   }
 
   height() {
@@ -441,14 +462,14 @@ export class RushBuilderScene extends Scene {
       }
       return 0;
     }
-    if (kind === 'shell' || kind === 'seaweed' || kind === 'pad' || kind === 'gravpad' || kind === 'fakerock') {
+    if (kind === 'shell' || kind === 'seaweed' || kind === 'pad' || kind === 'gravpad' || kind === 'fakerock' || kind === 'bobbit') {
       const rock = near('rock');
       const ledge = near('ledge');
       const rockBase = rock ? (rock.base || 0) + (rock.count || 1) * rock.h * 0.85 : 0;
       const ledgeBase = ledge ? ledge.h : 0;
       return Math.max(rockBase, ledgeBase);
     }
-    if (kind === 'ceilpad' || kind === 'ceilgravpad') {
+    if (kind === 'ceilpad' || kind === 'ceilgravpad' || kind === 'ceilshell') {
       const ledge = this.items.find((it) => {
         if (it.kind !== 'ledge') return false;
         const r = rushItemRect(it, GROUND_Y, 0);
@@ -482,11 +503,13 @@ export class RushBuilderScene extends Scene {
     }
     const item = { kind, x, h: this.height(), count: 1, lift };
     if (kind === 'portal') item.form = this.form();
+    if (this.tint()) item.tint = this.tint();
     if (kind === 'bubble' || kind === 'gravity') item.h = Math.max(60, item.h);
     item.base = this.baseFor(kind, x);
     this.items.push(item);
     this.save();
-    this.setStatus(`PLACED ${kind === 'portal' ? RUSH_KIND_LABELS[item.form] : RUSH_KIND_LABELS[kind]}`);
+    const placedLabel = this.tint() ? `${this.tint().toUpperCase()} ${RUSH_KIND_LABELS[kind]}` : RUSH_KIND_LABELS[kind];
+    this.setStatus(`PLACED ${kind === 'portal' ? RUSH_KIND_LABELS[item.form] : placedLabel}`);
     const freq = kind === 'pearl' ? 900 : kind === 'bubble' || kind === 'gravity' ? 720 : 520;
     this.game.audio.tone({ freq, endFreq: freq + 200, type: 'triangle', duration: 0.08, volume: 0.14 });
     return item;
@@ -872,6 +895,8 @@ export class RushBuilderScene extends Scene {
         ctx.quadraticCurveTo(x + sway, rect.y + rect.h * 0.6, x + sway * 1.5, rect.y + rect.h);
         ctx.stroke();
       }
+    } else if (item.kind === 'bobbit') {
+      drawBobbit(ctx, rect, this.time, item.x);
     } else if (item.kind === 'rock') {
       const size = rect.w;
       const count = Math.max(1, item.count || 1);
@@ -999,35 +1024,38 @@ export class RushBuilderScene extends Scene {
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
       const r = rect.w / 2;
-      ctx.fillStyle = 'rgba(143, 208, 239, 0.25)';
+      const scheme = BUBBLE_TINT_SCHEMES[item.tint] ?? { fill: 'rgba(143, 208, 239, 0.25)', stroke: '#cfefff', arrow: '#eaf6ff' };
+      ctx.fillStyle = scheme.fill;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, TAU);
       ctx.fill();
-      ctx.strokeStyle = '#cfefff';
+      ctx.strokeStyle = scheme.stroke;
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.strokeStyle = '#eaf6ff';
+      ctx.strokeStyle = scheme.arrow;
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
+      const arrowDir = item.tint === 'black' ? 1 : -1;
       ctx.beginPath();
-      ctx.moveTo(cx, cy + r * 0.35);
-      ctx.lineTo(cx, cy - r * 0.35);
-      ctx.moveTo(cx - r * 0.3, cy - r * 0.05);
-      ctx.lineTo(cx, cy - r * 0.35);
-      ctx.lineTo(cx + r * 0.3, cy - r * 0.05);
+      ctx.moveTo(cx, cy - arrowDir * r * 0.35);
+      ctx.lineTo(cx, cy + arrowDir * r * 0.35);
+      ctx.moveTo(cx - r * 0.3, cy + arrowDir * r * 0.05);
+      ctx.lineTo(cx, cy + arrowDir * r * 0.35);
+      ctx.lineTo(cx + r * 0.3, cy + arrowDir * r * 0.05);
       ctx.stroke();
     } else if (item.kind === 'gravity') {
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
       const r = rect.w / 2;
-      ctx.fillStyle = 'rgba(160, 120, 255, 0.28)';
+      const green = item.tint === 'green';
+      ctx.fillStyle = green ? 'rgba(124, 255, 106, 0.28)' : 'rgba(160, 120, 255, 0.28)';
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, TAU);
       ctx.fill();
-      ctx.strokeStyle = '#c9a6ff';
+      ctx.strokeStyle = green ? '#c8ffc0' : '#c9a6ff';
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.strokeStyle = '#eae0ff';
+      ctx.strokeStyle = green ? '#f0fff0' : '#eae0ff';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -1045,7 +1073,9 @@ export class RushBuilderScene extends Scene {
       const up = item.kind === 'pad' || item.kind === 'gravpad';
       const w = rect.w;
       const h = rect.h;
-      const face = gravityPad ? (up ? '#7a4fd6' : '#5f3aa8') : up ? '#3f8fb5' : '#2f6f8f';
+      let face = gravityPad ? (up ? '#7a4fd6' : '#5f3aa8') : up ? '#3f8fb5' : '#2f6f8f';
+      if (!gravityPad && item.tint === 'red') face = up ? '#c9302a' : '#9c2420';
+      else if (!gravityPad && item.tint === 'pink') face = up ? '#e06fa8' : '#b25584';
       fillRoundRect(ctx, rect.x, rect.y, w, h, Math.min(8, h / 2), face);
       strokeRoundRect(ctx, rect.x, rect.y, w, h, Math.min(8, h / 2), '#eaf6ff', 2);
       const cx = rect.x + w / 2;
@@ -1219,9 +1249,12 @@ export class RushBuilderScene extends Scene {
     if (kind === 'pearl') {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#ffd166');
     } else if (kind === 'bubble') {
-      fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#8fd0ef');
+      const bubbleColors = { black: '#1b1b20', red: '#ff5347', pink: '#ff8ac2', green: '#7cff6a' };
+      fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), bubbleColors[item.tint] ?? '#8fd0ef');
     } else if (kind === 'gravity') {
-      fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#b07bff');
+      fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), item.tint === 'green' ? '#7cff6a' : '#b07bff');
+    } else if (kind === 'bobbit') {
+      fill('#6e2c3b');
     } else if (kind === 'current') {
       fillCircle(ctx, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(2, rect.w / 2), '#4fd0c0');
     } else if (kind === 'launchcurrent' || kind === 'ceillaunchcurrent') {
@@ -1241,8 +1274,8 @@ export class RushBuilderScene extends Scene {
         ceilfakerock: '#27333d',
         gravpad: '#7a4fd6',
         ceilgravpad: '#5f3aa8',
-        pad: '#3f8fb5',
-        ceilpad: '#2f6f8f',
+        pad: item.tint === 'red' ? '#c9302a' : item.tint === 'pink' ? '#e06fa8' : '#3f8fb5',
+        ceilpad: item.tint === 'red' ? '#9c2420' : item.tint === 'pink' ? '#b25584' : '#2f6f8f',
         ledge: '#5a6b7c',
         slopeup: '#55697a',
         slopedown: '#55697a',
@@ -1454,7 +1487,7 @@ export class RushBuilderScene extends Scene {
       if (rect.x + rect.w < worldLeft - 60 || rect.x > worldRight + 60) continue;
       this.drawItem(ctx, item);
     }
-    const ghost = { kind: this.kind(), x: this.cursorX, h: this.height(), count: 1, form: this.form(), base: this.baseFor(this.kind(), this.cursorX), lift: this.cursorLift };
+    const ghost = { kind: this.kind(), x: this.cursorX, h: this.height(), count: 1, form: this.form(), tint: this.tint(), base: this.baseFor(this.kind(), this.cursorX), lift: this.cursorLift };
     this.drawItem(ctx, ghost, true);
     ctx.strokeStyle = 'rgba(99, 230, 255, 0.7)';
     ctx.lineWidth = 1.5 / scale;

@@ -140,7 +140,15 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   creature, enemy, and deep-sea codex creature, and the MINI MEGASQUID boss buddy), pass 9 unlocks the
   aquarium builder, pass 10 grants the CUTTLEFISH PACK (hat, plushie, and aura), and pass 11
   grants the DEEP CORAL color.
-  `drawAccessory(ctx, radius, time, frame)` now carries an optional render frame
+  `SKINS` colors are one global equipped `shop.skin`, but reef-rush-only fish skins (`rushOnly`:
+  the RUSH colors, AUV, SACABAMBASPIS) live separately under `SHOP_KEY.rushFish`; the REEF RUSH
+  shop writes `rushFish` (migrating a legacy `rushOnly` `shop.skin` to it and resetting `skin`
+  to `natural`), `skinByKey` returns `NATURAL` for any `rushScope`/`rushOnly` skin unless called
+  with `raw`, and the main SHOP refuses to equip them. `ReefRushScene.buildRound()` reads
+  `rushFish` (with a legacy `rushOnly` `shop.skin` fallback) into `rushFishSkin`/`sacaSkin`;
+  the plain fish branch of `renderPlayer()` colours its tail/body with the rush skin's
+  `accent`/`belly`/`body`, so a RUSH colour colours the REEF RUSH fish and never the menu
+  shark or a normal dive. `drawAccessory(ctx, radius, time, frame)` now carries an optional render frame
   (`{ entity, heading, flip }`) so `plushie.js` can read each wearer's velocity: every
   plushie keeps its appendage chains in a `WeakMap` of spring/damper joints
    (`STIFFNESS` 55, `DAMPING` 5.5) whose targets trail opposite `vx`/`vy` (mapped into the
@@ -177,7 +185,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   bank under
   `COINS_KEY`. `MinigamesScene` (`minigames`) lists the unlocked playpass content and
   also offers **DRESS UP BATTLE**, which opens `ShopScene` with `{ battle: true }` (a
-  private dresser replica that hides pass/emote/companion rows, treats every cosmetic as
+  private dresser replica that hides the pass/emote rows, adds DIVE BUDDIES, treats every cosmetic as
   owned so nothing is bought or saved to `SHOP_KEY`, and adds START BATTLE, passing the
   dressed `shop` through to the fight) and then
   `DressBattleScene` (`dressbattle`, a `MinigameScene`): two `Shark` fighters with
@@ -186,7 +194,14 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   table (`weapon`/`living`/`power`), weapon styles (karambit boomerang vs trident/sword
   shots + cooldown), aura creatures drawn with the matching `companion.js` models (`drawMiniOctopus`,
   `drawMiniStingray`, `drawMiniShark`, `drawBabyMoray`), and statuses (stun, slow, blind,
-  knockback) plus food-costume healing and trail-stun. It also lists the co-op race; `MinigamesScene`
+  knockback) plus food-costume healing and trail-stun. Each fighter's equipped **dive buddy**
+  (`companionKey` → `makeBuddy`) is an independent attacker (`updateBuddies`): it chases and
+  orbits the opponent, lunges in on a 1.6–2.4 s cooldown, bites for 3 damage (1 s contact
+  cooldown), and can be knocked down by the opponent's projectiles or lunge
+  (`hurtBuddy`, 2.2–2.4 s downtime); it is drawn with `drawBuddyByKey`/`drawHybrid` (resolving
+  `favourite`/`hybrid` via `setActiveCompanion`), and `DressBattleScene.renderPlayers()`
+  overrides the base to skip the follow-only `drawCompanion` so the buddy is only the attacker.
+  It also lists the co-op race; `MinigamesScene`
   starts the two-player race with `{ race: true }`, and `PlayScene` forces co-op but
   keeps the selected difficulty rules (the race clock scales with `timeScale`), tracks
   per-player bubble counts (`playerBubbles`), skips the
@@ -387,7 +402,7 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   ceiling rocks use `count` for stacking, the floating **ledge** sits at any height via `h`,
   portals use `form`, ceiling pieces hang from `ceilingY`, a `base` offset lets a shell/weed,
   bubble pad, or a (fake or real) rock sit on top of a rock or ledge / hang under a ceiling rock
-  (and a **ceiling bubble pad also hangs underneath a floating ledge**),
+  (and a **ceiling bubble pad or ceiling shell also hangs underneath a floating ledge**),
   and a `lift` offset places any piece at any height). The eight portal forms
   (`RUSH_PORTAL_FORMS` = fish/stingray/eel/crab/urchin/jelly/nautilus/shrimp) are **modes only**,
   not hazards; an old save naming
@@ -398,7 +413,8 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `1`–`0`) lists the pieces (SHELL/SEAWEED/CEILING SHELL/CEILING WEED/ROCK/CEILING ROCK/PEARL/
   PRESSURE BUBBLE/GRAVITY BUBBLE/GRAVITY BUBBLE PAD/CEILING GRAVITY BUBBLE PAD/THRUST BUBBLE
   PAD/CEILING THRUST BUBBLE PAD/FLOATING LEDGE/SLOPE UP/SLOPE DOWN/FAKE ROCK/CEILING FAKE ROCK/
-  DASH CURRENT/LAUNCH CURRENT/CEILING LAUNCH CURRENT/CALM WATER/CHOPPY WATER/FRENZY WATER)
+  DASH CURRENT/LAUNCH CURRENT/CEILING LAUNCH CURRENT/CALM WATER/CHOPPY WATER/FRENZY WATER/
+  BOBBIT WORM)
   then the modes (STINGRAY/ZIP EEL/CRAB/URCHIN/JELLY/FISH/NAUTILUS/SHRIMP) and the gravity portals (GRAVITY PORTAL flips gravity,
   NORMAL GRAVITY PORTAL restores it in any mode); the **DASH CURRENT** is the hold-to-dash gust and
   the **LAUNCH CURRENT** (with a **CEILING LAUNCH CURRENT**) rests only on the floor/ceiling and, on a
@@ -539,9 +555,28 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   (`ledge`, a thin slab at any `h`) is standable, and **slopes** (`slopeup`/`slopedown`, `w`=150)
   carry the swimmer up/down by snapping `player.y` to the sloped surface at the player's x; floor/ceiling shells
   (`shell`/`ceilshell`) and weeds (`seaweed`/`ceilweed`) are lethal — the shells are drawn as
-  **cone shells** by `drawConeShell(ctx, rect, up)` (a pointed spire, whorl bands, an apex
+  **cone shells** by `drawConeShell(ctx, rect, up, item)` (a pointed spire, whorl bands, an apex
   cap, a flared aperture lip with a dark aperture slot, and tent blotches; the ceiling
-  variant is the same shape hung point-down), pearls/bubbles/
+  variant is the same shape hung point-down), each with a dark **oval hole** (rimmed in shell
+  cream) at its **base** and a
+  per-shell **hermit-crab** peek animation (`drawHermitCrab`) that runs on a 7–12 s cycle
+  staggered by the item's `x`/`phase`: an **oval** crab body (with two eyes) and an **oval**
+  claw whose pincers are two **semicircles with their flat sides facing each other** simply
+  **pop into view** at a fixed spot at the hole (no sliding around), the pincers part and
+  snap shut (`open` from `sin`), and then it disappears back into the hole, clipped below
+  the hole so it reads as coming out of the shell. The **BOBBIT WORM** (`bobbit`, ground, `w: 144`
+  — three rocks wide — with `RUSH_HEIGHTS.bobbit` 40–240 so the player picks the height it
+  emerges) is a lethal ground obstacle drawn by `drawBobbit()` in `src/entities/bobbit.js`:
+  a **wide** overlapping-trapezoid body alternating **brown and beige** (no outline) up to a
+  flat oval head, **beige with big black flecks and a thick white outline**, with a **black,
+  un-outlined crescent-shaped
+  fang** on each side (curved inward, serration on the inward curve) and **three long, thin
+  beige pointy antennae with brown stripes** on top, plus an animated **  rainbow shine** (hue-shifting
+  `hsl` gradient ellipses over each segment and the head); the fangs **chomp** (both rotate from
+  a fully folded-inward `-2.0` rad — closing the mouth completely — through wide open `+0.55` rad
+  and snap shut on a 1.8 s cycle staggered by `item.x` — `drawBobbit(ctx, rect, time, seed)`); it rests on
+  rocks/ledges through `baseFor()`
+  like the shells. Pearls/bubbles/
   gravity-bubbles are click pickups, and the **gravity bubble pads** (`gravpad`/`ceilgravpad`)
   and **thrust bubble pads** (`pad`/`ceilpad`) trigger on **mere overlap**. Gravity is a single signed `dir`
   (`gravityUp`) that the fish/stingray/eel/jelly physics and the floor/ceiling landings all
@@ -559,12 +594,15 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   (gravity + press-only hop with a short cooldown), `nautilus` (a **swing**: each click toggles
   `nautilusWaveSense` (down, then up, then down…), and `vy` eases toward
   `sense * drift * (0.5 + 0.5*sin(nautilusWavePhase))` so it travels in **wavy lines** —
-  **floaty** (`waveEase` 3.5, `waveSpeed` 2.6, so it eases into each wave), the hydroswing
+  hard to hold straight yet a bit **floaty** (`waveEase` 5, `waveSpeed` 7, `drift` 420,
+  `wave` swinging `0.35`–`1` so it never parks at zero vertical speed and its vertical pace surges
+  and fades, making a straight vertical line hard to keep while each wave eases in softly) —
+  gravity portals work on it: the swing target and jet direction are multiplied by
+  `grav = gravityUp ? -1 : 1`, so flipping gravity reverses its wave — the hydroswing
   skin's top/bottom propellers carrying an eased `subVel` that **spools up and down** rather than
   snapping — with
   `noContact` so touching the floor/ceiling or any obstacle calls
-  `kill()` instead of landing), and `shrimp` (a **jumper** \u2014 no robot, it just leaps high \u2014: holding on the ground builds
-  `robotCharge`, releasing launches `vy = -jump * (low + charge*(high-low))` — a tap is a low hop). `enterPortal()` sets `this.form` when the
+  `kill()` instead of landing), and `shrimp` (a **jumper** \u2014 no robot, it just leaps high \u2014: a fresh press on the ground hops instantly at `-jump * low`, and **holding** adds `lift` for up to `chargeTime` (clamped at `-jump * high`), tracked as `robotCharge` for the ring VFX, before the boost ends and it arcs back down). `enterPortal()` sets `this.form` when the
   player overlaps a portal of a different form, and `renderPlayer()` draws each mode. The
   **ZIP EEL** wears the Nautilus Tank's zip-eel head (`drawZipEelHead()`) but paints its
   tail with the **moray eel's trail renderer** (`paintMorayTrail()` from `src/entities/eel.js`,
@@ -574,7 +612,14 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   modes draw at **0.78 scale** so they sit comfortably inside the same hitbox.
   The **STINGRAY** portal icon and player mode both reuse `drawStingrayBody` from
   `src/entities/stingray.js` with the **spotted-ray** palette (`SKINS.spottedray`), so they
-  match the Stingray Tank. The REEF RUSH HUD tallies the run's **`CLICKS n`**
+  match the Stingray Tank. The **SHRIMP** form is drawn by `drawMantisShrimpBody`
+  (`src/entities/mantisshrimp.js`) as a **teal oval** body with a **segmented tail** trailing
+  behind into a **fan tail**, **red crab-mode arch legs** (two per side, same phase formula as
+  the crab form, driven by `armPhase`), two arms with **ovular dactyl clubs** (bobbing like the
+  crab form's), four **red swimmerets** (arctic-shrimp paddles) **under the tail** that row while
+  `pose.swim` is true (`this.heldJump`, i.e. click/Space held), **pointed-base teardrop**
+  eyestalks and lime antennal scales (pointing downward, black spot, thick red outline) rooted
+  to the body, and a separate pair of long **red antennae** pointing up. The REEF RUSH HUD tallies the run's **`CLICKS n`**
   (`this.clicks`, one per `confirm` press — every jump/flap on any mode) and
   **`ATTEMPT n`** (`this.attempts`, reset in `enter()` and bumped in `buildRound()`, also
   appended to the results detail). Air pickups are **pearls**, **pressure bubbles** — a `bubble`
@@ -582,6 +627,15 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   for a free boost that works even in mid-water — and **gravity bubbles**, whose overlap with a
   fresh `jumpPressed` calls `flipGravity(false)` to turn gravity upside-down **in whatever mode
   the player is in** (already upside-down, it is a no-op so a second bubble does not flip back).
+  Bubbles and thrust pads carry an optional `tint` (`RUSH_TINTS` in `rushcourse.js`, preserved
+  through `normalizeItem`/`serializeItem`): a **black** pressure bubble slams the player straight
+  to the ground (ceiling when `gravityUp`), **red** multiplies the boost (`jump × 1.7` bubbles,
+  `jump × 1.75` pads), **pink** weakens it (`× 0.55` bubbles, `× 0.6` pads), and **green** is a
+  **gravity-bubble** tint only — it calls `curveGravity()` (a `flipGravity(false)` followed by a
+  `jump × 0.6` kick against the new gravity so the player arcs into the switch instead of
+  flipping instantly), and unlike the plain gravity bubble it **toggles both ways** so clicking
+  one while upside down curves gravity back to normal. `RUSH_TINTS` allows `red`/`pink` on
+  `pad`/`ceilpad` and never green or black on pads.
   A **gravity bubble pad** flips gravity on **touch** (toggling `gravityUp`, gated by
   `padCooldown`), and a **thrust bubble pad** fires an automatic extra jump away from its mount
   (`player.vy = ∓jump*1.25`) on **touch**, like a rhythm-runner jump pad.
@@ -686,18 +740,48 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   when MEME MODE is on; the `boxfish` skin is relabelled **AUV**, unlocked at 700 m, drawn by
   `drawBoxfish` as a dark-grey square hull with black flecks, a black trapezoid top and
   bottom, a glowing red eye, a periscope and a down-angled propeller that kicks on every
-  jump).
+  jump; and **CUBEFISH** at 5200 m is an original `rushOnly`/`rushScope` square fish drawn by
+  `drawCubefish` in `src/entities/cubefish.js` — full square body, top/bottom fins and a small
+  tailfin, with two big bright-blue square eyes (large dark glossy pupils and white glints) and a
+  bright-blue rectangular mouth, each outlined in black, filling the body). `ReefRushScene` tracks the
+  cubefish's flip (`cubefishSpin`/`cubefishTarget`): when the fish leaves the ground
+  (`cubeGroundPrev && !player.onGround`) it adds `π/2` to the target and eases the drawn `spin`
+  there, holding the pose until the next jump, and skips the usual `vy` tilt for that skin. The FISH
+  tab packs its growing ladder into a compact 150×82 four-column card grid (`FISH_*` constants in
+  `rushshop.js`) so up to four rows fit on screen. Three more `rushOnly`/`rushScope` fish skins join the
+  ladder: **DARTFISH** 800 m, **BEADFISH** 2900 m and **CHECKERFISH** 6200 m, drawn by `drawDartfish`,
+  `drawBeadfish` and `drawCheckerfish` in `src/entities/rushfish.js`.
   `bankRushDistance(distance)` stores the best distance under `RUSH_SHOP_KEY` and pushes every newly
   reached `rushOnly` skin into the shop's `owned` list (`SHOP_KEY`); `ReefRushScene` calls it once a
   second while `endless` and shows an **UNLOCKED** callout. The FISH tab renders each skin's swatch and
-  a `best / rushAt` progress bar and, on Enter, equips an owned skin (via `setActiveSkin`). The other
-  tabs list **form skins** (`RUSH_FORM_SKINS`): the form's default plus a cross-over creature — the
-  ZIP EEL gets **STOPLIGHT LOOSEJAW** (drawn with `drawLoosejawHead` on a `paintMorayTrail` body so it
-  keeps the zip eel's trailing-tail physics), the NAUTILUS gets **AMMONITE**, the STINGRAY gets **DOLPHIN**
-  and the URCHIN gets **PUFFERFISH** — each rendered as a live preview and stored per form under
-  `SHOP_KEY.rushForm` by `equipFormSkin()`; `ReefRushScene` reads them via `equippedFormSkins()` into
-  `this.formSkins` and draws the matching creature in `renderPlayer()`. The main
-  SHOP refuses to sell `rushOnly` skins (`EARN IN REEF RUSH — ENDLESS`).
+  a `best / rushAt` progress bar and, on Enter, equips an owned skin (saved under `SHOP_KEY.rushFish`
+  for REEF RUSH only). The other tabs list **form skins** (`RUSH_FORM_SKINS`): the form's default plus
+  cross-over/original skins — the ZIP EEL gets **STOPLIGHT LOOSEJAW** (drawn with `drawLoosejawHead` on
+  a `paintMorayTrail` body so it keeps the zip eel's trailing-tail physics) plus **CHEVRON EEL**,
+  **ZIGZAG EEL** and **MAGNET EEL** (`drawRushEel` in `src/entities/rusheelskins.js`), the NAUTILUS
+  gets **AMMONITE**, **HYDROSWING**, the **SWING BLOCK-TER** (plain gray square hull — no door, bubble
+  vent or periscope — with a glowing square red eye and three rear thrusters — middle always firing,
+  upper on drops, lower on rises, all shooting pixelated fire, and they **fade off smoothly but fast**
+  (a `subVel` ease at `1 − e^(−24·dt)` instead of the hydroswing's `−3.5·dt`, with the flame
+  length/alpha scaled by the throttle value), driven by the same `subSpin`/`subVel` thruster state;
+  drawn by `drawSwingBlockter` in `src/entities/nautilusskins.js`, alongside `drawSubmarine`), plus
+  the **SWING POLYCOPTER** (`drawSwingPolycopter` in the same file — octagonal hull and octagonal
+  glowing red eye, three octagonal rear thrusters with polygonal flames sharing the same
+  `subSpin`/`subVel` thruster state and fast smooth fade),
+  **PENDULUM**, **POCKET ROCKET** and **SPOOL** (`drawPendulumNautilus`/`drawPocketRocket`/
+  `drawSpoolNautilus`, also in `nautilusskins.js`), the STINGRAY gets **DOLPHIN**, **SHIPRAY**
+  (`src/entities/shipray.js`), plus **SAUCER RAY**, **RING RAY** and **ANCHOR RAY**
+  (`src/entities/rushrayskins.js`), the URCHIN gets **PUFFERFISH** plus **SAWBLADE URCHIN**,
+  **STAR URCHIN** and **MINE URCHIN** (`src/entities/rushurchinskins.js`), the CRAB gets **SPIDER
+  CRAB**, **ROTOR CRAB** and **SPRING CRAB** (`src/entities/rushcrabskins.js`), the JELLY gets **BALL
+  JELLY**, **DOME JELLY** and **ORB JELLY** (`src/entities/rushjellyskins.js`), the MANTIS SHRIMP gets
+  **ROBOT SHRIMP**, **PISTON SHRIMP** and **WRENCH SHRIMP** (`src/entities/rushshrimpskins.js`), and
+  the CUTTLEFISH gets **CLUSTER CUTTLEFISH**, **TILECUTTLE** and **PRISM CUTTLE**
+  (`src/entities/rushcuttleskins.js`) — each rendered as a live preview (`drawFormPreview` now covers
+  every form) and stored per form under `SHOP_KEY.rushForm` by `equipFormSkin()`; `ReefRushScene`
+  reads them via `equippedFormSkins()` into `this.formSkins` and draws the matching creature in
+  `renderPlayer()`. The main SHOP refuses to sell or equip `rushOnly` skins (`EARN IN REEF RUSH —
+  ENDLESS`).
 - The **REEF RUSH** `placeMotif('shellstair')` triple-shell cluster and the `extendEndless()` boss
   gate were retuned so triples are physically clearable: `maxClearableShell()` caps every shell
   height to the height one jump can clear at the current speed (and `spikeHeight()` clamps to it),
@@ -1696,9 +1780,13 @@ and negative/NaN radii throw — so a rendering crash fails the suite. It covers
 FLOODED SCHOOL (cutscene skip, locker plate pickup, keyshard hunt, the washroom **sound**
 and office **sight** senses, the stall/desk hides, the first-lock-on near-miss, a plate
 lure, and the locked/opened exit), the four cutscene horror tanks (intro skip, the core
-catch + respawn, the ending win, and a theatre replay), the REEF RUSH changes (cone-shell
-drawing, the AUV skin, click/attempt counters, the stingray's swim-down, the floatier
-nautilus and the hydroswing spool-down), and the results-menu label routing.
+catch + respawn, the ending win, and a theatre replay), the REEF RUSH changes (cone shells
+with hermit crabs, the BOBBIT WORM obstacle and its chosen height, coloured bubbles/pads,
+every fish and form skin rendered in the run and shop preview, the cubefish flip, the
+nautilus wave/thruster tuning and gravity-portal flip, the AUV, click/attempt counters,
+the stingray's swim-down, the hydroswing spool-down, ceiling shells under ledges, and the
+results-menu label routing), and the DRESS UP BATTLE dive buddies (dresser row, buddy
+damage and knockdown).
 
 ## 13. Documentation Map
 

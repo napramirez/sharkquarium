@@ -2029,7 +2029,7 @@ The arcade games (tickets in the payouts note below):
   their long bodies out, bite, and retreat from the floor; there is **no clock at all**
   — the HUD counts `RECYCLED n/8` and the round ends when the target is recycled.
 - DRESS UP BATTLE (2P) — both divers first dress in an in-game replica of the SHOP
-  (COLOR, CREATURE, HEAD, BODY, TRAIL, AURA, COSTUMES, PLAYER; no playpasses) and then
+  (COLOR, CREATURE, HEAD, BODY, TRAIL, DIVE BUDDIES, AURA, COSTUMES, PLAYER; no playpasses) and then
   brawl, using their cosmetics as weapons. The dresser is private — it never changes the
   main shop avatar or spends coins, and only the battle fighters wear the choices. **J / 1** lunges (with a **CHAIN-FIN** costume
   it becomes a heavier saw-lunge) and **K / 2** deploys the equipped aura for 5 seconds.
@@ -2038,7 +2038,11 @@ The arcade games (tickets in the payouts note below):
   so they need no cooldown. Living auras (octopus, stingray, shark, eel) unleash an
   attack creature — drawn in the matching octopus, stingray, shark, or eel model with its
   natural colors, flipping to face the way it swims — that chases and chips the foe (it can be killed) and upgrades the owner's lunge to an
-  unstoppable dive. Power auras do power damage — NEON kills aura creatures
+  unstoppable dive. **DIVE BUDDIES attack too**: each fighter's equipped buddy (any of the
+  forty-eight buddies, the favourite or a hatched hybrid, in its own model) joins the fight,
+  chases and orbits the opponent, periodically **lunges in** and bites for 3 damage, and can be
+  knocked down for a couple of seconds by the opponent's projectiles or lunge before it rejoins.
+  Power auras do power damage — NEON kills aura creatures
   outright and blinds the foe, SNOWFLAKE freezes the foe's tail (slowing them), and
   BUBBLE knocks them back. Food costumes (SHARK FIN DISH, SAMBAL STINGRAY, GRILLED SQUID,
   PRAWN CRACKERS) auto-heal their eater when health is low, and a trail stuns a foe on a
@@ -2075,18 +2079,28 @@ The arcade games (tickets in the payouts note below):
 - REEF RUSH — an **original rhythm-runner** through a neon reef (not a Geometry Dash clone:
   its own name, art, music, and courses). The reef auto-scrolls and the fish auto-runs; **one
   left-click (or Space) jumps**. Its hazards and pickups are all original sea pieces, laid out
-  on the beat of its own driving theme: **SHELL** (a proper **cone shell** — a pointed spire with whorl bands and a flared aperture lip) and low **SEAWEED** are ground spikes (with
+  on the beat of its own driving theme: **SHELL** (a proper **cone shell** — a pointed spire with whorl bands and a flared aperture lip, with a dark oval hole at its base out of which a little **hermit crab** pokes its head, snaps a claw a couple of times and ducks back in every so often) and low **SEAWEED** are ground spikes (with
   matching **CEILING SHELL** and **CEILING WEED** hanging down from the roof), **ROCK** is a
   floor block you land on and **CEILING ROCK** is a matching block that hangs from the roof
   (both stack), **PEARL** is a collectible, the **PRESSURE BUBBLE** is an air pickup — click
   while touching one for a free jump-boost even in mid-water (it has a generous hitbox) — and
+  it comes in **colour variants**: **RED** launches you **higher** (`jump × 1.7`), **PINK** gives
+  only a **weak bounce** (`jump × 0.55`), and **BLACK** slams you **straight to the ground** (to
+  the **ceiling** when you are upside down), and
   the **GRAVITY BUBBLE** is an air pickup that **turns gravity upside-down whatever mode you
   are in** (click while touching it to reverse which way you fall, and another one sends you back
-  down instead), the **GRAVITY BUBBLE PAD** / **CEILING GRAVITY
+  down instead) — a **GREEN GRAVITY BUBBLE** is a gravity bubble too, **curving** you into the
+  switch instead of flipping instantly, and **clicking it while upside down switches you back to
+  normal gravity** — the **GRAVITY BUBBLE PAD** / **CEILING GRAVITY
   BUBBLE PAD** flip gravity on **mere touch** (and stay flipped until you touch another), the
   **THRUST BUBBLE PAD** / **CEILING THRUST BUBBLE PAD** are the rhythm-runner's jump pads
   (touching one fires an automatic extra jump away from the surface it's mounted on, no click
-  needed), the **FLOATING LEDGE** is a standable platform you can hang at any height from
+  needed) and also come in **RED** (launches **higher**, `jump × 1.75`) and **PINK** (**weak
+  bounce**, `jump × 0.6`) — there is no green or black pad — the **BOBBIT WORM** is a ground
+  **obstacle** (lethal on contact) the player can choose the **height it emerges** from the
+  seabed: it is   **three rocks wide**, with a **wide segmented body of overlapping trapezoids alternating brown
+  and beige** (no outline) and a **flat oval head** — **beige with big black flecks and a thick white outline** — carrying a **black crescent-shaped fang on each side** (no outline), curved **inward**
+  with **serration along the inward curve**, plus **three long, thin beige pointy antennae with brown stripes** on top, and a shifting **rainbow shine** across its body and head —   the fangs **chomp** — folding completely **inward** to shut the mouth, then swinging wide open and snapping fully shut on a staggered 1.8 s cycle — the **FLOATING LEDGE** is a standable platform you can hang at any height from
   just above the floor to just under the roof, and the **SLOPE UP** / **SLOPE DOWN** ramps
   carry the swimmer smoothly uphill or downhill. **PORTAL** pieces transform you into one
   of eight swimmer **modes** — a plain **FISH** portal turns you back into the normal fish —
@@ -2102,14 +2116,21 @@ The arcade games (tickets in the payouts note below):
   while touching a surface), **JELLY** (tap to hop; holding
   does nothing and it sinks back, so spam the click to hover; a **ceiling rock is safe to touch** —
   it rests under it instead of dying), **NAUTILUS** (a **swing**: each click
-  **swings a wave down**, the next click a **wave up**, so it travels in **wavy lines** — and it is
-  **floaty**, easing into each wave instead of snapping; it **rests**
+  **swings a wave down**, the next click a **wave up**, so it travels in   **wavy lines** — it drifts a bit **floatily** (`waveEase` 5) while its wave swings
+  (`waveSpeed` 7, `drift` 420, wave `0.35`–`1`) so its vertical speed surges and fades, making a
+  straight vertical line hard to hold, and a **gravity portal flips its wave** so it swings the opposite way and jets the
+  other way; it **rests**
   on the floor/ceiling and a **ceiling rock's underside**, and **lands on a floating ledge's top or
   bottom face** — but **the ends of a ledge**, the **side of any rock**, and shells/weeds are
   **fatal**; it puffs a water-and-bubble jet from its funnel, slanted up before a drop and
   slanted down before a rise), and
-  **MANTIS SHRIMP** (a bright lime-and-cyan **jumper** — no robot, it just leaps as high as one —
-  with clubbed forelimbs, pink eyestalk eyes, and a long segmented tail: **pressing hops at once**,
+  **MANTIS SHRIMP** (a **teal oval** **jumper** — no robot, it just leaps as high as one —
+  with a **segmented teal tail** ending in a **fan tail**, **red crab-mode legs**, **arms with ovular red dactyl clubs** (bobbing like
+  the crab form's arms), **red swimmerets** (arctic-shrimp-style paddles) **under the tail** that row while you **hold
+  the jump** (click or Space), **red teardrop eyestalks**, **bright lime downward-pointing
+  teardrop antennal scales** (black spot in the middle, thick red outline) whose **pointed ends
+  attach to the body**, and a long **red antenna** on each side **pointing up** (separate from
+  the scales): **pressing hops at once**,
   then **holding** adds a brief **swimmeret** boost so the jump goes **higher the longer you hold** —
   a **jump, not flight** (the boost ends and it arcs back down).
   **GRAVITY PORTAL** pieces flip you upside-down and **NORMAL GRAVITY PORTAL** pieces set gravity
@@ -2131,18 +2152,30 @@ The arcade games (tickets in the payouts note below):
 - **REEF RUSH — SHOP** (opened from the REEF RUSH — LEVELS shelf) turns your farthest **REEF RUSH
   — ENDLESS** run into skins: a ladder of eight original **RUSH** colors — **RUSH BLUE** 250 m,
   **RUSH LIME** 550 m, **RUSH PINK** 900 m, **RUSH GOLD** 1300 m, **RUSH VIOLET** 1800 m, **RUSH
-  TEAL** 2500 m, **RUSH CRIMSON** 3300 m, **RUSH VOID** 4400 m — plus a ninth, **SACABAMBASPIS**
-  2000 m, that only exists while **MEME MODE** is on. It is a **REEF-RUSH-only** skin: in a REEF RUSH
-  run it turns the fish into a goofy **Sacabambaspis** (the flat oval-bodied Ordovician jawless fish with
-  small eyes beside two nostril dots, an upside-down triangle mouth, a little blush and four gill holes), and it does **not** colour your diver in any normal dive. The farther your best endless
-  distance, the more RUSH skins are granted (banked automatically as you run, with an in-run
-  **UNLOCKED** callout); the shop shows each skin's distance bar and equips any you own. RUSH colors
-  are endless-only — the main SHOP lists them as **EARN IN REEF RUSH — ENDLESS** and will not sell them.
+  TEAL** 2500 m, **RUSH CRIMSON** 3300 m, **RUSH VOID** 4400 m — plus the REEF-RUSH-only fish skins
+  **AUV** 700 m (described below), **CUBEFISH** 5200 m, **SACABAMBASPIS** 2000 m (only while **MEME
+  MODE** is on), **DARTFISH** 800 m (a sharp dart/arrowhead with a slim chevron tail and chevron
+  stripe), **BEADFISH** 2900 m (a round bead with one big ring eye and a three-bead chain tail) and
+  **CHECKERFISH** 6200 m (a flat square split into a two-tone checker pattern with corner fins).
+  **CUBEFISH** is an original orange/amber **square fish** — a full square body with top/bottom fins
+  and a small tailfin, and a face (two big bright-blue square eyes with large dark glossy pupils and
+  white glints, and a bright-blue rectangular mouth, each outlined in black) that spans the whole
+  square. It **flips** (a fast quarter-turn) whenever it **jumps or leaves the ground**, and holds
+  that rotated pose until the next jump. **SACABAMBASPIS** is a REEF-RUSH-only skin: in a REEF RUSH
+  run it turns the fish into a goofy **Sacabambaspis** (the flat oval-bodied Ordovician jawless fish
+  with small eyes beside two nostril dots, an upside-down triangle mouth, a little blush and four
+  gill holes), and it does **not** colour your diver in any normal dive. Every
+  such fish skin is **REEF-RUSH-only**: the farther your best endless distance, the more RUSH skins
+  are granted (banked automatically as you run, with an in-run **UNLOCKED** callout); the shop shows
+  each skin's distance bar and equips any you own. A RUSH colour or REEF RUSH fish skin is saved for
+  **REEF RUSH only** (`rushFish`): it colours the **REEF RUSH fish** and never the player's diver in
+  the menu or a normal dive. RUSH colors are endless-only — the main SHOP lists them as **EARN IN
+  REEF RUSH — ENDLESS** and will not sell or equip them.
 - **REEF RUSH — SHOP — FORM TABS** — the REEF RUSH SHOP is split into a **tab per portal form** (FISH,
   STINGRAY, ZIP EEL, CRAB, URCHIN, JELLY, NAUTILUS, MANTIS SHRIMP, CUTTLEFISH; Up/Down switches form,
   Left/Right picks a skin, Enter or click wears it). Besides the FISH tab's RUSH colors — and the **AUV** (a **dark-grey square** hull with **black flecks**, a **black trapezoid on the top and bottom**, a **glowing red eye**, a **periscope**, and a **down-angled propeller at the back that kicks on every jump** in place of a tail) — each form tab
   can wear a **cross-over creature skin**: the **ZIP EEL** can become a **STOPLIGHT LOOSEJAW** (its body trails behind it like the zip eel, via the head-only `drawLoosejawHead` plus the trail), the
-  **NAUTILUS** an **AMMONITE** or a **HYDROSWING** (a dark-grey hull with a **glowing red eye** set high on its right, a **periscope**, a **three-slit bubble vent** with a **door** above it at the back, and **three spinning fans** — the middle one always turns, the bottom one spins while rising, and the top one while diving, each of those two **spinning up and spooling down smoothly** when gravity flips instead of snapping on/off), the **STINGRAY** a **DOLPHIN**, and the **URCHIN** a **PUFFERFISH** (each
+  **NAUTILUS** an **AMMONITE**, a **HYDROSWING** (a dark-grey hull with a **glowing red eye** set high on its right, a **periscope**, a **three-slit bubble vent** with a **door** above it at the back, and **three spinning fans** — the middle one always turns, the bottom one spins while rising, and the top one while diving, each of those two **spinning up and spooling down smoothly** when gravity flips instead of snapping on/off),   or the **SWING BLOCK-TER** (a plain **gray square** hull with a **glowing square red eye** and **three rear thrusters** instead of propellers — no door, bubble vent or periscope — the **middle always on**, the **upper on during a drop**, the **lower on during a rise**   — each shooting **pixelated fire**, and unlike the hydroswing's slow fans these thrusters **fade off smoothly but fast** when the drop/rise stops) or the **SWING POLYCOPTER** (the SWING BLOCK-TER's octagonal cousin: an **octagonal** gray hull with an **octagonal glowing red eye** and **three octagonal rear thrusters** — middle always on, upper on drops, lower on rises — shooting **polygonal flames** that fade off smoothly but fast), the   **STINGRAY** a **DOLPHIN**, a **SHIPRAY** (an original arrowhead ship-ray with swept wings, a glowing cyan cockpit dome, an amber tail fin and a flickering rear engine flame), a **SAUCER RAY** (a classic flying-saucer disc with a glowing dome, rim lights and a soft beam), a **RING RAY** (a torus/hoop with a bright core and trailing ribbons) or an **ANCHOR RAY** (a delta ray with an anchor tail), the **URCHIN** a **PUFFERFISH**, a **SAWBLADE URCHIN** (a spinning toothed gear disc), a **STAR URCHIN** (a five-pointed star with a glowing core) or a **MINE URCHIN** (a studded dark sphere with a blinking core), the **ZIP EEL** a **CHEVRON EEL** (nested chevrons along the trail), a **ZIGZAG EEL** (a zigzag lightning ribbon) or a **MAGNET EEL** (alternating red/blue beads with a sparking magnet head), the **CRAB** a **SPIDER CRAB** (a small block body on four sharply jointed legs), a **ROTOR CRAB** (a gear body with spinning saw-claw arms) or a **SPRING CRAB** (a boxy crab on two coiled springs), the **JELLY** a **BALL JELLY** (a bouncy banded ball), a **DOME JELLY** (a glassy saucer dome with bead tentacles) or an **ORB JELLY** (concentric pulsing rings), the **NAUTILUS** a **PENDULUM** (a ringed bob on an arc trail), a **POCKET ROCKET** (a stubby round-nose rocket with a pulsing nozzle) or a **SPOOL** (a flanged spool with winding bands), the **MANTIS SHRIMP** a **ROBOT SHRIMP** (a riveted square robot with an antenna and spring legs), a **PISTON SHRIMP** (two side pistons that pump with the hold-boost) or a **WRENCH SHRIMP** (snapping wrench-claw arms), and the **CUTTLEFISH** a **CLUSTER CUTTLEFISH** (small rotating squares that pull together), a **TILECUTTLE** (a shuffling mosaic of plates) or a **PRISM CUTTLE** (a faceted crystal mantle with a rainbow edge) (each
   tab also has the form's original look). Picks are saved per form and only change how that portal form
   looks in REEF RUSH — they never touch any other tank.
 - **REEF RUSH — MY TRACK** turns the composer's saved song into a course: **3 loops** of the
@@ -2162,7 +2195,8 @@ The arcade games (tickets in the payouts note below):
   BUBBLE / GRAVITY BUBBLE PAD / CEILING GRAVITY BUBBLE PAD / THRUST BUBBLE PAD / CEILING
   THRUST BUBBLE PAD / FLOATING LEDGE / SLOPE UP / SLOPE DOWN / DASH CURRENT / LAUNCH CURRENT /
   CEILING LAUNCH CURRENT / CALM WATER / CHOPPY WATER /
-  FRENZY WATER — then the **modes** — STINGRAY /
+  FRENZY WATER / BLACK, RED and PINK PRESSURE BUBBLE / GREEN GRAVITY BUBBLE / RED and
+  PINK THRUST BUBBLE PAD / RED and PINK CEILING THRUST BUBBLE PAD / BOBBIT WORM — then the **modes** — STINGRAY /
   ZIP EEL / CRAB / URCHIN / JELLY / FISH / NAUTILUS / SHRIMP (each places a
   portal with that target) — and the **gravity portals**: **GRAVITY PORTAL** flips you
   upside-down and **NORMAL GRAVITY PORTAL** sets gravity back to normal. A **DASH CURRENT** is a small

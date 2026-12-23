@@ -12,7 +12,7 @@ let clock = 0;
 export function skinByKey(key, raw = false) {
   const skin = catalog.get(key) ?? NATURAL;
   if (skin.meme && !isMeme()) return NATURAL;
-  if (skin.rushScope && !raw) return NATURAL;
+  if ((skin.rushScope || skin.rushOnly) && !raw) return NATURAL;
   return skin;
 }
 

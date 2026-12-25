@@ -294,7 +294,7 @@ export class RushShopScene extends Scene {
       else if (key === 'spool') drawSpoolNautilus(ctx, r, 0, time);
       else drawNautilusBody(ctx, r, { age: time, natural: true });
     } else if (form === 'urchin') {
-      if (key === 'sawblade' || key === 'starurchin' || key === 'mineurchin') {
+      if (key === 'sawblade' || key === 'starurchin' || key === 'mineurchin' || key === 'crownurchin') {
         drawUrchinSkin(ctx, key, r, { age: time });
       } else if (key === 'puffer') {
         drawPufferBody(ctx, r * 0.95, { age: time });
@@ -311,7 +311,7 @@ export class RushShopScene extends Scene {
         fillCircle(ctx, 0, 0, r * 0.95, '#7a5b96');
       }
     } else if (form === 'crab') {
-      if (key === 'spidercrab' || key === 'rotorcrab' || key === 'springcrab') {
+      if (key === 'spidercrab' || key === 'rotorcrab' || key === 'springcrab' || key === 'mecharachnid') {
         drawCrabSkin(ctx, key, r, { run: time * 2, tuck: 1 });
       } else {
         fillCircle(ctx, 0, 0, r * 0.95, '#d96448');

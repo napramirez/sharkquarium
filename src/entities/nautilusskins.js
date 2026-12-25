@@ -290,7 +290,7 @@ export function drawSpoolNautilus(ctx, radius, spin, age = 0) {
   ctx.restore();
 }
 
-function octagonPath(ctx, cx, cy, radius, rotation = Math.PI / 8) {
+function octagonPath(ctx, cx, cy, radius, rotation = 0) {
   ctx.beginPath();
   for (let i = 0; i < 8; i += 1) {
     const a = rotation + (i / 8) * TAU;
@@ -314,51 +314,58 @@ export function drawSwingPolycopter(ctx, radius, spin, age = 0, thrust = {}) {
   const topAmt = amt(thrust.top, 0);
   const bottomAmt = amt(thrust.bottom, 0);
   const midAmt = amt(thrust.mid, 1);
-  const thruster = (y, on, seed) => {
-    const bx = -b - r * 0.02;
-    octagonPath(ctx, bx, y, r * 0.2);
+  const thruster = (px, py, angle, on, seed) => {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(angle);
+    octagonPath(ctx, 0, 0, r * 0.2);
     ctx.fillStyle = '#20242a';
     ctx.fill();
     ctx.strokeStyle = '#181b1f';
     ctx.lineWidth = Math.max(1.5, r * 0.06);
     ctx.stroke();
-    if (on <= 0.02) return;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, 0.35 + 0.65 * on);
-    const flick = 1 + Math.sin(Math.floor(age * 18 + seed * 3) * 1.7 + seed * 2.1) * 0.16;
-    const len = r * (0.85 + 0.25 * on) * flick * Math.min(1, on * 1.5);
-    const half = r * 0.16 * (0.6 + 0.4 * on);
-    const baseX = bx - r * 0.14;
-    ctx.beginPath();
-    ctx.moveTo(baseX, y - half);
-    ctx.lineTo(baseX - len * 0.55, y - half * 0.78);
-    ctx.lineTo(baseX - len, y);
-    ctx.lineTo(baseX - len * 0.55, y + half * 0.78);
-    ctx.lineTo(baseX, y + half);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255, 106, 42, 0.88)';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(baseX, y - half * 0.5);
-    ctx.lineTo(baseX - len * 0.48, y - half * 0.38);
-    ctx.lineTo(baseX - len * 0.7, y);
-    ctx.lineTo(baseX - len * 0.48, y + half * 0.38);
-    ctx.lineTo(baseX, y + half * 0.5);
-    ctx.closePath();
-    ctx.fillStyle = '#fff2c8';
-    ctx.fill();
+    if (on > 0.02) {
+      ctx.globalAlpha = Math.min(1, 0.15 + 0.85 * on);
+      const flick = 1 + Math.sin(Math.floor(age * 18 + seed * 3) * 1.7 + seed * 2.1) * 0.16;
+      const len = r * (0.38 + 0.11 * on) * flick * Math.min(1, on * 1.5);
+      const half = r * 0.16 * (0.6 + 0.4 * on);
+      const baseX = r * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(baseX, -half);
+      ctx.lineTo(baseX + len * 0.55, -half * 0.78);
+      ctx.lineTo(baseX + len, 0);
+      ctx.lineTo(baseX + len * 0.55, half * 0.78);
+      ctx.lineTo(baseX, half);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 106, 42, 0.88)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(baseX, -half * 0.5);
+      ctx.lineTo(baseX + len * 0.48, -half * 0.38);
+      ctx.lineTo(baseX + len * 0.7, 0);
+      ctx.lineTo(baseX + len * 0.48, half * 0.38);
+      ctx.lineTo(baseX, half * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = '#fff2c8';
+      ctx.fill();
+    }
     ctx.restore();
   };
-  thruster(-r * 0.52, topAmt, 1);
-  thruster(0, midAmt, 2);
-  thruster(r * 0.52, bottomAmt, 3);
+  const edge = b * Math.SQRT1_2;
+  const along = 0.72;
+  const upX = -b + along * (b - edge);
+  const upY = -along * edge;
+  const lowY = along * edge;
+  const lean = r * 0.04;
+  const nx = -0.9239;
+  const ny = 0.3827;
+  const thrusterTilt = 0.45;
+  thruster(upX + nx * lean, upY - ny * lean, Math.atan2(-ny, nx) + thrusterTilt, topAmt, 1);
+  thruster(-b - r * 0.02, 0, Math.PI, midAmt, 2);
+  thruster(upX + nx * lean, lowY + ny * lean, Math.atan2(ny, nx) - thrusterTilt, bottomAmt, 3);
 
   octagonPath(ctx, 0, 0, b);
-  const grad = ctx.createLinearGradient(0, -b, 0, b);
-  grad.addColorStop(0, '#59636d');
-  grad.addColorStop(0.5, '#3c424a');
-  grad.addColorStop(1, '#262c33');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#3c424a';
   ctx.fill();
   ctx.strokeStyle = '#181b1f';
   ctx.lineWidth = Math.max(2, r * 0.11);
@@ -367,7 +374,24 @@ export function drawSwingPolycopter(ctx, radius, spin, age = 0, thrust = {}) {
   const pulse = 0.6 + 0.4 * Math.sin(age * 6);
   const ecx = b * 0.26;
   const ecy = -b * 0.12;
-  const es = b * 0.36;
+  const es = b * 0.27;
+  const eyeEdge = ecx - es * 1.55;
+  const seamColor = '#22272d';
+  ctx.strokeStyle = seamColor;
+  ctx.lineWidth = Math.max(1.2, r * 0.04);
+  ctx.beginPath();
+  ctx.moveTo(-b, 0);
+  ctx.lineTo(b, 0);
+  ctx.stroke();
+  ctx.fillStyle = seamColor;
+  for (const sx of [-b * 0.76, -b * 0.48, -b * 0.2, b * 0.8]) {
+    ctx.beginPath();
+    ctx.arc(sx, -r * 0.09, Math.max(0.9, r * 0.03), 0, TAU);
+    ctx.fill();
+  }
+  octagonPath(ctx, ecx, ecy, es * 1.55);
+  ctx.fillStyle = '#3c424a';
+  ctx.fill();
   octagonPath(ctx, ecx, ecy, es * 1.55);
   ctx.fillStyle = `rgba(255, 46, 46, ${0.2 * pulse})`;
   ctx.fill();

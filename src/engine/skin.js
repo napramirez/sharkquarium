@@ -106,14 +106,23 @@ export function playerColor(slot, fallback) {
   return skinColor(active, slot, clock) ?? fallback;
 }
 
+function shadowEyePulse() {
+  const t = 0.5 + 0.5 * Math.sin(clock * 6);
+  const g = Math.round(59 + (251 - 59) * t);
+  const b = Math.round(74 + (255 - 74) * t);
+  return `rgb(255, ${g}, ${b})`;
+}
+
 export function shadowEyeColor(fallback) {
-  if (active.special === 'shadow') return '#f4fbff';
+  if (active.special === 'shadow') return shadowEyePulse();
   if (active.special === 'chaos') return '#f8fbff';
   return fallback;
 }
 
 export function eyeLight(fallback) {
-  return active.special === 'chaos' ? '#0a0a0f' : fallback;
+  if (active.special === 'chaos') return '#0a0a0f';
+  if (active.special === 'shadow') return shadowEyePulse();
+  return fallback;
 }
 
 export function eyeOpen(seed = 0) {

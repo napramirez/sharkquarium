@@ -124,6 +124,18 @@ const CUTSCENES = [
     scene: 'seconddive',
     params: { outro: true, from: 'theatre' },
   },
+  {
+    label: 'THE SANDLURK',
+    blurb: 'A BRIGHT REEF — WHAT WAITS BENEATH THE SAND',
+    scene: 'sandlurk',
+    params: { introOnly: true, from: 'theatre' },
+  },
+  {
+    label: 'THE SANDLURK — ENDING',
+    blurb: 'THE SAND ERUPTS BEHIND YOU',
+    scene: 'sandlurk',
+    params: { outro: true, from: 'theatre' },
+  },
 ];
 
 const GAUNTLET_ROW = {

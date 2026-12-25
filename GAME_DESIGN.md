@@ -66,7 +66,14 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `replayParams()` strips the carry so RESTART and PLAY AGAIN start fresh runs in the
   same tank, preserving the co-op flag.
 - `TankSelectScene` (`tanks`) picks a starting tank and an optional co-op flag, then
-  hands `PlayScene` the same `{ tank, coop }` payloads a normal run uses.
+  hands `PlayScene` the same `{ tank, coop }` payloads a normal run uses. It also has a
+  **search bar** (`query`, `searchFocused`, `searchRect()` drawn above the menu):
+  `tankOptions()` filters `TANK_OPTIONS` by `normalizeSearch()` (lowercase alphanumerics,
+  spaces stripped), `update()` appends `KeyA–Z`/`Digit0–9`/`input.pasted` (auto-focusing),
+  edits with `Backspace`, rebuilds the `SelectList` keeping CO-OP/MUTATOR/BACK, highlights the
+  first tank match, toggles focus on clicks inside/outside the bar, and `Esc` clears the query
+  before a second `Esc` leaves to the menu. The menu and record column use `menuCenterY()`
+  (`H * 0.58`) so the bar fits above the scrolled window.
 - `SettingsScene` (`settings`) holds the persisted `CO-OP TANK SELECT` switch, which
   pre-enables the co-op flag in the tank select, plus the `3D MODE` switch: toggling it
   calls `Game.set3D()`, which flips the `engine/mode3d.js` flag and sets a CSS
@@ -217,9 +224,9 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   and dodgeball scales puffer speed by `enemySpeed` (capped by `PUFFER.speedCeiling`
   against stacked difficulty and overtime), spawn timers by `spawnInterval`, and
   compresses its endless ramp by `rampScale`. The active color is applied at render time via `skin.js` — entities call
-  `playerColor(slot, fallback)`, so specials like SHADOW (pulsing red accents, plus
-  white dot eyes on the shrimp, stingray, and nautilus via `shadowEyeColor()`) and
-  RAINBOW (hue cycling) work across every creature. CHAOS is one pulsing pure red for
+  `playerColor(slot, fallback)`, so specials like SHADOW (pulsing red accents, plus eyes that
+  pulse **red to white** via `shadowEyeColor()`/`eyeLight()`, computed from `shadowEyePulse()`
+  off the skin clock) and RAINBOW (hue cycling) work across every creature. CHAOS is one pulsing pure red for
   body/accent/belly, inverts the eyes (white part black via `eyeLight()`, pupil white via
   `shadowEyeColor()`), pulses the `tail` slot black, and draws `drawChaosCrackle()` red
   lightning bolts around the diver's edge.
@@ -453,16 +460,16 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   builder course instead and records under `reefrushcourse`. The game ships only its own
   original levels; every other course is player-authored.
 - `TheatreScene` (`theatre`, opened from SETTINGS) lists every `CUTSCENES` entry — the
-  game trailer, the three seasonal greeting trailers, the intro splash, the twelve
-  `TANK_INTROS` descents (the eight original tanks plus the four cutscene horror tanks),
+  game trailer, the three seasonal greeting trailers, the intro splash, the thirteen
+  `TANK_INTROS` descents (the eight original tanks plus the five cutscene horror tanks),
   the dawn cutscene, the labyrinth trailer/arrival/finale, the flooded-lab escape and the
-  trench rising, and an intro plus an `— ENDING` row for each of the four cutscene horror
-  tanks (THE THERMOCLINE, WHITEOUT, THE BALLAST, THE SECOND DIVE) — and launches each with
+  trench rising, and an intro plus an `— ENDING` row for each of the five cutscene horror
+  tanks (THE THERMOCLINE, WHITEOUT, THE BALLAST, THE SECOND DIVE, THE SANDLURK) — and launches each with
   a `from: 'theatre'` param (`{ trailer: true }`, `{ arrival: true }`, or `{ ending: true }`
   for the labyrinth; `{ introOnly: true }` / `{ outro: true }` for the cutscene horror
   tanks; `{ outro: true }` / `{ rising: true }` for the escape and the rising) so
   `IntroScene`, `TeleportScene`, `DawnScene`, the labyrinth's trailer/arrival/ending
-  phases, `FloodScene`, `TrenchExploreScene` and the four cutscene horror tanks all return
+  phases, `FloodScene`, `TrenchExploreScene` and the five cutscene horror tanks all return
   to the theatre instead of their normal destinations, with no minigame rewards recorded.
   `ALL-TANK GAMEPLAY`, `SHARKQUARIUM: THE MOVIE`, `COGNITO HAZARDS`, `SHOP TRAILER` and
   the seasonal rows sit between the trailer and the rest of the cutscene list, and the
@@ -592,13 +599,12 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   `flipGravity(true)` snaps it to the nearest landable surface — floor, ceiling, rock, or
   floating ledge, found by `nearestSurfaceY()`), `urchin` (`flipGravity(false)` + gravity toward `gravityUp`), `jelly`
   (gravity + press-only hop with a short cooldown), `nautilus` (a **swing**: each click toggles
-  `nautilusWaveSense` (down, then up, then down…), and `vy` eases toward
-  `sense * drift * (0.5 + 0.5*sin(nautilusWavePhase))` so it travels in **wavy lines** —
-  hard to hold straight yet a bit **floaty** (`waveEase` 5, `waveSpeed` 7, `drift` 420,
-  `wave` swinging `0.35`–`1` so it never parks at zero vertical speed and its vertical pace surges
-  and fades, making a straight vertical line hard to keep while each wave eases in softly) —
-  gravity portals work on it: the swing target and jet direction are multiplied by
-  `grav = gravityUp ? -1 : 1`, so flipping gravity reverses its wave — the hydroswing
+  `nautilusWaveSense` (down, then up, then down…) and starts a 0.3 s `nautilusClickEase` window that
+  adds `+2.2` to the ease rate (slightly click-sensitive, still a smooth curve), and `vy` eases toward
+  `sense * drift * grav` — a **constant, non-changing pace** while gliding up or down (no wave surges) —
+  **floaty** (`waveEase` 2.8, `drift` 420, so it eases into each direction softly) —
+  gravity portals work on it: the glide target and jet direction are multiplied by
+  `grav = gravityUp ? -1 : 1`, so flipping gravity reverses its glide — the hydroswing
   skin's top/bottom propellers carrying an eased `subVel` that **spools up and down** rather than
   snapping — with
   `noContact` so touching the floor/ceiling or any obstacle calls
@@ -765,15 +771,18 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   (a `subVel` ease at `1 − e^(−24·dt)` instead of the hydroswing's `−3.5·dt`, with the flame
   length/alpha scaled by the throttle value), driven by the same `subSpin`/`subVel` thruster state;
   drawn by `drawSwingBlockter` in `src/entities/nautilusskins.js`, alongside `drawSubmarine`), plus
-  the **SWING POLYCOPTER** (`drawSwingPolycopter` in the same file — octagonal hull and octagonal
-  glowing red eye, three octagonal rear thrusters with polygonal flames sharing the same
-  `subSpin`/`subVel` thruster state and fast smooth fade),
+  the **SWING POLYCOPTER** (`drawSwingPolycopter` in the same file — solid dark-gray octagonal hull with a
+  darker mid seam spanning the whole hull (overlapped by the eye) plus four spaced screws above it (one past the eye), octagonal glowing red eye, three octagonal
+  rear thrusters with half-length polygonal flames sharing the
+  same `subSpin`/`subVel` thruster state with a slower `1 − e^(−6·dt)` fade),
   **PENDULUM**, **POCKET ROCKET** and **SPOOL** (`drawPendulumNautilus`/`drawPocketRocket`/
   `drawSpoolNautilus`, also in `nautilusskins.js`), the STINGRAY gets **DOLPHIN**, **SHIPRAY**
   (`src/entities/shipray.js`), plus **SAUCER RAY**, **RING RAY** and **ANCHOR RAY**
-  (`src/entities/rushrayskins.js`), the URCHIN gets **PUFFERFISH** plus **SAWBLADE URCHIN**,
-  **STAR URCHIN** and **MINE URCHIN** (`src/entities/rushurchinskins.js`), the CRAB gets **SPIDER
-  CRAB**, **ROTOR CRAB** and **SPRING CRAB** (`src/entities/rushcrabskins.js`), the JELLY gets **BALL
+  (`src/entities/rushrayskins.js`),   the URCHIN gets **PUFFERFISH** plus **SAWBLADE URCHIN**,
+  **STAR URCHIN**, **MINE URCHIN** and **CROWN URCHIN** (`drawUrchinSkin` in `src/entities/rushurchinskins.js`), the CRAB gets **SPIDER
+  CRAB**, **ROTOR CRAB**, **SPRING CRAB** and the **POLYGONAL MECHARACHNID** (lime-green upside-down
+  trapezoid hull, octagonal glowing blue eye, and the crab form's original four arch legs recolored
+  lime) (`src/entities/rushcrabskins.js`), the JELLY gets **BALL
   JELLY**, **DOME JELLY** and **ORB JELLY** (`src/entities/rushjellyskins.js`), the MANTIS SHRIMP gets
   **ROBOT SHRIMP**, **PISTON SHRIMP** and **WRENCH SHRIMP** (`src/entities/rushshrimpskins.js`), and
   the CUTTLEFISH gets **CLUSTER CUTTLEFISH**, **TILECUTTLE** and **PRISM CUTTLE**
@@ -1078,6 +1087,46 @@ Build tooling lives in `scripts/`: `bundle.mjs` (module bundler), `minify.mjs`
   each death. Each banks **checkpoints** and wins at the far **exit** (an `outro` → `finish(true)`).
   Config `THERMOCLINE`/`WHITEOUT`/`BALLAST`/`SECOND_DIVE` (+ `*_PALETTE`); smoke covers intro
   skip, the core catch + respawn, the ending win, and a theatre replay.
+- `SandlurkScene` (`sandlurk`, "THE SANDLURK") is a **top-down cutscene horror escape tank**: the
+  intro cutscene (`renderCutscene(ctx, t, cards, ..., false)`) paints a bright, happy coral reef
+  with sunbeams, colourful corals, fish and a **blue-spotted stingray** (`drawBlueSpottedRay`) swimming
+  happily over a subtly pulsing sand mound; the outro (`outro = true`) shows the sand erupting
+  behind the stingray as it escapes. Play is an overhead 2D world (`SANDLURK.worldW ×
+  worldH`, camera follows the player on both axes) with the blue-spotted stingray (the same
+  `drawBlueSpottedRay` model as the resident rays, rotated to `player.heading`) moved by WASD/arrows or
+  drag (`updatePlayer`, easing to `maxSpeed`); moving raises a **NOISE** meter (`noiseRise`,
+  `noiseDecay` while still) and a giant **blind sand-dweller** (`updateHunter`, `renderHunter`)
+  wanders under the sand when quiet and **locks on and hunts** (`lockNoise`, `huntSpeed`) when
+  noise is loud. The run has **two levels** (`level` 1 → 2, `startLevel2()` fires when the first
+  checkpoint is reached, shows a short banner and moves the hunter 280 px off the player): in
+  **level 1** the monster is drawn **only as an animated sand mound** (layered ellipses and ripple
+  rings, pulsing harder when hunting); in **level 2** it **shows itself as the SANDSHRIMP**
+  (`drawSandsShrimp(ctx, h, emerge)`), animated through an `emergeTime`-second reveal (staged by
+  `h.emerge`: pair of long thin sand arms with small sharp pincers → second arm pair → short
+  crustacean legs → eyeless kunai-shaped head with long thin antennae, ring-teeth maw and black
+  serrated crescent fangs bursting out with a sand spray → long segmented tail ending in a fan tail),
+  then **walking on its two pairs of long thin pincer legs** with a diagonal `h.walk`-driven step
+  cycle (front-left/rear-right in phase, front-right/rear-left opposite; the short crustacean legs
+  still bob along). `respawn()` keeps the level and sets `emerge` to 1 in level 2. The world has
+  **coral platforms** (`SANDLURK.platforms`, oval pads checked by `platformAt`): standing on one
+  sets `onCoral`, drains noise 1.5× faster, and blocks both lock-on and the catch. **Residents**
+  (`makeResident`/`renderResident`) populate the reef — a blue-spotted **STINGRAY**, a **MANTIS
+  SHRIMP** resident (some resident stingrays were replaced by mantis shrimps, drawn with
+  `drawMantisShrimpBody`), **SHARKS**, **CRABS** and two **SCHOOLS OF FISH**; pressing `E`
+  (`cycleAnchor`) near the nearest resident (`nearestResident` →
+  `askResident`) opens a **dialogue panel** (`renderDialogue`). Residents have four lines mixed from
+  fixed kind-specific hints and deterministic auto-generated template sentences (`autoLines`); a
+  school's `fish` sprites are decorative but its `responders` are four labelled fish (`FISH 1`–`FISH 4`)
+  that each answer. `startLevel2()` also sets every resident `fleeing`, and `updateResidents(dt)` drives
+  them away from the hunter at per-kind speeds (shark 240, school 200, stingray 180, crab 120) until
+  they pass the world bounds (`fled`), at which point they stop rendering and can no longer be asked. Two checkpoints bank respawns (`scare()` → `respawn()`), and reaching the
+  `OPEN WATER` band at `exitX` runs the `outro` into `finish(true)`; `phase` is
+  `intro → play → scare → outro → results`, with `introOnly`/`outro`/`from` theatre replay like the
+  other cutscene tanks. Config `SANDLURK`/`SANDLURK_PALETTE`; listed in CHOOSE TANK, `MODE_LABELS`,
+  BOSS ARENAS `RECORD_GROUPS`, `TANK_INTROS` and the CUTSCENE THEATRE (intro + ending entries). Smoke
+  drives the intro skip, coral-plateau safety, asking a fish school (four `FISH n` answers) and a
+  ray, the first-checkpoint transition to level 2 and the SANDSHRIMP's emergence, a loud-movement
+  catch + respawn, the open-water ending, and a theatre replay.
 - `PrehistoricScene` (`prehistoric`, "PREHISTORIC TANK") is the **playable-lungfish chase**:
   a horizontal corridor in **three zones** (`PREHISTORIC.zoneLength`): open **Devonian sea**,
   a **swamp** of ground with **water gaps**, and mixed **highlands**. `Lungfish`
@@ -1779,8 +1828,9 @@ touches the score. The stub canvas also **validates geometry** — non-finite co
 and negative/NaN radii throw — so a rendering crash fails the suite. It covers THE
 FLOODED SCHOOL (cutscene skip, locker plate pickup, keyshard hunt, the washroom **sound**
 and office **sight** senses, the stall/desk hides, the first-lock-on near-miss, a plate
-lure, and the locked/opened exit), the four cutscene horror tanks (intro skip, the core
-catch + respawn, the ending win, and a theatre replay), the REEF RUSH changes (cone shells
+lure, and the locked/opened exit), the five cutscene horror tanks (intro skip, the core
+catch + respawn, the ending win, and a theatre replay; THE SANDLURK adds a top-down
+noise-tracking sand hunt and a bright-reef intro cutscene), the REEF RUSH changes (cone shells
 with hermit crabs, the BOBBIT WORM obstacle and its chosen height, coloured bubbles/pads,
 every fish and form skin rendered in the run and shop preview, the cubefish flip, the
 nautilus wave/thruster tuning and gravity-portal flip, the AUV, click/attempt counters,

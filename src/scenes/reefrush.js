@@ -64,7 +64,7 @@ const FORM_PHYSICS = {
   crab: { gravity: 1 },
   urchin: { drift: 900 },
   jelly: { gravity: 0.62, hop: 540, cooldown: 0.1 },
-  nautilus: { gravity: 0.42, drift: 420, noContact: true, waveSpeed: 7, waveEase: 5 },
+  nautilus: { gravity: 0.42, drift: 420, noContact: true, waveEase: 2.8 },
   shrimp: { gravity: 1, low: 0.55, high: 0.85, chargeTime: 0.45, lift: 3000 },
   cuttlefish: { gravity: 0.24, thrust: 1400, noContact: true },
 };
@@ -373,6 +373,7 @@ export class ReefRushScene extends MinigameScene {
     this.nautilusJetDir = 1;
     this.nautilusWaveSense = 0;
     this.nautilusWavePhase = 0;
+    this.nautilusClickEase = 0;
     this.subSpin = { top: 0, mid: 0, bot: 0 };
     this.subVel = { top: 0, bot: 0 };
     this.cubefishSpin = 0;
@@ -750,6 +751,7 @@ export class ReefRushScene extends MinigameScene {
         this.nautilusWaveSense = this.nautilusWaveSense === 1 ? -1 : 1;
         this.nautilusWavePhase = 0;
         this.nautilusJet = 1;
+        this.nautilusClickEase = 0.3;
         const jetDir = (this.nautilusWaveSense < 0 ? 1 : -1) * grav;
         this.particles.burst(player.x - player.radius * 0.66, player.y + player.radius * 0.36, {
           count: 10,
@@ -759,10 +761,10 @@ export class ReefRushScene extends MinigameScene {
           buoyancy: jetDir < 0 ? -40 : 40,
         });
       }
-      this.nautilusWavePhase += dt * form.waveSpeed;
+      this.nautilusClickEase = Math.max(0, (this.nautilusClickEase ?? 0) - dt);
       const waveSense = this.nautilusWaveSense === 0 ? 0.5 : this.nautilusWaveSense;
-      const wave = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.nautilusWavePhase));
-      player.vy = lerp(player.vy, waveSense * form.drift * wave * grav, 1 - Math.exp(-form.waveEase * dt));
+      const easeRate = form.waveEase + 2.2 * (this.nautilusClickEase / 0.3);
+      player.vy = lerp(player.vy, waveSense * form.drift * grav, 1 - Math.exp(-easeRate * dt));
       this.nautilusJetDir = (waveSense > 0 ? -1 : 1) * grav;
       this.nautilusJet = Math.max(0.35, this.nautilusJet - dt * 2);
       this.nautilusTilt = lerp(this.nautilusTilt, clamp(player.vy / (form.drift * 2), -0.6, 0.6), 1 - Math.exp(-9 * dt));
@@ -771,8 +773,12 @@ export class ReefRushScene extends MinigameScene {
         this.subSpin = this.subSpin ?? { top: 0, mid: 0, bot: 0 };
         this.subVel = this.subVel ?? { top: 0, bot: 0 };
         this.subSpin.mid += dt * spinSpeed;
-        if (this.formSkins.nautilus === 'swingblockter' || this.formSkins.nautilus === 'swingpolycopter') {
+        if (this.formSkins.nautilus === 'swingblockter') {
           const k = 1 - Math.exp(-24 * dt);
+          this.subVel.bot = lerp(this.subVel.bot, player.vy < -8 ? spinSpeed : 0, k);
+          this.subVel.top = lerp(this.subVel.top, player.vy > 8 ? spinSpeed : 0, k);
+        } else if (this.formSkins.nautilus === 'swingpolycopter') {
+          const k = 1 - Math.exp(-6 * dt);
           this.subVel.bot = lerp(this.subVel.bot, player.vy < -8 ? spinSpeed : 0, k);
           this.subVel.top = lerp(this.subVel.top, player.vy > 8 ? spinSpeed : 0, k);
         } else {
@@ -1327,6 +1333,7 @@ export class ReefRushScene extends MinigameScene {
     this.nautilusJetDir = 1;
     this.nautilusWaveSense = 0;
     this.nautilusWavePhase = 0;
+    this.nautilusClickEase = 0;
     this.subSpin = { top: 0, mid: 0, bot: 0 };
     this.subVel = { top: 0, bot: 0 };
     this.cubefishSpin = 0;
@@ -2152,7 +2159,7 @@ export class ReefRushScene extends MinigameScene {
       if (this.form === 'crab') {
         const run = this.crabRun ?? 0;
         const crabSkin = this.formSkins.crab ?? 'default';
-        if (crabSkin === 'spidercrab' || crabSkin === 'rotorcrab' || crabSkin === 'springcrab') {
+        if (crabSkin === 'spidercrab' || crabSkin === 'rotorcrab' || crabSkin === 'springcrab' || crabSkin === 'mecharachnid') {
           drawCrabSkin(ctx, crabSkin, r, { run, tuck: p.onGround ? 1 : 0.5 });
         } else {
         ctx.fillStyle = '#d96448';
@@ -2249,7 +2256,7 @@ export class ReefRushScene extends MinigameScene {
           ctx.fill();
         }
         }
-      } else if (this.formSkins.urchin === 'sawblade' || this.formSkins.urchin === 'starurchin' || this.formSkins.urchin === 'mineurchin') {
+      } else if (this.formSkins.urchin === 'sawblade' || this.formSkins.urchin === 'starurchin' || this.formSkins.urchin === 'mineurchin' || this.formSkins.urchin === 'crownurchin') {
         drawUrchinSkin(ctx, this.formSkins.urchin, r, { age: this.time });
       } else if (this.formSkins.urchin === 'puffer') {
         drawPufferBody(ctx, r * 1.15, { age: this.time });

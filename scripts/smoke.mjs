@@ -697,8 +697,8 @@ async function main() {
   const newFormSkins = [
     ['stingray', 'sauceray'], ['stingray', 'ringray'], ['stingray', 'anchorray'],
     ['eel', 'chevrongeel'], ['eel', 'zigzageel'], ['eel', 'magneteel'],
-    ['crab', 'spidercrab'], ['crab', 'rotorcrab'], ['crab', 'springcrab'],
-    ['urchin', 'sawblade'], ['urchin', 'starurchin'], ['urchin', 'mineurchin'],
+    ['crab', 'spidercrab'], ['crab', 'rotorcrab'], ['crab', 'springcrab'], ['crab', 'mecharachnid'],
+    ['urchin', 'sawblade'], ['urchin', 'starurchin'], ['urchin', 'mineurchin'], ['urchin', 'crownurchin'],
     ['jelly', 'balljelly'], ['jelly', 'domejelly'], ['jelly', 'orbjelly'],
     ['nautilus', 'swingpolycopter'], ['nautilus', 'pendulum'], ['nautilus', 'pocketrocket'], ['nautilus', 'spool'],
     ['shrimp', 'robotshrimp'], ['shrimp', 'pistonshrimp'], ['shrimp', 'wrenchshrimp'],
@@ -1224,6 +1224,34 @@ async function main() {
   await frames(5);
   assert.equal(game.currentSceneName, 'creaturetank', 'a creature tank should open from the tank list');
   assert.equal(game.scene.creature, 'SPERM WHALE', 'the creature tank should use its own creature');
+
+  game.changeScene('tanks');
+  await frames(3);
+  const tankSearch = game.scene;
+  for (const code of ['KeyS', 'KeyA', 'KeyN', 'KeyD', 'KeyL', 'KeyU', 'KeyR', 'KeyK']) {
+    tankSearch.game.input.pressed.add(code);
+  }
+  await frames(1);
+  assert.equal(tankSearch.query, 'sandlurk', 'typing in the tank search should build the query');
+  assert.ok(
+    tankSearch.menu.items.some((item) => item.label === 'THE SANDLURK'),
+    'the tank search should keep matching tanks',
+  );
+  assert.ok(
+    !tankSearch.menu.items.some((item) => item.label === 'REEF TANK'),
+    'the tank search should hide non-matching tanks',
+  );
+  await tapKey('Escape');
+  await frames(2);
+  assert.equal(game.currentSceneName, 'tanks', 'escape should clear the tank search first');
+  assert.equal(tankSearch.query, '', 'escape should clear the query');
+  assert.ok(
+    tankSearch.menu.items.some((item) => item.label === 'REEF TANK'),
+    'clearing the search should restore the tank list',
+  );
+  await tapKey('Escape');
+  await frames(2);
+  assert.equal(game.currentSceneName, 'menu', 'a second escape should leave the tank select');
 
   game.changeScene('play', { empty: true });
   await frames(3);
@@ -1986,6 +2014,89 @@ async function main() {
   await tapKey('Escape');
   await frames(4);
   assert.equal(game.currentSceneName, 'tanks', 'the second dive should return to the tanks');
+
+  game.changeScene('sandlurk');
+  await frames(4);
+  const sand = game.scene;
+  assert.equal(sand.phase, 'intro', 'the sandlurk should open on its bright reef cutscene');
+  await tapKey('Enter');
+  await frames(2);
+  assert.equal(sand.phase, 'play', 'skipping should begin the sandlurk escape');
+  const coralPad = sand.platforms[0];
+  sand.player.x = coralPad.x;
+  sand.player.y = coralPad.y;
+  sand.player.vx = 0;
+  sand.player.vy = 0;
+  sand.noise = 1;
+  sand.hunter.x = sand.player.x;
+  sand.hunter.y = sand.player.y;
+  await frames(2);
+  assert.equal(sand.onCoral, true, 'standing on a coral platform should keep the player undetected');
+  assert.equal(sand.phase, 'play', 'the sandlurk should not catch a player on coral');
+  const fishSchool = sand.residents.find((r) => r.kind === 'school');
+  sand.player.x = fishSchool.x;
+  sand.player.y = fishSchool.y;
+  sand.player.vx = 0;
+  sand.player.vy = 0;
+  sand.noise = 0;
+  sand.game.input.pressed.clear();
+  sand.game.input.pressed.add('KeyE');
+  await frames(1);
+  assert.ok(sand.dialogue, 'asking a resident should open dialogue');
+  assert.deepEqual(
+    sand.dialogue.entries.map((e) => e.name),
+    ['FISH 1', 'FISH 2', 'FISH 3', 'FISH 4'],
+    'a fish school should send four labelled fish to answer',
+  );
+  sand.game.input.pressed.clear();
+  const sandRay = sand.residents.find((r) => r.kind === 'stingray');
+  sand.player.x = sandRay.x;
+  sand.player.y = sandRay.y;
+  sand.game.input.pressed.add('KeyE');
+  await frames(1);
+  assert.equal(sand.dialogue.entries[0].name, 'STINGRAY', 'a resident should answer when asked');
+  assert.ok(sand.dialogue.entries[0].line.length > 0, 'residents should have dialogue');
+  sand.game.input.pressed.clear();
+  assert.ok(sand.residents.some((r) => r.kind === 'stingray'), 'a blue-spotted stingray resident should remain');
+  assert.ok(sand.residents.some((r) => r.kind === 'mantis'), 'some resident stingrays should be mantis shrimps');
+  const mantisResident = sand.residents.find((r) => r.kind === 'mantis');
+  sand.player.x = mantisResident.x;
+  sand.player.y = mantisResident.y;
+  sand.game.input.pressed.add('KeyE');
+  await frames(1);
+  assert.equal(sand.dialogue.entries[0].name, 'MANTIS SHRIMP', 'a mantis shrimp resident should answer when asked');
+  sand.game.input.pressed.clear();
+  const residentsBeforeFlee = sand.residents.map((r) => ({ x: r.x, y: r.y }));
+  sand.player.x = sand.checkpoints[0].x;
+  sand.player.y = sand.checkpoints[0].y;
+  sand.player.vx = 0;
+  sand.player.vy = 0;
+  sand.noise = 0;
+  await frames(2);
+  assert.equal(sand.level, 2, 'reaching the first checkpoint should enter level 2');
+  await frames(40);
+  assert.ok(sand.hunter.emerge > 0, 'the sandsHRIMP should begin emerging in level 2');
+  assert.ok(sand.residents.every((r) => r.fleeing), 'residents should flee when the sandsHRIMP emerges');
+  assert.ok(
+    sand.residents.some((r, i) => Math.hypot(r.x - residentsBeforeFlee[i].x, r.y - residentsBeforeFlee[i].y) > 5),
+    'fleeing residents should move away when the sandsHRIMP emerges',
+  );
+  sand.noise = 1;
+  sand.hunter.x = sand.player.x;
+  sand.hunter.y = sand.player.y;
+  await frames(2);
+  assert.equal(sand.phase, 'scare', 'moving loudly should let the sandlurk take the player');
+  for (let i = 0; i < 200 && sand.phase === 'scare'; i += 1) await frames(1);
+  assert.equal(sand.phase, 'play', 'a catch should respawn the sandlurk escape');
+  sand.noise = 0;
+  sand.player.x = sand.exitX;
+  await frames(2);
+  assert.equal(sand.phase, 'outro', 'reaching open water should play the sandlurk ending');
+  for (let i = 0; i < 600 && sand.phase === 'outro'; i += 1) await frames(1);
+  assert.equal(sand.won, true, 'escaping the sandlurk should win');
+  await tapKey('Escape');
+  await frames(4);
+  assert.equal(game.currentSceneName, 'tanks', 'the sandlurk should return to the tanks');
 
   game.changeScene('watcher');
   await frames(5);
@@ -3715,9 +3826,9 @@ async function main() {
   await tapKey('Enter');
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'settings should open the theatre');
-  assert.equal(game.scene.menu.items.length, 38, 'the theatre should list every cutscene plus back');
+  assert.equal(game.scene.menu.items.length, 41, 'the theatre should list every cutscene plus back');
   assert.deepEqual(
-    game.scene.menu.items.slice(0, 37).map((item) => item.label),
+    game.scene.menu.items.slice(0, 40).map((item) => item.label),
     [
       'GAME TRAILER',
       'SHARKQUARIUM: THE MOVIE',
@@ -3742,6 +3853,7 @@ async function main() {
       'DESCENT: WHITEOUT',
       'DESCENT: THE BALLAST',
       'DESCENT: THE SECOND DIVE',
+      'DESCENT: THE SANDLURK',
       'DAWN BREAKS',
       'LABYRINTH TRAILER',
       'WRECK ARRIVAL',
@@ -3756,6 +3868,8 @@ async function main() {
       'THE BALLAST — ENDING',
       'THE SECOND DIVE',
       'THE SECOND DIVE — ENDING',
+      'THE SANDLURK',
+      'THE SANDLURK — ENDING',
     ],
     'the theatre should name every cutscene',
   );
@@ -3809,6 +3923,18 @@ async function main() {
   await tapKey('Escape');
   await frames(5);
   assert.equal(game.currentSceneName, 'theatre', 'skipping the thermocline ending should return to the theatre');
+
+  const sandEndIdx = game.scene.menu.items.findIndex((item) => item.label === 'THE SANDLURK — ENDING');
+  assert.ok(sandEndIdx >= 0, 'the theatre should offer the sandlurk ending');
+  game.scene.menu.setIndex(sandEndIdx);
+  await tapKey('Enter');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'sandlurk', 'the sandlurk ending should play from the theatre');
+  assert.equal(game.scene.phase, 'outro', 'the sandlurk ending should open on the outro');
+  await frames(70);
+  await tapKey('Escape');
+  await frames(5);
+  assert.equal(game.currentSceneName, 'theatre', 'skipping the sandlurk ending should return to the theatre');
 
   await tapKey('ArrowDown');
   assert.equal(
@@ -11022,6 +11148,7 @@ async function main() {
   courseRun.game.input.pressed.add('Enter');
   courseRun.update(1 / 60);
   assert.equal(courseRun.nautilusWaveSense, 1, 'the first click should swing a wave down');
+  assert.ok(courseRun.nautilusClickEase > 0, 'a nautilus click should briefly boost its responsiveness');
   assert.equal(courseRun.nautilusJetDir, -1, 'a down wave should jet water upward');
   assert.ok(courseRun.nautilusJet > 0.5, 'a click should puff the water jet');
   courseRun.game.input.pressed.clear();
@@ -11029,6 +11156,22 @@ async function main() {
   courseRun.update(1 / 60);
   assert.equal(courseRun.nautilusWaveSense, -1, 'the next click should swing a wave up');
   assert.equal(courseRun.nautilusJetDir, 1, 'an up wave should jet water downward');
+  courseRun.form = 'nautilus';
+  courseRun.dying = 0;
+  courseRun.gravityUp = false;
+  courseRun.nautilusWaveSense = 1;
+  courseRun.nautilusClickEase = 0;
+  courseRun.player.y = courseRun.groundY - 200;
+  courseRun.player.vy = 420;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(Math.abs(courseRun.player.vy - 420) < 1, 'the nautilus should hold a constant pace downward');
+  courseRun.nautilusWaveSense = -1;
+  courseRun.player.y = courseRun.groundY - 200;
+  courseRun.player.vy = -420;
+  courseRun.game.input.pressed.clear();
+  courseRun.update(1 / 60);
+  assert.ok(Math.abs(courseRun.player.vy + 420) < 1, 'the nautilus should hold a constant pace upward');
   courseRun.form = 'nautilus';
   courseRun.dying = 0;
   courseRun.gravityUp = false;

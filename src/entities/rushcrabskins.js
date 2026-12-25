@@ -109,6 +109,82 @@ export function drawCrabSkin(ctx, key, r, pose = {}) {
     ctx.fill();
     return;
   }
+  if (key === 'mecharachnid') {
+    const lime = '#9be02f';
+    const limeDark = '#7fb820';
+    const line = '#24380a';
+    const blue = '#2ec4ff';
+    const oct = (cx, cy, radius) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * TAU;
+        const x = cx + Math.cos(a) * radius;
+        const y = cy + Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    };
+    const grad = ctx.createLinearGradient(0, -r * 0.75, 0, r * 0.6);
+    grad.addColorStop(0, '#b6f04a');
+    grad.addColorStop(0.5, lime);
+    grad.addColorStop(1, limeDark);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.18, -r * 0.55);
+    ctx.lineTo(r * 1.18, -r * 0.55);
+    ctx.lineTo(r * 0.72, r * 0.55);
+    ctx.lineTo(-r * 0.72, r * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = line;
+    ctx.lineWidth = Math.max(2.4, r * 0.11);
+    ctx.stroke();
+    const restHeadTop = r * 0.2;
+    const legR = r * 0.17;
+    const footLimit = r / 0.78;
+    const legLen = footLimit - (restHeadTop + legR);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 2; i += 1) {
+        const baseX = side * r * (0.4 + i * 0.52);
+        const phase = run + i * (side > 0 ? Math.PI : 0) + (side > 0 ? Math.PI * 0.5 : 0);
+        const dx = -Math.cos(phase) * r * 0.22 * tuck;
+        const lift = Math.max(0, Math.sin(phase)) * r * 0.22 * tuck + (1 - tuck) * r * 0.5;
+        const headX = baseX + dx;
+        const headY = restHeadTop + legR - lift;
+        const tipX = headX;
+        const tipY = headY + legLen;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(headX - legR, headY);
+        ctx.arc(headX, headY, legR, Math.PI, 0, false);
+        ctx.lineTo(tipX, tipY);
+        ctx.closePath();
+        ctx.fillStyle = lime;
+        ctx.fill();
+        ctx.strokeStyle = line;
+        ctx.lineWidth = Math.max(2, r * 0.06);
+        ctx.stroke();
+      }
+    }
+    const pulse = 0.6 + 0.4 * Math.sin(run * 3);
+    const ecx = r * 0.36;
+    const ecy = -r * 0.14;
+    const es = r * 0.27;
+    oct(ecx, ecy, es * 1.55);
+    ctx.fillStyle = `rgba(46, 196, 255, ${0.22 * pulse})`;
+    ctx.fill();
+    oct(ecx, ecy, es);
+    ctx.fillStyle = blue;
+    ctx.fill();
+    ctx.strokeStyle = line;
+    ctx.lineWidth = Math.max(1.2, r * 0.05);
+    ctx.stroke();
+    oct(ecx - es * 0.28, ecy - es * 0.28, es * 0.28);
+    ctx.fillStyle = 'rgba(214, 246, 255, 0.9)';
+    ctx.fill();
+    return;
+  }
   const press = 0.75 + 0.25 * Math.sin(run * 4) * tuck;
   const spring = (x, len) => {
     ctx.strokeStyle = '#2a120c';

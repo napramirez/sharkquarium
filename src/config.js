@@ -724,6 +724,7 @@ export const TANK_INTROS = {
   whiteout: { label: 'WHITEOUT', blurb: 'IT ONLY HUNTS IN THE STORM' },
   ballast: { label: 'THE BALLAST', blurb: 'MOVEMENT IS NOISE DOWN HERE' },
   seconddive: { label: 'THE SECOND DIVE', blurb: 'YOU HAVE BEEN HERE BEFORE' },
+  sandlurk: { label: 'THE SANDLURK', blurb: 'IT HEARS FOOTSTEPS IN THE SAND' },
 };
 
 export const ABYSS = {
@@ -807,6 +808,7 @@ export const MODE_LABELS = {
   whiteout: 'WHITEOUT',
   ballast: 'THE BALLAST',
   seconddive: 'THE SECOND DIVE',
+  sandlurk: 'THE SANDLURK',
   playtoy: 'PLAYTOY EXPLORATION',
   endless: 'ENDLESS DIVE',
   bossrush: 'BOSS RUSH',
@@ -912,7 +914,7 @@ export const RECORD_GROUPS = [
   },
   {
     title: 'BOSS ARENAS',
-    modes: ['abyss', 'reefqueen', 'raycast', 'quiet', 'flood', 'watcher', 'mouth', 'prehistoric', 'school', 'thermocline', 'whiteout', 'ballast', 'seconddive', 'playtoy'],
+    modes: ['abyss', 'reefqueen', 'raycast', 'quiet', 'flood', 'watcher', 'mouth', 'prehistoric', 'school', 'thermocline', 'whiteout', 'ballast', 'seconddive', 'sandlurk', 'playtoy'],
   },
   {
     title: 'MINIGAMES',
@@ -1263,6 +1265,35 @@ export const SECOND_DIVE_PALETTE = {
   top: '#0c1826',
   bottom: '#010208',
   ray: 'rgba(150, 210, 255, 0.05)',
+};
+
+export const SANDLURK = {
+  title: 'THE SANDLURK',
+  worldW: 2200,
+  worldH: 1040,
+  startX: 180,
+  startY: 520,
+  playerRadius: 20,
+  maxSpeed: 230,
+  response: 7,
+  noiseRise: 0.7,
+  noiseDecay: 0.45,
+  hunter: { radius: 46, baseSpeed: 85, huntSpeed: 520, lockNoise: 0.5, revealRange: 600, catch: 44 },
+  emergeTime: 2.6,
+  checkpoints: 2,
+  platforms: [
+    { x: 520, y: 390, rx: 120, ry: 80 },
+    { x: 820, y: 700, rx: 130, ry: 82 },
+    { x: 1140, y: 380, rx: 126, ry: 80 },
+    { x: 1440, y: 710, rx: 140, ry: 86 },
+    { x: 1740, y: 380, rx: 124, ry: 78 },
+  ],
+};
+
+export const SANDLURK_PALETTE = {
+  top: '#0a5d78',
+  bottom: '#032231',
+  ray: 'rgba(190, 245, 255, 0.07)',
 };
 
 export const MOUTH = {
@@ -1637,12 +1668,14 @@ export const RUSH_FORM_SKINS = {
     { key: 'sawblade', label: 'SAWBLADE URCHIN' },
     { key: 'starurchin', label: 'STAR URCHIN' },
     { key: 'mineurchin', label: 'MINE URCHIN' },
+    { key: 'crownurchin', label: 'CROWN URCHIN' },
   ],
   crab: [
     { key: 'default', label: 'CRAB' },
     { key: 'spidercrab', label: 'SPIDER CRAB' },
     { key: 'rotorcrab', label: 'ROTOR CRAB' },
     { key: 'springcrab', label: 'SPRING CRAB' },
+    { key: 'mecharachnid', label: 'POLYGONAL MECHARACHNID' },
   ],
   jelly: [
     { key: 'default', label: 'JELLY' },
